@@ -14,564 +14,1347 @@ app.get('/', (c) => {
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>사주 명리학 - 사주팔자 풀이</title>
+        <title>사주 명리학 v4.0 - 종합 사주 풀이</title>
         <script src="https://cdn.tailwindcss.com"></script>
         <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
         <style>
           body {
-            background: #f5f5f5;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             font-family: 'Malgun Gothic', sans-serif;
+            min-height: 100vh;
           }
+          
+          .container-wrapper {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+          }
+          
           .card {
             background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 24px;
+            margin-bottom: 20px;
           }
           
-          /* 사주팔자 테이블 스타일 */
-          .saju-table {
-            width: 100%;
-            border-collapse: collapse;
+          /* 탭 네비게이션 */
+          .tab-container {
             background: white;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-          }
-          .saju-table th, .saju-table td {
-            border: 1px solid #d1d5db;
-            padding: 12px 8px;
-            text-align: center;
-            vertical-align: top;
-          }
-          .saju-table th {
-            background-color: #f9fafb;
-            font-weight: 600;
-            color: #374151;
-            font-size: 0.875rem;
-          }
-          .saju-header {
-            background-color: #e5e7eb;
-            font-weight: bold;
-            font-size: 0.875rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            overflow: hidden;
+            margin-bottom: 20px;
           }
           
-          /* 천간/지지 스타일 */
-          .pillar-stem, .pillar-branch {
-            font-size: 1.5rem;
-            font-weight: bold;
-            margin: 4px 0;
+          .tab-nav {
+            display: flex;
+            flex-wrap: wrap;
+            border-bottom: 2px solid #e5e7eb;
+            background: #f9fafb;
+          }
+          
+          .tab-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 16px 12px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            color: #6b7280;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+          }
+          
+          .tab-btn:hover {
+            background: #f3f4f6;
+            color: #374151;
+          }
+          
+          .tab-btn.active {
+            color: #7c3aed;
+            border-bottom-color: #7c3aed;
+            background: white;
+          }
+          
+          .tab-content {
+            display: none;
+            padding: 24px;
+            animation: fadeIn 0.3s;
+          }
+          
+          .tab-content.active {
+            display: block;
+          }
+          
+          @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
           }
           
           /* 오행 색상 */
-          .element-wood { color: #3B82F6; } /* 목 - 파랑 */
-          .element-fire { color: #EF4444; } /* 화 - 빨강 */
-          .element-earth { color: #92400E; } /* 토 - 갈색 */
-          .element-metal { color: #6B7280; } /* 금 - 회색 */
-          .element-water { color: #1F2937; } /* 수 - 검정 */
+          .element-wood { color: #3B82F6; }
+          .element-fire { color: #EF4444; }
+          .element-earth { color: #92400E; }
+          .element-metal { color: #6B7280; }
+          .element-water { color: #1F2937; }
           
-          /* 십성 스타일 */
-          .ten-god {
-            font-size: 0.75rem;
+          /* 섹션 스타일 */
+          .section {
+            margin-bottom: 32px;
+          }
+          
+          .section-title {
+            font-size: 20px;
+            font-weight: bold;
+            color: #1f2937;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #e5e7eb;
+          }
+          
+          .sub-section {
+            margin-bottom: 24px;
+          }
+          
+          .sub-title {
+            font-size: 16px;
+            font-weight: 600;
             color: #374151;
-            margin: 2px 0;
-          }
-          .ten-god-highlight {
-            color: #DC2626;
+            margin-bottom: 12px;
           }
           
-          /* 지장간 스타일 */
-          .hidden-stems {
-            font-size: 0.75rem;
-            color: #6B7280;
-            margin-top: 4px;
+          /* 리스트 스타일 */
+          .info-list {
+            list-style: none;
+            padding: 0;
           }
           
-          /* 12운성 스타일 */
-          .twelve-fortune {
-            font-size: 0.75rem;
-            color: #059669;
+          .info-list li {
+            padding: 8px 0;
+            padding-left: 24px;
+            position: relative;
+          }
+          
+          .info-list li:before {
+            content: "•";
+            position: absolute;
+            left: 8px;
+            color: #7c3aed;
+            font-weight: bold;
+          }
+          
+          /* 인포 박스 */
+          .info-box {
+            background: #f9fafb;
+            border-left: 4px solid #7c3aed;
+            padding: 16px;
+            margin: 16px 0;
+            border-radius: 4px;
+          }
+          
+          .info-box.success {
+            border-left-color: #10b981;
+            background: #f0fdf4;
+          }
+          
+          .info-box.warning {
+            border-left-color: #f59e0b;
+            background: #fffbeb;
+          }
+          
+          .info-box.danger {
+            border-left-color: #ef4444;
+            background: #fef2f2;
+          }
+          
+          /* 태그 스타일 */
+          .tag {
+            display: inline-block;
+            padding: 4px 12px;
+            margin: 4px;
+            background: #e5e7eb;
+            border-radius: 16px;
+            font-size: 14px;
+            color: #374151;
+          }
+          
+          .tag.primary {
+            background: #ddd6fe;
+            color: #6d28d9;
+          }
+          
+          /* 그리드 레이아웃 */
+          .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+          }
+          
+          /* 로딩 */
+          .loading {
+            text-align: center;
+            padding: 40px;
+          }
+          
+          .spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid #7c3aed;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+          }
+          
+          @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+          }
+          
+          /* 사주 테이블 */
+          .saju-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+          }
+          
+          .saju-table th,
+          .saju-table td {
+            border: 1px solid #d1d5db;
+            padding: 12px;
+            text-align: center;
+          }
+          
+          .saju-table th {
+            background: #f9fafb;
             font-weight: 600;
           }
           
-          /* 일주 강조 */
           .day-pillar {
-            background-color: #FEF3C7 !important;
+            background: #fef3c7 !important;
+          }
+          
+          /* 반응형 */
+          @media (max-width: 768px) {
+            .tab-btn {
+              font-size: 12px;
+              padding: 12px 8px;
+            }
+            
+            .grid-2 {
+              grid-template-columns: 1fr;
+            }
           }
         </style>
     </head>
-    <body class="p-4">
-        <div class="max-w-7xl mx-auto">
+    <body>
+        <div class="container-wrapper">
             <!-- 헤더 -->
-            <div class="text-center mb-6 mt-4">
+            <div class="card" style="text-align: center; margin-bottom: 30px;">
                 <h1 class="text-3xl font-bold text-gray-800 mb-2">
-                    <i class="fas fa-yin-yang mr-2"></i>
-                    사주 명리학
+                    <i class="fas fa-yin-yang text-purple-600 mr-2"></i>
+                    사주 명리학 v4.0
                 </h1>
-                <p class="text-gray-600 text-base">사주팔자로 당신의 운명을 알아보세요</p>
+                <p class="text-gray-600">종합 사주 풀이 시스템</p>
             </div>
 
             <!-- 입력 폼 -->
-            <div class="card rounded-lg shadow-lg p-6 mb-6">
-                <h2 class="text-xl font-bold mb-4 text-gray-800">
-                    <i class="fas fa-user-circle mr-2"></i>
-                    정보 입력
+            <div class="card" id="inputForm">
+                <h2 class="text-xl font-bold text-gray-800 mb-4">
+                    <i class="fas fa-user mr-2"></i>
+                    생년월일 정보 입력
                 </h2>
+                
                 <form id="sajuForm" class="space-y-4">
-                    <!-- 이름 및 성별 -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">
-                                <i class="fas fa-signature mr-1"></i> 이름
-                            </label>
-                            <input type="text" id="name" placeholder="이름을 입력하세요" 
-                                   class="w-full px-3 py-2 border border-gray-300 rounded focus:ring-1 focus:ring-blue-500 focus:border-transparent">
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">
-                                <i class="fas fa-venus-mars mr-1"></i> 성별
-                            </label>
-                            <div class="flex gap-4 pt-2">
-                                <label class="inline-flex items-center cursor-pointer">
-                                    <input type="radio" name="gender" value="male" checked 
-                                           class="w-4 h-4 text-blue-600">
-                                    <span class="ml-2 text-gray-700">남성 <i class="fas fa-mars text-blue-600"></i></span>
-                                </label>
-                                <label class="inline-flex items-center cursor-pointer">
-                                    <input type="radio" name="gender" value="female" 
-                                           class="w-4 h-4 text-pink-600">
-                                    <span class="ml-2 text-gray-700">여성 <i class="fas fa-venus text-pink-600"></i></span>
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- 음력/양력 구분 -->
+                    <!-- 이름 -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">
-                            <i class="fas fa-calendar-check mr-1"></i> 달력 구분
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-signature mr-1"></i> 이름
+                        </label>
+                        <input type="text" id="name" placeholder="이름을 입력하세요" 
+                               class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                    </div>
+                    
+                    <!-- 성별 -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-venus-mars mr-1"></i> 성별
                         </label>
                         <div class="flex gap-4">
-                            <label class="inline-flex items-center cursor-pointer">
-                                <input type="radio" name="calendarType" value="solar" checked 
-                                       class="w-4 h-4 text-blue-600">
-                                <span class="ml-2 text-gray-700">양력 <i class="fas fa-sun text-yellow-500"></i></span>
+                            <label class="flex items-center">
+                                <input type="radio" name="gender" value="male" checked class="mr-2">
+                                <span>남성 ♂</span>
                             </label>
-                            <label class="inline-flex items-center cursor-pointer">
-                                <input type="radio" name="calendarType" value="lunar" 
-                                       class="w-4 h-4 text-blue-600">
-                                <span class="ml-2 text-gray-700">음력 <i class="fas fa-moon text-indigo-600"></i></span>
+                            <label class="flex items-center">
+                                <input type="radio" name="gender" value="female" class="mr-2">
+                                <span>여성 ♀</span>
                             </label>
                         </div>
                     </div>
-
-                    <!-- 생년월일 -->
+                    
+                    <!-- 달력 구분 -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">
-                            <i class="fas fa-birthday-cake mr-1"></i> 생년월일
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-calendar-alt mr-1"></i> 달력 구분
                         </label>
-                        <div class="grid grid-cols-3 gap-3">
-                            <input type="number" id="year" placeholder="년 (예: 1990)" 
-                                   class="w-full px-3 py-2 border border-gray-300 rounded focus:ring-1 focus:ring-blue-500"
-                                   min="1900" max="2100" required>
-                            <input type="number" id="month" placeholder="월 (1-12)" 
-                                   class="w-full px-3 py-2 border border-gray-300 rounded focus:ring-1 focus:ring-blue-500"
-                                   min="1" max="12" required>
-                            <input type="number" id="day" placeholder="일 (1-31)" 
-                                   class="w-full px-3 py-2 border border-gray-300 rounded focus:ring-1 focus:ring-blue-500"
-                                   min="1" max="31" required>
+                        <div class="flex gap-4">
+                            <label class="flex items-center">
+                                <input type="radio" name="calendarType" value="solar" checked class="mr-2">
+                                <span>양력 ☀️</span>
+                            </label>
+                            <label class="flex items-center">
+                                <input type="radio" name="calendarType" value="lunar" class="mr-2">
+                                <span>음력 🌙</span>
+                            </label>
                         </div>
                     </div>
-
-                    <!-- 시간 (지지) -->
+                    
+                    <!-- 생년월일 -->
+                    <div class="grid grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">년</label>
+                            <input type="number" id="year" placeholder="1990" min="1900" max="2100" required
+                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">월</label>
+                            <input type="number" id="month" placeholder="1" min="1" max="12" required
+                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">일</label>
+                            <input type="number" id="day" placeholder="1" min="1" max="31" required
+                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                        </div>
+                    </div>
+                    
+                    <!-- 태어난 시간 -->
                     <div>
-                        <label class="block text-sm font-medium text-gray-700 mb-1">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
                             <i class="fas fa-clock mr-1"></i> 태어난 시간
                         </label>
-                        <select id="timeType" 
-                                class="w-full px-3 py-2 border border-gray-300 rounded focus:ring-1 focus:ring-blue-500">
-                            <option value="-1">시간 모름 (시주 계산 불가)</option>
-                            <option value="0">자시(子時) - 23:00~01:00</option>
-                            <option value="1">축시(丑時) - 01:00~03:00</option>
-                            <option value="2">인시(寅時) - 03:00~05:00</option>
-                            <option value="3">묘시(卯時) - 05:00~07:00</option>
-                            <option value="4">진시(辰時) - 07:00~09:00</option>
-                            <option value="5">사시(巳時) - 09:00~11:00</option>
-                            <option value="6" selected>오시(午時) - 11:00~13:00</option>
-                            <option value="7">미시(未時) - 13:00~15:00</option>
-                            <option value="8">신시(申時) - 15:00~17:00</option>
-                            <option value="9">유시(酉時) - 17:00~19:00</option>
-                            <option value="10">술시(戌時) - 19:00~21:00</option>
-                            <option value="11">해시(亥時) - 21:00~23:00</option>
+                        <select id="timeType" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
+                            <option value="-1">시간 모름</option>
+                            <option value="0">자시 (23:00-01:00) 子時</option>
+                            <option value="1">축시 (01:00-03:00) 丑時</option>
+                            <option value="2">인시 (03:00-05:00) 寅時</option>
+                            <option value="3">묘시 (05:00-07:00) 卯時</option>
+                            <option value="4">진시 (07:00-09:00) 辰時</option>
+                            <option value="5">사시 (09:00-11:00) 巳時</option>
+                            <option value="6" selected>오시 (11:00-13:00) 午時</option>
+                            <option value="7">미시 (13:00-15:00) 未時</option>
+                            <option value="8">신시 (15:00-17:00) 申時</option>
+                            <option value="9">유시 (17:00-19:00) 酉時</option>
+                            <option value="10">술시 (19:00-21:00) 戌時</option>
+                            <option value="11">해시 (21:00-23:00) 亥時</option>
                         </select>
-                        <p class="mt-1 text-xs text-gray-500">
-                            <i class="fas fa-info-circle mr-1"></i>
-                            시간을 모르시면 '시간 모름'을 선택하세요 (시주는 표시되지 않습니다)
-                        </p>
                     </div>
-                            <option value="7">미시(未時) - 13:00~15:00</option>
-                            <option value="8">신시(申時) - 15:00~17:00</option>
-                            <option value="9">유시(酉時) - 17:00~19:00</option>
-                            <option value="10">술시(戌時) - 19:00~21:00</option>
-                            <option value="11">해시(亥時) - 21:00~23:00</option>
-                        </select>
-                        <p class="mt-1 text-xs text-gray-500">
-                            <i class="fas fa-info-circle mr-1"></i>
-                            시간을 모르시면 가장 비슷한 시간대를 선택해주세요
-                        </p>
-                    </div>
-
+                    
+                    <!-- 제출 버튼 -->
                     <button type="submit" 
-                            class="w-full bg-blue-600 text-white py-2.5 rounded font-semibold hover:bg-blue-700 transition">
-                        <i class="fas fa-star mr-2"></i>
-                        사주 풀이하기
+                            class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300">
+                        <i class="fas fa-search mr-2"></i>
+                        종합 사주 풀이 보기
                     </button>
                 </form>
             </div>
 
-            <!-- 로딩 -->
-            <div id="loading" class="hidden text-center py-8">
-                <div class="inline-block animate-spin rounded-full h-12 w-12 border-4 border-gray-300 border-t-blue-600"></div>
-                <p class="text-gray-700 mt-4">사주를 계산하고 있습니다...</p>
+            <!-- 결과 영역 -->
+            <div id="resultArea" style="display: none;">
+                <!-- 탭 네비게이션 -->
+                <div class="tab-container">
+                    <div class="tab-nav">
+                        <button class="tab-btn active" data-tab="tab1">
+                            <i class="fas fa-home"></i><br>사주원국
+                        </button>
+                        <button class="tab-btn" data-tab="tab2">
+                            <i class="fas fa-user"></i><br>일주분석
+                        </button>
+                        <button class="tab-btn" data-tab="tab3">
+                            <i class="fas fa-network-wired"></i><br>십성
+                        </button>
+                        <button class="tab-btn" data-tab="tab4">
+                            <i class="fas fa-coins"></i><br>재물운
+                        </button>
+                        <button class="tab-btn" data-tab="tab5">
+                            <i class="fas fa-heart"></i><br>애정운
+                        </button>
+                        <button class="tab-btn" data-tab="tab6">
+                            <i class="fas fa-briefcase"></i><br>직업운
+                        </button>
+                        <button class="tab-btn" data-tab="tab7">
+                            <i class="fas fa-heartbeat"></i><br>건강운
+                        </button>
+                        <button class="tab-btn" data-tab="tab8">
+                            <i class="fas fa-calendar-check"></i><br>대운
+                        </button>
+                    </div>
+                    
+                    <!-- 탭 컨텐츠 -->
+                    <div id="tabContents">
+                        <!-- 각 탭의 내용은 JavaScript로 동적 생성 -->
+                    </div>
+                </div>
             </div>
 
-            <!-- 결과 -->
-            <div id="result" class="hidden"></div>
+            <!-- 로딩 -->
+            <div id="loading" class="card" style="display: none;">
+                <div class="loading">
+                    <div class="spinner"></div>
+                    <p class="mt-4 text-gray-600">사주를 분석하고 있습니다...</p>
+                </div>
+            </div>
         </div>
 
         <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
         <script>
-          const form = document.getElementById('sajuForm');
-          const loading = document.getElementById('loading');
-          const result = document.getElementById('result');
+            let analysisData = null;
 
-          // 오행 색상 매핑
-          const elementColorMap = {
-            '목': 'wood',
-            '화': 'fire',
-            '토': 'earth',
-            '금': 'metal',
-            '수': 'water'
-          };
-          
-          // 천간/지지에서 오행 추출
-          const stemElements = {
-            '갑': '목', '을': '목',
-            '병': '화', '정': '화',
-            '무': '토', '기': '토',
-            '경': '금', '신': '금',
-            '임': '수', '계': '수'
-          };
-          const branchElements = {
-            '인': '목', '묘': '목',
-            '사': '화', '오': '화',
-            '진': '토', '술': '토', '축': '토', '미': '토',
-            '신': '금', '유': '금',
-            '자': '수', '해': '수'
-          };
-          
-          function getElementClass(char) {
-            const element = stemElements[char] || branchElements[char];
-            return element ? 'element-' + elementColorMap[element] : '';
-          }
-
-          form.addEventListener('submit', async (e) => {
-            e.preventDefault();
-            
-            const name = document.getElementById('name').value;
-            const gender = document.querySelector('input[name="gender"]:checked').value;
-            const calendarType = document.querySelector('input[name="calendarType"]:checked').value;
-            const year = document.getElementById('year').value;
-            const month = document.getElementById('month').value;
-            const day = document.getElementById('day').value;
-            const timeType = document.getElementById('timeType').value;
-            
-            // 로딩 표시
-            loading.classList.remove('hidden');
-            result.classList.add('hidden');
-            
-            try {
-              const response = await axios.post('/api/calculate', {
-                name: name,
-                gender: gender,
-                calendarType: calendarType,
-                year: parseInt(year),
-                month: parseInt(month),
-                day: parseInt(day),
-                timeType: parseInt(timeType),
-                isLeapMonth: false
-              });
-              
-              if (response.data.success) {
-                displayResult(response.data.data);
-              } else {
-                alert(response.data.error || '오류가 발생했습니다.');
-              }
-            } catch (error) {
-              console.error('Error:', error);
-              alert(error.response?.data?.error || '사주 계산 중 오류가 발생했습니다.');
-            } finally {
-              loading.classList.add('hidden');
-            }
-          });
-
-          function displayResult(data) {
-            const { saju, elements, tenGods, hiddenStems, twelveFortunes, daeun, personality, seasonal, astronomyInfo, personalInfo } = data;
-            
-            // 입춘 정보
-            let ipchunWarning = '';
-            if (saju.isBeforeIpchun) {
-              ipchunWarning = \`
-                <div class="mt-2 text-center text-xs bg-yellow-50 rounded p-2 border border-yellow-200">
-                  <i class="fas fa-exclamation-triangle mr-1 text-yellow-600"></i>
-                  <span class="text-yellow-800">
-                    입춘(立春) 이전 출생으로 전년도 기준으로 계산되었습니다
-                  </span>
-                </div>
-              \`;
-            }
-            
-            // 개인 정보 카드
-            const genderIcon = personalInfo.gender === 'male' ? 
-              '<i class="fas fa-mars text-blue-600"></i>' : 
-              '<i class="fas fa-venus text-pink-600"></i>';
-            const genderText = personalInfo.gender === 'male' ? '남성' : '여성';
-            
-            result.innerHTML = \`
-              <!-- 개인 정보 -->
-              <div class="card rounded-lg shadow-lg p-6 mb-6">
-                <h3 class="text-lg font-bold text-gray-800 mb-3">
-                  <i class="fas fa-user-circle mr-2"></i>
-                  개인 정보
-                </h3>
-                <div class="grid grid-cols-1 gap-2 text-sm">
-                  <div>
-                    <span class="font-semibold">이름:</span> \${personalInfo.name || '무명'} 
-                    <span class="ml-2">\${genderIcon} \${genderText}</span>
-                  </div>
-                  <div>
-                    <span class="font-semibold">양력 (Solar):</span> 
-                    \${personalInfo.solarDate.year}년 \${personalInfo.solarDate.month}월 \${personalInfo.solarDate.day}일 
-                    \${personalInfo.solarDate.timeBranch}
-                  </div>
-                  \${personalInfo.lunarDate ? \`
-                    <div>
-                      <span class="font-semibold">음력 (Lunar):</span> 
-                      \${personalInfo.lunarDate.year}년 \${personalInfo.lunarDate.month}월 \${personalInfo.lunarDate.day}일 
-                      \${personalInfo.lunarDate.isLeapMonth ? '<span class="text-xs text-indigo-600">(윤달)</span>' : ''}
-                      \${personalInfo.lunarDate.timeBranch}
-                    </div>
-                  \` : ''}
-                </div>
-              </div>
-
-              <!-- 사주팔자 테이블 -->
-              <div class="card rounded-lg shadow-lg p-6 mb-6">
-                <h2 class="text-xl font-bold mb-4 text-gray-800">
-                  <i class="fas fa-yin-yang mr-2"></i>
-                  사주팔자 (四柱八字)
-                </h2>
+            // 폼 제출
+            document.getElementById('sajuForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
                 
-                <table class="saju-table">
-                  <thead>
-                    <tr>
-                      <th class="saju-header">구분</th>
-                      <th class="saju-header">생시(時)</th>
-                      <th class="saju-header day-pillar">생일(日)</th>
-                      <th class="saju-header">생월(月)</th>
-                      <th class="saju-header">생년(年)</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <!-- 천간 -->
-                    <tr>
-                      <th class="saju-header">천간(天干)</th>
-                      <td>
-                        <div class="pillar-stem \${getElementClass(saju.hourStem)}">\${saju.hourStem}</div>
-                      </td>
-                      <td class="day-pillar">
-                        <div class="pillar-stem \${getElementClass(saju.dayStem)}">\${saju.dayStem}</div>
-                      </td>
-                      <td>
-                        <div class="pillar-stem \${getElementClass(saju.monthStem)}">\${saju.monthStem}</div>
-                      </td>
-                      <td>
-                        <div class="pillar-stem \${getElementClass(saju.yearStem)}">\${saju.yearStem}</div>
-                      </td>
-                    </tr>
-                    
-                    <!-- 지지 -->
-                    <tr>
-                      <th class="saju-header">지지(地支)</th>
-                      <td>
-                        <div class="pillar-branch \${getElementClass(saju.hourBranch)}">\${saju.hourBranch}</div>
-                      </td>
-                      <td class="day-pillar">
-                        <div class="pillar-branch \${getElementClass(saju.dayBranch)}">\${saju.dayBranch}</div>
-                      </td>
-                      <td>
-                        <div class="pillar-branch \${getElementClass(saju.monthBranch)}">\${saju.monthBranch}</div>
-                      </td>
-                      <td>
-                        <div class="pillar-branch \${getElementClass(saju.yearBranch)}">\${saju.yearBranch}</div>
-                      </td>
-                    </tr>
-                    
-                    <!-- 십성 -->
-                    <tr>
-                      <th class="saju-header">십성(十星)</th>
-                      <td>
-                        <div class="ten-god">\${tenGods.hour.stem}</div>
-                        <div class="ten-god">\${tenGods.hour.branch}</div>
-                      </td>
-                      <td class="day-pillar">
-                        <div class="ten-god">일주(日主)</div>
-                        <div class="ten-god">일지</div>
-                      </td>
-                      <td>
-                        <div class="ten-god">\${tenGods.month.stem}</div>
-                        <div class="ten-god">\${tenGods.month.branch}</div>
-                      </td>
-                      <td>
-                        <div class="ten-god">\${tenGods.year.stem}</div>
-                        <div class="ten-god">\${tenGods.year.branch}</div>
-                      </td>
-                    </tr>
-                    
-                    <!-- 지장간 -->
-                    <tr>
-                      <th class="saju-header">지장간(支藏干)</th>
-                      <td>
-                        <div class="hidden-stems">\${hiddenStems.hour.join(' ')}</div>
-                      </td>
-                      <td class="day-pillar">
-                        <div class="hidden-stems">\${hiddenStems.day.join(' ')}</div>
-                      </td>
-                      <td>
-                        <div class="hidden-stems">\${hiddenStems.month.join(' ')}</div>
-                      </td>
-                      <td>
-                        <div class="hidden-stems">\${hiddenStems.year.join(' ')}</div>
-                      </td>
-                    </tr>
-                    
-                    <!-- 12운성 -->
-                    <tr>
-                      <th class="saju-header">12운성</th>
-                      <td>
-                        <div class="twelve-fortune">\${twelveFortunes.hour}</div>
-                      </td>
-                      <td class="day-pillar">
-                        <div class="twelve-fortune">\${twelveFortunes.day}</div>
-                      </td>
-                      <td>
-                        <div class="twelve-fortune">\${twelveFortunes.month}</div>
-                      </td>
-                      <td>
-                        <div class="twelve-fortune">\${twelveFortunes.year}</div>
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
+                const formData = {
+                    name: document.getElementById('name').value,
+                    gender: document.querySelector('input[name="gender"]:checked').value,
+                    calendarType: document.querySelector('input[name="calendarType"]:checked').value,
+                    year: parseInt(document.getElementById('year').value),
+                    month: parseInt(document.getElementById('month').value),
+                    day: parseInt(document.getElementById('day').value),
+                    timeType: parseInt(document.getElementById('timeType').value),
+                    isLeapMonth: false
+                };
                 
-                <div class="mt-3 text-center text-sm text-gray-600">
-                  <i class="fas fa-paw mr-1"></i>
-                  띠: \${seasonal.zodiacAnimal}띠 | 
-                  <i class="fas fa-leaf mr-1"></i>
-                  출생 계절: \${seasonal.birthSeason}
-                </div>
-                \${ipchunWarning}
-              </div>
+                document.getElementById('loading').style.display = 'block';
+                document.getElementById('inputForm').style.display = 'none';
+                
+                try {
+                    const response = await axios.post('/api/calculate', formData);
+                    analysisData = response.data.data;
+                    
+                    renderResults();
+                    
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('resultArea').style.display = 'block';
+                    
+                    // 스크롤
+                    document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth' });
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('사주 계산 중 오류가 발생했습니다.');
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('inputForm').style.display = 'block';
+                }
+            });
 
-              <!-- 오행 분석 -->
-              <div class="card rounded-lg shadow-lg p-6 mb-6">
-                <h2 class="text-xl font-bold mb-4 text-gray-800">
-                  <i class="fas fa-circle-notch mr-2"></i>
-                  오행 분석 (五行)
-                </h2>
-                <div class="grid grid-cols-5 gap-3 mb-4">
-                  \${Object.entries(elements.elements).map(([element, count]) => \`
-                    <div class="text-center p-3 bg-gray-50 rounded">
-                      <div class="text-lg font-bold \${getElementClass(element === '목' ? '갑' : element === '화' ? '병' : element === '토' ? '무' : element === '금' ? '경' : '임')}">\${element}</div>
-                      <div class="text-2xl font-bold text-gray-800">\${count}</div>
-                      <div class="text-xs text-gray-500">개</div>
+            // 탭 전환
+            document.addEventListener('click', (e) => {
+                if (e.target.classList.contains('tab-btn') || e.target.parentElement.classList.contains('tab-btn')) {
+                    const btn = e.target.classList.contains('tab-btn') ? e.target : e.target.parentElement;
+                    const tabId = btn.dataset.tab;
+                    
+                    // 모든 탭 버튼 비활성화
+                    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    
+                    // 모든 탭 컨텐츠 숨기기
+                    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+                    document.getElementById(tabId).classList.add('active');
+                }
+            });
+
+            // 결과 렌더링
+            function renderResults() {
+                const container = document.getElementById('tabContents');
+                container.innerHTML = '';
+                
+                // 제1장: 사주원국
+                container.innerHTML += renderTab1();
+                
+                // 제2장: 일주분석
+                container.innerHTML += renderTab2();
+                
+                // 제3장: 십성
+                container.innerHTML += renderTab3();
+                
+                // 제4장: 재물운
+                container.innerHTML += renderTab4();
+                
+                // 제5장: 애정운
+                container.innerHTML += renderTab5();
+                
+                // 제6장: 직업운
+                container.innerHTML += renderTab6();
+                
+                // 제7장: 건강운
+                container.innerHTML += renderTab7();
+                
+                // 제8장: 대운
+                container.innerHTML += renderTab8();
+            }
+
+            // 오행 색상 클래스 가져오기
+            function getElementClass(char) {
+                const elements = {
+                    '갑': 'wood', '을': 'wood',
+                    '병': 'fire', '정': 'fire',
+                    '무': 'earth', '기': 'earth',
+                    '경': 'metal', '신': 'metal',
+                    '임': 'water', '계': 'water',
+                    '자': 'water', '축': 'earth', '인': 'wood', '묘': 'wood',
+                    '진': 'earth', '사': 'fire', '오': 'fire', '미': 'earth',
+                    '신': 'metal', '유': 'metal', '술': 'earth', '해': 'water'
+                };
+                return 'element-' + (elements[char] || 'wood');
+            }
+
+            // 제1장: 사주원국
+            function renderTab1() {
+                const saju = analysisData.saju;
+                const personalInfo = analysisData.personalInfo;
+                const elements = analysisData.elements.elements;
+                
+                return \`
+                    <div id="tab1" class="tab-content active">
+                        <div class="section">
+                            <h2 class="section-title">
+                                <i class="fas fa-id-card mr-2"></i>
+                                나의 사주 팔자
+                            </h2>
+                            
+                            <!-- 개인 정보 -->
+                            <div class="info-box">
+                                <div class="grid-2">
+                                    <div>
+                                        <strong>이름:</strong> \${personalInfo.name || '미입력'}
+                                    </div>
+                                    <div>
+                                        <strong>성별:</strong> \${personalInfo.gender === 'male' ? '남성 ♂' : '여성 ♀'}
+                                    </div>
+                                    <div>
+                                        <strong>양력:</strong> \${personalInfo.solarDate.year}년 \${personalInfo.solarDate.month}월 \${personalInfo.solarDate.day}일
+                                    </div>
+                                    <div>
+                                        <strong>음력:</strong> \${personalInfo.lunarDate ? personalInfo.lunarDate.year + '년 ' + personalInfo.lunarDate.month + '월 ' + personalInfo.lunarDate.day + '일' : '정보 없음'}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 사주팔자 테이블 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">사주 팔자</h3>
+                                <table class="saju-table">
+                                    <tr>
+                                        <th>구분</th>
+                                        <th>시주 (時柱)</th>
+                                        <th class="day-pillar">일주 (日柱)</th>
+                                        <th>월주 (月柱)</th>
+                                        <th>년주 (年柱)</th>
+                                    </tr>
+                                    <tr>
+                                        <th>천간</th>
+                                        <td><span class="\${getElementClass(saju.hourStem)}" style="font-size: 24px; font-weight: bold;">\${saju.hourStem || '?'}</span></td>
+                                        <td class="day-pillar"><span class="\${getElementClass(saju.dayStem)}" style="font-size: 24px; font-weight: bold;">\${saju.dayStem}</span></td>
+                                        <td><span class="\${getElementClass(saju.monthStem)}" style="font-size: 24px; font-weight: bold;">\${saju.monthStem}</span></td>
+                                        <td><span class="\${getElementClass(saju.yearStem)}" style="font-size: 24px; font-weight: bold;">\${saju.yearStem}</span></td>
+                                    </tr>
+                                    <tr>
+                                        <th>지지</th>
+                                        <td><span class="\${getElementClass(saju.hourBranch)}" style="font-size: 24px; font-weight: bold;">\${saju.hourBranch || '?'}</span></td>
+                                        <td class="day-pillar"><span class="\${getElementClass(saju.dayBranch)}" style="font-size: 24px; font-weight: bold;">\${saju.dayBranch}</span></td>
+                                        <td><span class="\${getElementClass(saju.monthBranch)}" style="font-size: 24px; font-weight: bold;">\${saju.monthBranch}</span></td>
+                                        <td><span class="\${getElementClass(saju.yearBranch)}" style="font-size: 24px; font-weight: bold;">\${saju.yearBranch}</span></td>
+                                    </tr>
+                                </table>
+                            </div>
+                            
+                            <!-- 오행 분포 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">오행 (五行) 분포</h3>
+                                <div class="grid-2">
+                                    <div class="info-box success">
+                                        <div style="font-size: 18px; font-weight: bold; margin-bottom: 12px;">
+                                            <span class="element-wood">목 (木)</span>: \${elements['목']}개
+                                        </div>
+                                        <div style="font-size: 18px; font-weight: bold; margin-bottom: 12px;">
+                                            <span class="element-fire">화 (火)</span>: \${elements['화']}개
+                                        </div>
+                                        <div style="font-size: 18px; font-weight: bold; margin-bottom: 12px;">
+                                            <span class="element-earth">토 (土)</span>: \${elements['토']}개
+                                        </div>
+                                        <div style="font-size: 18px; font-weight: bold; margin-bottom: 12px;">
+                                            <span class="element-metal">금 (金)</span>: \${elements['금']}개
+                                        </div>
+                                        <div style="font-size: 18px; font-weight: bold;">
+                                            <span class="element-water">수 (水)</span>: \${elements['수']}개
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <p><strong>가장 강한 오행:</strong> \${analysisData.elements.strongestElement}</p>
+                                        <p><strong>가장 약한 오행:</strong> \${analysisData.elements.weakestElement}</p>
+                                        <p><strong>균형 상태:</strong> \${analysisData.elements.balance}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                  \`).join('')}
-                </div>
-                <div class="bg-gray-50 rounded p-3 text-sm">
-                  <div class="mb-1">
-                    <span class="font-semibold">가장 강한 오행:</span>
-                    <span class="ml-2 font-bold \${getElementClass(elements.strongestElement === '목' ? '갑' : elements.strongestElement === '화' ? '병' : elements.strongestElement === '토' ? '무' : elements.strongestElement === '금' ? '경' : '임')}">
-                      \${elements.strongestElement}
-                    </span>
-                  </div>
-                  <div class="mb-1">
-                    <span class="font-semibold">가장 약한 오행:</span>
-                    <span class="ml-2 font-bold \${getElementClass(elements.weakestElement === '목' ? '갑' : elements.weakestElement === '화' ? '병' : elements.weakestElement === '토' ? '무' : elements.weakestElement === '금' ? '경' : '임')}">
-                      \${elements.weakestElement}
-                    </span>
-                  </div>
-                  <div>
-                    <span class="font-semibold">균형:</span>
-                    <span class="ml-2">\${elements.balance}</span>
-                  </div>
-                </div>
-              </div>
+                \`;
+            }
 
-              <!-- 성격 분석 -->
-              <div class="card rounded-lg shadow-lg p-6 mb-6">
-                <h2 class="text-xl font-bold mb-4 text-gray-800">
-                  <i class="fas fa-user-check mr-2"></i>
-                  성격 분석
-                </h2>
-                <p class="text-gray-700 leading-relaxed">\${personality}</p>
-              </div>
+            // 제2장: 일주분석 (계속)
+            function renderTab2() {
+                const dayMaster = analysisData.dayMasterAnalysis;
+                const bodyStrength = analysisData.bodyStrength;
+                const elementsDetailed = analysisData.elementsDetailed;
+                
+                if (!dayMaster) {
+                    return \`<div id="tab2" class="tab-content"><p>일주 분석 데이터를 준비 중입니다.</p></div>\`;
+                }
+                
+                return \`
+                    <div id="tab2" class="tab-content">
+                        <div class="section">
+                            <h2 class="section-title">
+                                <i class="fas fa-user-circle mr-2"></i>
+                                일주 분석
+                            </h2>
+                            
+                            <!-- 나는 어떤 사람일까 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">1. 나는 어떤 사람일까?</h3>
+                                <div class="info-box">
+                                    <p>\${dayMaster.character.overview}</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 장점 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">2. 장점</h3>
+                                <ul class="info-list">
+                                    \${dayMaster.character.strengths.map(s => \`<li>\${s}</li>\`).join('')}
+                                </ul>
+                            </div>
+                            
+                            <!-- 단점 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">3. 단점</h3>
+                                <ul class="info-list">
+                                    \${dayMaster.character.weaknesses.map(w => \`<li>\${w}</li>\`).join('')}
+                                </ul>
+                            </div>
+                            
+                            <!-- 생활 양식 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">4. 생활 양식</h3>
+                                <div class="info-box">
+                                    <p>\${dayMaster.lifestyle.livingStyle}</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 행동 성향 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">5. 행동 성향</h3>
+                                <div class="info-box">
+                                    <p>\${dayMaster.lifestyle.behaviorPattern}</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 타고난 기질과 성품 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">6. 타고난 기질과 성품</h3>
+                                <div class="info-box">
+                                    <p>\${dayMaster.lifestyle.innateTemperament}</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 대인 성향 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">7. 나의 대인 성향</h3>
+                                <div class="info-box">
+                                    <p>\${dayMaster.lifestyle.relationshipStyle}</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 신강/신약 분석 -->
+                            \${bodyStrength ? \`
+                            <div class="sub-section">
+                                <h3 class="sub-title">8. 신강/신약 분석</h3>
+                                <div class="info-box \${bodyStrength.type === '신강' ? 'success' : bodyStrength.type === '신약' ? 'warning' : ''}\">
+                                    <h4 style="font-size: 18px; font-weight: bold; margin-bottom: 12px;">
+                                        \${bodyStrength.type} (강도: \${bodyStrength.level.toFixed(0)}%)
+                                    </h4>
+                                    <p>\${bodyStrength.description}</p>
+                                </div>
+                                
+                                <div class="grid-2" style="margin-top: 16px;">
+                                    <div>
+                                        <h4 style="font-weight: 600; margin-bottom: 8px; color: #10b981;">장점</h4>
+                                        <ul class="info-list">
+                                            \${bodyStrength.advantages.map(a => \`<li>\${a}</li>\`).join('')}
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <h4 style="font-weight: 600; margin-bottom: 8px; color: #ef4444;">단점</h4>
+                                        <ul class="info-list">
+                                            \${bodyStrength.disadvantages.map(d => \`<li>\${d}</li>\`).join('')}
+                                        </ul>
+                                    </div>
+                                </div>
+                                
+                                <div style="margin-top: 16px;">
+                                    <h4 style="font-weight: 600; margin-bottom: 8px;">추천 사항</h4>
+                                    <ul class="info-list">
+                                        \${bodyStrength.recommendations.map(r => \`<li>\${r}</li>\`).join('')}
+                                    </ul>
+                                </div>
+                            </div>
+                            \` : ''}
+                        </div>
+                    </div>
+                \`;
+            }
 
-              <!-- 대운 (大運) -->
-              \${daeun ? \`
-                <div class="card rounded-lg shadow-lg p-6 mb-6">
-                  <h2 class="text-xl font-bold mb-4 text-gray-800">
-                    <i class="fas fa-chart-line mr-2"></i>
-                    대운 (大運) - 10년 주기 운세
-                  </h2>
-                  <div class="mb-3 text-sm text-gray-600">
-                    <span class="font-semibold">대운 시작:</span> \${daeun.startAge}세부터 | 
-                    <span class="font-semibold">운행 방향:</span> \${daeun.direction}
-                  </div>
-                  <div class="overflow-x-auto">
-                    <table class="saju-table">
-                      <thead>
-                        <tr>
-                          <th>나이</th>
-                          \${daeun.pillars.map(p => \`<th>\${p.age}세~\${p.age + 9}세</th>\`).join('')}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <th class="saju-header">천간</th>
-                          \${daeun.pillars.map(p => \`
-                            <td>
-                              <div class="pillar-stem \${getElementClass(p.stem)}">\${p.stem}</div>
-                            </td>
-                          \`).join('')}
-                        </tr>
-                        <tr>
-                          <th class="saju-header">지지</th>
-                          \${daeun.pillars.map(p => \`
-                            <td>
-                              <div class="pillar-branch \${getElementClass(p.branch)}">\${p.branch}</div>
-                            </td>
-                          \`).join('')}
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                  <div class="mt-3 text-xs text-gray-500">
-                    <i class="fas fa-info-circle mr-1"></i>
-                    대운은 10년마다 바뀌는 큰 운의 흐름을 나타냅니다. 각 천간과 지지의 오행을 참고하세요.
-                  </div>
-                </div>
-              \` : ''}
-            \`;
-            
-            result.classList.remove('hidden');
-            result.scrollIntoView({ behavior: 'smooth', block: 'start' });
-          }
+            // 제3장: 십성
+            function renderTab3() {
+                const tenGods = analysisData.tenGods;
+                const personality = analysisData.personality;
+                
+                return \`
+                    <div id="tab3" class="tab-content">
+                        <div class="section">
+                            <h2 class="section-title">
+                                <i class="fas fa-network-wired mr-2"></i>
+                                십성 분석
+                            </h2>
+                            
+                            <!-- 십성 표 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">1. 나의 십성</h3>
+                                <table class="saju-table">
+                                    <tr>
+                                        <th>구분</th>
+                                        <th>시주</th>
+                                        <th class="day-pillar">일주</th>
+                                        <th>월주</th>
+                                        <th>년주</th>
+                                    </tr>
+                                    <tr>
+                                        <th>천간 십성</th>
+                                        <td>\${tenGods.hour.stem || '-'}</td>
+                                        <td class="day-pillar">\${tenGods.day.stem}</td>
+                                        <td>\${tenGods.month.stem}</td>
+                                        <td>\${tenGods.year.stem}</td>
+                                    </tr>
+                                    <tr>
+                                        <th>지지 십성</th>
+                                        <td>\${tenGods.hour.branch || '-'}</td>
+                                        <td class="day-pillar">\${tenGods.day.branch}</td>
+                                        <td>\${tenGods.month.branch}</td>
+                                        <td>\${tenGods.year.branch}</td>
+                                    </tr>
+                                </table>
+                            </div>
+                            
+                            <!-- 성격 분석 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">2. 일간 기반 성격 분석</h3>
+                                <div class="info-box">
+                                    <p>\${personality}</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 십성 설명 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">3. 십성의 의미</h3>
+                                <div class="grid-2">
+                                    <div class="info-box">
+                                        <h4 style="font-weight: 600; margin-bottom: 8px;">비견(比肩) / 겁재(劫財)</h4>
+                                        <p>형제, 동료, 경쟁자를 의미합니다. 협력과 경쟁의 관계입니다.</p>
+                                    </div>
+                                    <div class="info-box">
+                                        <h4 style="font-weight: 600; margin-bottom: 8px;">식신(食神) / 상관(傷官)</h4>
+                                        <p>표현력, 창의성, 자녀를 의미합니다. 재능과 기술을 나타냅니다.</p>
+                                    </div>
+                                    <div class="info-box">
+                                        <h4 style="font-weight: 600; margin-bottom: 8px;">편재(偏財) / 정재(正財)</h4>
+                                        <p>재물, 아버지, 배우자를 의미합니다. 물질적 풍요를 나타냅니다.</p>
+                                    </div>
+                                    <div class="info-box">
+                                        <h4 style="font-weight: 600; margin-bottom: 8px;">편관(偏官) / 정관(正官)</h4>
+                                        <p>권력, 명예, 직장을 의미합니다. 사회적 지위를 나타냅니다.</p>
+                                    </div>
+                                    <div class="info-box">
+                                        <h4 style="font-weight: 600; margin-bottom: 8px;">편인(偏印) / 정인(正印)</h4>
+                                        <p>학문, 지혜, 어머니를 의미합니다. 학습과 성장을 나타냅니다.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                \`;
+            }
+
+            // 제4장: 재물운
+            function renderTab4() {
+                const wealth = analysisData.wealthFortune;
+                
+                if (!wealth) {
+                    return \`<div id="tab4" class="tab-content"><p>재물운 분석 데이터를 준비 중입니다.</p></div>\`;
+                }
+                
+                return \`
+                    <div id="tab4" class="tab-content">
+                        <div class="section">
+                            <h2 class="section-title">
+                                <i class="fas fa-coins mr-2"></i>
+                                재물운
+                            </h2>
+                            
+                            <!-- 재물운 총운 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">1. 재물운 총운</h3>
+                                <div class="info-box success">
+                                    <p style="font-size: 16px;">\${wealth.overall}</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 시기별 재물운 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">2. 시기별 재물운</h3>
+                                <div class="grid-2">
+                                    <div class="info-box">
+                                        <h4 style="font-weight: 600; margin-bottom: 8px; color: #7c3aed;">초년기 (1-30세)</h4>
+                                        <p>\${wealth.earlyLife}</p>
+                                    </div>
+                                    <div class="info-box">
+                                        <h4 style="font-weight: 600; margin-bottom: 8px; color: #7c3aed;">중년기 (31-60세)</h4>
+                                        <p>\${wealth.midLife}</p>
+                                    </div>
+                                    <div class="info-box">
+                                        <h4 style="font-weight: 600; margin-bottom: 8px; color: #7c3aed;">말년기 (61세~)</h4>
+                                        <p>\${wealth.lateLife}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 재물을 모으는 강점 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">3. 재물을 모으는 강점</h3>
+                                <ul class="info-list">
+                                    \${wealth.strengths.map(s => \`<li>\${s}</li>\`).join('')}
+                                </ul>
+                            </div>
+                            
+                            <!-- 주의할 점 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">4. 주의할 점</h3>
+                                <ul class="info-list">
+                                    \${wealth.weaknesses.map(w => \`<li>\${w}</li>\`).join('')}
+                                </ul>
+                            </div>
+                            
+                            <!-- 재테크 조언 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">5. 재테크 조언</h3>
+                                <div class="info-box warning">
+                                    <ul class="info-list">
+                                        \${wealth.recommendations.map(r => \`<li>\${r}</li>\`).join('')}
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                \`;
+            }
+
+            // 제5장: 애정운
+            function renderTab5() {
+                const love = analysisData.loveFortune;
+                
+                if (!love) {
+                    return \`<div id="tab5" class="tab-content"><p>애정운 분석 데이터를 준비 중입니다.</p></div>\`;
+                }
+                
+                return \`
+                    <div id="tab5" class="tab-content">
+                        <div class="section">
+                            <h2 class="section-title">
+                                <i class="fas fa-heart mr-2"></i>
+                                애정운 & 결혼운
+                            </h2>
+                            
+                            <!-- 애정운 섹션 -->
+                            <h3 style="font-size: 18px; font-weight: bold; color: #dc2626; margin: 24px 0 16px 0;">
+                                💕 애정운
+                            </h3>
+                            
+                            <!-- 이성이 느끼는 나의 매력 -->
+                            <div class="sub-section">
+                                <h4 class="sub-title">1. 이성이 느끼는 나의 매력</h4>
+                                <div class="info-box">
+                                    <p>\${love.charm}</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 나의 연애 성향 -->
+                            <div class="sub-section">
+                                <h4 class="sub-title">2. 나의 연애 성향</h4>
+                                <div class="info-box">
+                                    <p>\${love.loveStyle}</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 피해야 할 사람 -->
+                            <div class="sub-section">
+                                <h4 class="sub-title">3. 이런 사람은 피하세요</h4>
+                                <div class="info-box danger">
+                                    <ul class="info-list">
+                                        \${love.avoid.map(a => \`<li>\${a}</li>\`).join('')}
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <!-- 운명의 짝 -->
+                            <div class="sub-section">
+                                <h4 class="sub-title">4. 내 운명의 짝은?</h4>
+                                <div class="info-box success">
+                                    <p>\${love.soulmate}</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 애정운 흐름 -->
+                            <div class="sub-section">
+                                <h4 class="sub-title">5. 내 애정운은 어떻게 흘러갈까?</h4>
+                                <div class="info-box">
+                                    <p>\${love.loveTrend}</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 행운의 아이템 & 장소 -->
+                            <div class="sub-section">
+                                <h4 class="sub-title">6. 애정운 UP</h4>
+                                <div class="grid-2">
+                                    <div>
+                                        <p style="font-weight: 600; margin-bottom: 8px;">🎁 행운의 아이템</p>
+                                        <div>
+                                            \${love.luckyItems.map(item => \`<span class="tag primary">\${item}</span>\`).join('')}
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <p style="font-weight: 600; margin-bottom: 8px;">📍 행운의 장소</p>
+                                        <div>
+                                            \${love.luckyPlaces.map(place => \`<span class="tag primary">\${place}</span>\`).join('')}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 결혼운 섹션 -->
+                            <h3 style="font-size: 18px; font-weight: bold; color: #dc2626; margin: 32px 0 16px 0;">
+                                💍 결혼운
+                            </h3>
+                            
+                            <!-- 결혼 비혼 -->
+                            <div class="sub-section">
+                                <h4 class="sub-title">1. 결혼 비혼?</h4>
+                                <div class="info-box">
+                                    <p>\${love.marriageOrNot}</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 결혼의 의미 -->
+                            <div class="sub-section">
+                                <h4 class="sub-title">2. 내게 결혼은 어떤 의미일까?</h4>
+                                <div class="info-box">
+                                    <p>\${love.marriageMeaning}</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 이상적인 파트너 -->
+                            <div class="sub-section">
+                                <h4 class="sub-title">3. 어떤 사람과 결혼해야 행복할까?</h4>
+                                <div class="info-box success">
+                                    <p>\${love.idealPartner}</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 행복한 결혼을 위한 노력 -->
+                            <div class="sub-section">
+                                <h4 class="sub-title">4. 행복한 결혼 생활을 위해 필요한 노력</h4>
+                                <ul class="info-list">
+                                    \${love.marriageEffort.map(e => \`<li>\${e}</li>\`).join('')}
+                                </ul>
+                            </div>
+                            
+                            <!-- 자녀운 -->
+                            <div class="sub-section">
+                                <h4 class="sub-title">5. 나의 자녀운은?</h4>
+                                <div class="info-box">
+                                    <p>\${love.childrenFortune}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                \`;
+            }
+
+            // 제6장: 직업운
+            function renderTab6() {
+                const career = analysisData.careerFortune;
+                
+                if (!career) {
+                    return \`<div id="tab6" class="tab-content"><p>직업운 분석 데이터를 준비 중입니다.</p></div>\`;
+                }
+                
+                return \`
+                    <div id="tab6" class="tab-content">
+                        <div class="section">
+                            <h2 class="section-title">
+                                <i class="fas fa-briefcase mr-2"></i>
+                                직업운
+                            </h2>
+                            
+                            <!-- 나의 재능 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">1. 나의 재능은 무엇일까?</h3>
+                                <ul class="info-list">
+                                    \${career.talents.map(t => \`<li>\${t}</li>\`).join('')}
+                                </ul>
+                            </div>
+                            
+                            <!-- 재능 극대화 방법 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">2. 재능을 극대화하기 위한 방법은?</h3>
+                                <div class="info-box success">
+                                    <ul class="info-list">
+                                        \${career.maximize.map(m => \`<li>\${m}</li>\`).join('')}
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <!-- 강점과 약점 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">3. 일할 때 나의 강점과 약점</h3>
+                                <div class="grid-2">
+                                    <div class="info-box success">
+                                        <h4 style="font-weight: 600; margin-bottom: 8px; color: #10b981;">💪 강점</h4>
+                                        <ul class="info-list">
+                                            \${career.strengths.map(s => \`<li>\${s}</li>\`).join('')}
+                                        </ul>
+                                    </div>
+                                    <div class="info-box warning">
+                                        <h4 style="font-weight: 600; margin-bottom: 8px; color: #f59e0b;">⚠️ 약점</h4>
+                                        <ul class="info-list">
+                                            \${career.weaknesses.map(w => \`<li>\${w}</li>\`).join('')}
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 성공할 수 있는 직업 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">4. 내가 성공할 수 있는 직업은?</h3>
+                                <div>
+                                    \${career.suitableJobs.map(job => \`<span class="tag primary">\${job}</span>\`).join('')}
+                                </div>
+                            </div>
+                            
+                            <!-- 잘 맞는 직장 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">5. 나와 잘 맞는 직장은?</h3>
+                                <div class="info-box">
+                                    <p>\${career.suitableCompany}</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 장기적 역량 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">6. 장기적으로 어떤 역량을 키우면 좋을까?</h3>
+                                <ul class="info-list">
+                                    \${career.longTermSkills.map(s => \`<li>\${s}</li>\`).join('')}
+                                </ul>
+                            </div>
+                            
+                            <!-- 안 맞는 일 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">7. 나랑 안 맞는 일은?</h3>
+                                <div class="info-box danger">
+                                    <ul class="info-list">
+                                        \${career.unsuitableJobs.map(j => \`<li>\${j}</li>\`).join('')}
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <!-- 도움/피해야 할 사람 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">8. 커리어를 도와줄/피해야 할 사람</h3>
+                                <div class="grid-2">
+                                    <div class="info-box success">
+                                        <h4 style="font-weight: 600; margin-bottom: 8px;">👥 도움이 되는 사람</h4>
+                                        <p>\${career.helpfulPeople}</p>
+                                    </div>
+                                    <div class="info-box danger">
+                                        <h4 style="font-weight: 600; margin-bottom: 8px;">🚫 피해야 할 사람</h4>
+                                        <p>\${career.avoidPeople}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 사업 가능성 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">9. 내 사업을 해도 될까?</h3>
+                                <div class="info-box">
+                                    <p>\${career.businessPotential}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                \`;
+            }
+
+            // 제7장: 건강운
+            function renderTab7() {
+                const health = analysisData.healthFortune;
+                
+                if (!health) {
+                    return \`<div id="tab7" class="tab-content"><p>건강운 분석 데이터를 준비 중입니다.</p></div>\`;
+                }
+                
+                return \`
+                    <div id="tab7" class="tab-content">
+                        <div class="section">
+                            <h2 class="section-title">
+                                <i class="fas fa-heartbeat mr-2"></i>
+                                건강운
+                            </h2>
+                            
+                            <!-- 건강운 총운 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">1. 건강운 총운</h3>
+                                <div class="info-box">
+                                    <p>\${health.overall}</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 타고난 체질 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">2. 나의 타고난 체질과 건강 상태</h3>
+                                <div class="info-box">
+                                    <p>\${health.constitution}</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 취약 부위 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">3. 부상 위험이 있는 신체 부위</h3>
+                                <div class="info-box danger">
+                                    <div>
+                                        \${health.vulnerableAreas.map(area => \`<span class="tag">\${area}</span>\`).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 운동 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">4. 나와 잘 맞는/조심해야 할 운동</h3>
+                                <div class="grid-2">
+                                    <div class="info-box success">
+                                        <h4 style="font-weight: 600; margin-bottom: 8px; color: #10b981;">✅ 추천 운동</h4>
+                                        <div>
+                                            \${health.suitableExercise.map(ex => \`<span class="tag primary">\${ex}</span>\`).join('')}
+                                        </div>
+                                    </div>
+                                    <div class="info-box warning">
+                                        <h4 style="font-weight: 600; margin-bottom: 8px; color: #f59e0b;">⚠️ 조심할 운동</h4>
+                                        <div>
+                                            \${health.avoidExercise.map(ex => \`<span class="tag">\${ex}</span>\`).join('')}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 식습관 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">5. 내 건강에 좋은 식습관은?</h3>
+                                <ul class="info-list">
+                                    \${health.dietRecommendations.map(d => \`<li>\${d}</li>\`).join('')}
+                                </ul>
+                            </div>
+                            
+                            <!-- 영양제 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">6. 추천 영양제</h3>
+                                <div>
+                                    \${health.supplements.map(sup => \`<span class="tag primary">\${sup}</span>\`).join('')}
+                                </div>
+                            </div>
+                            
+                            <!-- 생활 패턴 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">7. 내가 잘 맞는 생활 패턴은?</h3>
+                                <div class="info-box">
+                                    <p>\${health.lifestyle}</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 시기별 주의사항 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">8. 시기별 주의사항</h3>
+                                <div class="info-box warning" style="margin-bottom: 12px;">
+                                    <h4 style="font-weight: 600; margin-bottom: 8px;">⚠️ 조심해야 할 건강 이슈</h4>
+                                    <p>\${health.healthIssues}</p>
+                                </div>
+                                <div class="grid-2">
+                                    <div>
+                                        <h4 style="font-weight: 600; margin-bottom: 8px;">초년기</h4>
+                                        <p style="font-size: 14px;">\${health.earlyLife}</p>
+                                    </div>
+                                    <div>
+                                        <h4 style="font-weight: 600; margin-bottom: 8px;">중년기</h4>
+                                        <p style="font-size: 14px;">\${health.midLife}</p>
+                                    </div>
+                                    <div>
+                                        <h4 style="font-weight: 600; margin-bottom: 8px;">말년기</h4>
+                                        <p style="font-size: 14px;">\${health.lateLife}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                \`;
+            }
+
+            // 제8장: 대운
+            function renderTab8() {
+                const daeun = analysisData.daeun;
+                const daeunDetails = analysisData.daeunDetails;
+                
+                if (!daeun) {
+                    return \`<div id="tab8" class="tab-content"><p>대운 분석 데이터를 준비 중입니다.</p></div>\`;
+                }
+                
+                let detailsHtml = '';
+                if (daeunDetails && daeunDetails.length > 0) {
+                    detailsHtml = daeunDetails.map((detail, index) => \`
+                        <div class="sub-section" style="border: 2px solid #e5e7eb; border-radius: 8px; padding: 20px; margin-bottom: 24px;">
+                            <h3 style="font-size: 18px; font-weight: bold; color: #7c3aed; margin-bottom: 16px;">
+                                <i class="fas fa-calendar-check mr-2"></i>
+                                대운 \${index + 1}: \${detail.ageRange} - <span class="\${getElementClass(detail.pillar[0])}">\${detail.pillar}</span>
+                            </h3>
+                            
+                            <!-- 개요 -->
+                            <div class="info-box" style="margin-bottom: 16px;">
+                                <p style="font-weight: 600; margin-bottom: 8px;">📋 개요</p>
+                                <p>\${detail.overview}</p>
+                            </div>
+                            
+                            <!-- 운세 흐름 -->
+                            <div class="info-box" style="margin-bottom: 16px;">
+                                <p style="font-weight: 600; margin-bottom: 8px;">🔮 운세 흐름</p>
+                                <p>\${detail.fortune}</p>
+                            </div>
+                            
+                            <!-- 기회와 도전 -->
+                            <div class="grid-2" style="margin-bottom: 16px;">
+                                <div class="info-box success">
+                                    <p style="font-weight: 600; margin-bottom: 8px;">✨ 기회</p>
+                                    <ul class="info-list">
+                                        \${detail.opportunities.map(o => \`<li>\${o}</li>\`).join('')}
+                                    </ul>
+                                </div>
+                                <div class="info-box warning">
+                                    <p style="font-weight: 600; margin-bottom: 8px;">⚠️ 도전과제</p>
+                                    <ul class="info-list">
+                                        \${detail.challenges.map(c => \`<li>\${c}</li>\`).join('')}
+                                    </ul>
+                                </div>
+                            </div>
+                            
+                            <!-- 세부 운 -->
+                            <div class="grid-2" style="margin-bottom: 16px;">
+                                <div>
+                                    <p style="font-weight: 600; margin-bottom: 4px;">💰 재물운</p>
+                                    <p style="font-size: 14px;">\${detail.wealth}</p>
+                                </div>
+                                <div>
+                                    <p style="font-weight: 600; margin-bottom: 4px;">💕 애정운</p>
+                                    <p style="font-size: 14px;">\${detail.love}</p>
+                                </div>
+                                <div>
+                                    <p style="font-weight: 600; margin-bottom: 4px;">💼 직업운</p>
+                                    <p style="font-size: 14px;">\${detail.career}</p>
+                                </div>
+                                <div>
+                                    <p style="font-weight: 600; margin-bottom: 4px;">❤️ 건강운</p>
+                                    <p style="font-size: 14px;">\${detail.health}</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 조언 -->
+                            <div class="info-box">
+                                <p style="font-weight: 600; margin-bottom: 8px;">💡 조언</p>
+                                <ul class="info-list">
+                                    \${detail.recommendations.map(r => \`<li>\${r}</li>\`).join('')}
+                                </ul>
+                            </div>
+                            
+                            <!-- 키워드 -->
+                            <div style="margin-top: 12px;">
+                                <p style="font-weight: 600; margin-bottom: 8px;">🔑 키워드</p>
+                                <div>
+                                    \${detail.keyWords.map(kw => \`<span class="tag primary">\${kw}</span>\`).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    \`).join('');
+                }
+                
+                return \`
+                    <div id="tab8" class="tab-content">
+                        <div class="section">
+                            <h2 class="section-title">
+                                <i class="fas fa-calendar-check mr-2"></i>
+                                대운 (大運)
+                            </h2>
+                            
+                            <!-- 대운 개요 -->
+                            <div class="sub-section">
+                                <div class="info-box">
+                                    <p><strong>대운 시작:</strong> \${daeun.startAge}세부터</p>
+                                    <p><strong>대운 방향:</strong> \${daeun.direction}</p>
+                                    <p style="margin-top: 8px; color: #6b7280; font-size: 14px;">
+                                        대운은 10년 단위로 변화하는 큰 운의 흐름입니다. 각 대운마다 중요한 기회와 도전이 찾아옵니다.
+                                    </p>
+                                </div>
+                            </div>
+                            
+                            <!-- 대운 기둥 요약 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">대운 기둥 요약</h3>
+                                <table class="saju-table">
+                                    <tr>
+                                        <th>연령대</th>
+                                        \${daeun.pillars.map(p => \`<td>\${p.age}세~\${p.age+9}세</td>\`).join('')}
+                                    </tr>
+                                    <tr>
+                                        <th>대운 기둥</th>
+                                        \${daeun.pillars.map(p => \`<td><span class="\${getElementClass(p.pillar[0])}" style="font-size: 20px; font-weight: bold;">\${p.pillar}</span></td>\`).join('')}
+                                    </tr>
+                                </table>
+                            </div>
+                            
+                            <!-- 대운 상세 풀이 -->
+                            <div class="sub-section">
+                                <h3 class="sub-title">대운 상세 풀이</h3>
+                                \${detailsHtml}
+                            </div>
+                        </div>
+                    </div>
+                \`;
+            }
         </script>
     </body>
     </html>
