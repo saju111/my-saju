@@ -2,8 +2,13 @@ import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { calculateSaju } from '../saju/calculator';
 import { analyzeSaju } from '../saju/analyzer';
+import { getComprehensiveAstronomyData } from '../saju/astronomy';
 
-const api = new Hono();
+type Bindings = {
+  PUBLIC_DATA_API_KEY?: string;
+};
+
+const api = new Hono<{ Bindings: Bindings }>();
 
 // CORS 설정
 api.use('/*', cors());
@@ -43,16 +48,40 @@ api.post('/calculate', async (c) => {
     if (hourNum < 0 || hourNum > 23) {
       return c.json({ error: '시간은 0부터 23 사이여야 합니다.' }, 400);
     }
+
+    // 공공데이터포털 API 키 가져오기
+    const apiKey = c.env?.PUBLIC_DATA_API_KEY;
+    
+    // 천문 데이터 가져오기 (음력 정보 포함)
+    const astronomyData = await getComprehensiveAstronomyData(
+      yearNum, 
+      monthNum, 
+      dayNum,
+      apiKey
+    );
     
     // 사주 계산
-    const saju = calculateSaju(yearNum, monthNum, dayNum, hourNum);
+    const saju = calculateSaju(
+      yearNum, 
+      monthNum, 
+      dayNum, 
+      hourNum,
+      astronomyData.lunar
+    );
     
     // 사주 분석
     const analysis = analyzeSaju(saju);
     
     return c.json({
       success: true,
-      data: analysis
+      data: {
+        ...analysis,
+        astronomyInfo: {
+          lunar: astronomyData.lunar,
+          solarTerms: astronomyData.solarTerms,
+          apiConnected: !!apiKey && apiKey !== 'your_api_key_here'
+        }
+      }
     });
     
   } catch (error) {
@@ -66,7 +95,12 @@ api.post('/calculate', async (c) => {
 
 // 건강 체크
 api.get('/health', (c) => {
-  return c.json({ status: 'ok', message: 'Saju API is running' });
+  const apiKey = c.env?.PUBLIC_DATA_API_KEY;
+  return c.json({ 
+    status: 'ok', 
+    message: 'Saju API is running',
+    publicDataApiConfigured: !!apiKey && apiKey !== 'your_api_key_here'
+  });
 });
 
 export default api;

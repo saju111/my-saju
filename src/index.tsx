@@ -170,7 +170,40 @@ app.get('/', (c) => {
           });
 
           function displayResult(data) {
-            const { saju, elements, tenGods, personality, seasonal } = data;
+            const { saju, elements, tenGods, personality, seasonal, astronomyInfo } = data;
+            
+            // 음력 정보 표시
+            let lunarInfoHtml = '';
+            if (astronomyInfo?.lunar) {
+              const lunar = astronomyInfo.lunar;
+              lunarInfoHtml = \`
+                <div class="mt-4 text-center text-sm bg-blue-50 rounded-lg p-3">
+                  <i class="fas fa-moon mr-1 text-blue-600"></i>
+                  <span class="font-semibold text-blue-800">음력:</span>
+                  <span class="text-blue-700">
+                    \${lunar.year}년 \${lunar.month}월 \${lunar.day}일
+                    \${lunar.isLeapMonth ? '(윤달)' : ''}
+                  </span>
+                  \${astronomyInfo.apiConnected ? 
+                    '<span class="ml-2 text-xs text-green-600"><i class="fas fa-check-circle"></i> 한국천문연구원 데이터</span>' : 
+                    '<span class="ml-2 text-xs text-gray-500"><i class="fas fa-info-circle"></i> 근사값</span>'
+                  }
+                </div>
+              \`;
+            }
+            
+            // 입춘 정보
+            let ipchunWarning = '';
+            if (saju.isBeforeIpchun) {
+              ipchunWarning = \`
+                <div class="mt-2 text-center text-xs bg-yellow-50 rounded-lg p-2">
+                  <i class="fas fa-exclamation-triangle mr-1 text-yellow-600"></i>
+                  <span class="text-yellow-800">
+                    입춘(立春) 이전 출생으로 전년도 기준으로 계산되었습니다
+                  </span>
+                </div>
+              \`;
+            }
             
             result.innerHTML = \`
               <!-- 사주팔자 -->
@@ -218,6 +251,8 @@ app.get('/', (c) => {
                   <i class="fas fa-leaf mr-1"></i>
                   출생 계절: \${seasonal.birthSeason}
                 </div>
+                \${lunarInfoHtml}
+                \${ipchunWarning}
               </div>
 
               <!-- 오행 분석 -->
