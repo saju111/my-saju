@@ -15,6 +15,28 @@ import {
   SIXTY_JIAZI
 } from './constants';
 import { getPreviousSolarTerm, getDaysBetween } from './solar-terms';
+import { 
+  analyzeDayMaster, 
+  analyzeElementsDetailed, 
+  analyzeBodyStrength,
+  DayMasterAnalysis,
+  ElementDetailedAnalysis,
+  BodyStrength
+} from './daymaster-analysis';
+import {
+  analyzeWealth,
+  analyzeLove,
+  analyzeCareer,
+  analyzeHealth,
+  WealthFortune,
+  LoveFortune,
+  CareerFortune,
+  HealthFortune
+} from './fortune-analysis';
+import {
+  generateDaeunDetails,
+  DaeunDetail
+} from './daeun-detail';
 
 /**
  * 지장간(地藏干) 계산
@@ -364,6 +386,16 @@ export interface SajuAnalysis {
   daeun?: DaeunInfo;
   personality: string;
   seasonal: SeasonalInfo;
+  
+  // 상세 분석 (v4.0 신규)
+  dayMasterAnalysis?: DayMasterAnalysis;      // 일주 분석
+  elementsDetailed?: ElementDetailedAnalysis[]; // 오행 상세 분석
+  bodyStrength?: BodyStrength;                 // 신강/신약 분석
+  wealthFortune?: WealthFortune;               // 재물운
+  loveFortune?: LoveFortune;                   // 애정운
+  careerFortune?: CareerFortune;               // 직업운
+  healthFortune?: HealthFortune;               // 건강운
+  daeunDetails?: DaeunDetail[];                // 대운 상세 풀이
 }
 
 export function analyzeSaju(
@@ -372,11 +404,14 @@ export function analyzeSaju(
   birthYear?: number,
   birthMonth?: number,
   birthDay?: number,
-  birthHour?: number
+  birthHour?: number,
+  detailed: boolean = true  // 상세 분석 여부
 ): SajuAnalysis {
+  const elementsResult = analyzeElements(saju);
+  
   const analysis: SajuAnalysis = {
     saju,
-    elements: analyzeElements(saju),
+    elements: elementsResult,
     tenGods: calculateTenGods(saju),
     hiddenStems: getHiddenStems(saju),
     twelveFortunes: calculateTwelveFortunes(saju),
@@ -387,6 +422,41 @@ export function analyzeSaju(
   // 대운 계산 (성별과 출생년월일시가 제공된 경우)
   if (gender && birthYear && birthMonth && birthDay && birthHour !== undefined) {
     analysis.daeun = calculateDaeun(saju, gender, birthYear, birthMonth, birthDay, birthHour);
+  }
+  
+  // 상세 분석 (v4.0)
+  if (detailed) {
+    // 일주 분석
+    analysis.dayMasterAnalysis = analyzeDayMaster(saju.day);
+    
+    // 오행 상세 분석
+    analysis.elementsDetailed = analyzeElementsDetailed(elementsResult.elements);
+    
+    // 신강/신약 분석
+    analysis.bodyStrength = analyzeBodyStrength(
+      saju.dayStem, 
+      elementsResult.elements, 
+      saju.monthBranch
+    );
+    
+    // 재물운
+    analysis.wealthFortune = analyzeWealth(saju, elementsResult.elements);
+    
+    // 애정운 (성별이 제공된 경우)
+    if (gender) {
+      analysis.loveFortune = analyzeLove(saju, gender);
+    }
+    
+    // 직업운
+    analysis.careerFortune = analyzeCareer(saju, elementsResult.elements);
+    
+    // 건강운
+    analysis.healthFortune = analyzeHealth(saju, elementsResult.elements);
+    
+    // 대운 상세 풀이 (대운이 계산된 경우)
+    if (analysis.daeun) {
+      analysis.daeunDetails = generateDaeunDetails(analysis.daeun.pillars, saju);
+    }
   }
   
   return analysis;
