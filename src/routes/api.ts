@@ -3,6 +3,7 @@ import { cors } from 'hono/cors';
 import { calculateSaju } from '../saju/calculator';
 import { analyzeSaju } from '../saju/analyzer';
 import { getComprehensiveAstronomyData } from '../saju/astronomy';
+import { lunarToSolar, timeBranchToHour } from '../saju/lunar-converter';
 
 type Bindings = {
   PUBLIC_DATA_API_KEY?: string;
@@ -17,20 +18,50 @@ api.use('/*', cors());
 api.post('/calculate', async (c) => {
   try {
     const body = await c.req.json();
-    const { year, month, day, hour } = body;
+    const { 
+      name,
+      gender,
+      year, 
+      month, 
+      day, 
+      hour, 
+      timeType,
+      calendarType,
+      isLeapMonth 
+    } = body;
     
-    // 입력 검증
-    if (!year || !month || !day || hour === undefined) {
+    // 기본 입력 검증
+    if (!year || !month || !day || (hour === undefined && timeType === undefined)) {
       return c.json({ error: '생년월일시를 모두 입력해주세요.' }, 400);
     }
     
-    const yearNum = parseInt(year);
-    const monthNum = parseInt(month);
-    const dayNum = parseInt(day);
-    const hourNum = parseInt(hour);
+    let yearNum = parseInt(year);
+    let monthNum = parseInt(month);
+    let dayNum = parseInt(day);
+    let hourNum: number;
+    
+    // 시간 처리 (timeType이 있으면 지지 값, 없으면 hour 값)
+    if (timeType !== undefined) {
+      hourNum = timeBranchToHour(parseInt(timeType));
+    } else {
+      hourNum = parseInt(hour);
+    }
     
     if (isNaN(yearNum) || isNaN(monthNum) || isNaN(dayNum) || isNaN(hourNum)) {
       return c.json({ error: '올바른 날짜를 입력해주세요.' }, 400);
+    }
+    
+    // 음력인 경우 양력으로 변환
+    let inputCalendarType = calendarType || 'solar';
+    if (calendarType === 'lunar') {
+      const solarDate = lunarToSolar(yearNum, monthNum, dayNum, isLeapMonth === true);
+      if (!solarDate.isValid) {
+        return c.json({ error: '음력 날짜 변환에 실패했습니다. 날짜를 확인해주세요.' }, 400);
+      }
+      // 변환된 양력 날짜 사용
+      yearNum = solarDate.year;
+      monthNum = solarDate.month;
+      dayNum = solarDate.day;
     }
     
     if (yearNum < 1900 || yearNum > 2100) {
@@ -43,10 +74,6 @@ api.post('/calculate', async (c) => {
     
     if (dayNum < 1 || dayNum > 31) {
       return c.json({ error: '일은 1부터 31 사이여야 합니다.' }, 400);
-    }
-    
-    if (hourNum < 0 || hourNum > 23) {
-      return c.json({ error: '시간은 0부터 23 사이여야 합니다.' }, 400);
     }
 
     // 공공데이터포털 API 키 가져오기
@@ -76,6 +103,16 @@ api.post('/calculate', async (c) => {
       success: true,
       data: {
         ...analysis,
+        personalInfo: {
+          name: name || '',
+          gender: gender || 'male',
+          inputCalendarType,
+          inputDate: {
+            year: parseInt(year),
+            month: parseInt(month),
+            day: parseInt(day)
+          }
+        },
         astronomyInfo: {
           lunar: astronomyData.lunar,
           solarTerms: astronomyData.solarTerms,

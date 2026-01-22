@@ -70,48 +70,107 @@ app.get('/', (c) => {
             <!-- 입력 폼 -->
             <div class="card rounded-lg shadow-2xl p-8 mb-6">
                 <h2 class="text-2xl font-bold mb-6 text-gray-800">
-                    <i class="fas fa-calendar-alt mr-2"></i>
-                    생년월일시 입력
+                    <i class="fas fa-user-circle mr-2"></i>
+                    정보 입력
                 </h2>
-                <form id="sajuForm" class="space-y-4">
-                    <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <form id="sajuForm" class="space-y-6">
+                    <!-- 이름 및 성별 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">
-                                <i class="fas fa-calendar mr-1"></i> 년도
+                                <i class="fas fa-signature mr-1"></i> 이름
                             </label>
-                            <input type="number" id="year" placeholder="예: 1990" 
-                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                                   min="1900" max="2100" required>
+                            <input type="text" id="name" placeholder="이름을 입력하세요" 
+                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
                         </div>
                         <div>
                             <label class="block text-sm font-medium text-gray-700 mb-2">
-                                <i class="fas fa-calendar mr-1"></i> 월
+                                <i class="fas fa-venus-mars mr-1"></i> 성별
                             </label>
-                            <input type="number" id="month" placeholder="예: 5" 
-                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                                   min="1" max="12" required>
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">
-                                <i class="fas fa-calendar mr-1"></i> 일
-                            </label>
-                            <input type="number" id="day" placeholder="예: 15" 
-                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                                   min="1" max="31" required>
-                        </div>
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-2">
-                                <i class="fas fa-clock mr-1"></i> 시간
-                            </label>
-                            <input type="number" id="hour" placeholder="예: 14" 
-                                   class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
-                                   min="0" max="23" required>
+                            <div class="flex gap-4 pt-2">
+                                <label class="inline-flex items-center cursor-pointer">
+                                    <input type="radio" name="gender" value="male" checked 
+                                           class="w-4 h-4 text-blue-600 focus:ring-2 focus:ring-blue-500">
+                                    <span class="ml-2 text-gray-700">남성 <i class="fas fa-mars text-blue-600"></i></span>
+                                </label>
+                                <label class="inline-flex items-center cursor-pointer">
+                                    <input type="radio" name="gender" value="female" 
+                                           class="w-4 h-4 text-pink-600 focus:ring-2 focus:ring-pink-500">
+                                    <span class="ml-2 text-gray-700">여성 <i class="fas fa-venus text-pink-600"></i></span>
+                                </label>
+                            </div>
                         </div>
                     </div>
-                    <div class="text-sm text-gray-600 mb-4">
-                        <i class="fas fa-info-circle mr-1"></i>
-                        시간은 24시간 형식으로 입력해주세요 (0~23시)
+
+                    <!-- 음력/양력 구분 -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-calendar-check mr-1"></i> 달력 구분
+                        </label>
+                        <div class="flex gap-4">
+                            <label class="inline-flex items-center cursor-pointer">
+                                <input type="radio" name="calendarType" value="solar" checked 
+                                       class="w-4 h-4 text-purple-600 focus:ring-2 focus:ring-purple-500">
+                                <span class="ml-2 text-gray-700">양력 <i class="fas fa-sun text-yellow-500"></i></span>
+                            </label>
+                            <label class="inline-flex items-center cursor-pointer">
+                                <input type="radio" name="calendarType" value="lunar" 
+                                       class="w-4 h-4 text-purple-600 focus:ring-2 focus:ring-purple-500">
+                                <span class="ml-2 text-gray-700">음력 <i class="fas fa-moon text-indigo-600"></i></span>
+                            </label>
+                        </div>
                     </div>
+
+                    <!-- 생년월일 -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-birthday-cake mr-1"></i> 생년월일
+                        </label>
+                        <div class="grid grid-cols-3 gap-4">
+                            <div>
+                                <input type="number" id="year" placeholder="년 (예: 1990)" 
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                       min="1900" max="2100" required>
+                            </div>
+                            <div>
+                                <input type="number" id="month" placeholder="월 (1-12)" 
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                       min="1" max="12" required>
+                            </div>
+                            <div>
+                                <input type="number" id="day" placeholder="일 (1-31)" 
+                                       class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                                       min="1" max="31" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 시간 (지지) -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-clock mr-1"></i> 태어난 시간
+                        </label>
+                        <select id="timeType" 
+                                class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-transparent">
+                            <option value="0">자시(子時) - 23:00~01:00</option>
+                            <option value="1">축시(丑時) - 01:00~03:00</option>
+                            <option value="2">인시(寅時) - 03:00~05:00</option>
+                            <option value="3">묘시(卯時) - 05:00~07:00</option>
+                            <option value="4">진시(辰時) - 07:00~09:00</option>
+                            <option value="5">사시(巳時) - 09:00~11:00</option>
+                            <option value="6" selected>오시(午時) - 11:00~13:00</option>
+                            <option value="7">미시(未時) - 13:00~15:00</option>
+                            <option value="8">신시(申時) - 15:00~17:00</option>
+                            <option value="9">유시(酉時) - 17:00~19:00</option>
+                            <option value="10">술시(戌時) - 19:00~21:00</option>
+                            <option value="11">해시(亥時) - 21:00~23:00</option>
+                        </select>
+                        <p class="mt-2 text-xs text-gray-500">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            시간을 모르시면 가장 비슷한 시간대를 선택해주세요
+                        </p>
+                    </div>
+
                     <button type="submit" 
                             class="w-full bg-gradient-to-r from-purple-600 to-indigo-600 text-white py-3 rounded-lg font-semibold hover:from-purple-700 hover:to-indigo-700 transition duration-300 shadow-lg">
                         <i class="fas fa-star mr-2"></i>
@@ -139,10 +198,13 @@ app.get('/', (c) => {
           form.addEventListener('submit', async (e) => {
             e.preventDefault();
             
+            const name = document.getElementById('name').value;
+            const gender = document.querySelector('input[name="gender"]:checked').value;
+            const calendarType = document.querySelector('input[name="calendarType"]:checked').value;
             const year = document.getElementById('year').value;
             const month = document.getElementById('month').value;
             const day = document.getElementById('day').value;
-            const hour = document.getElementById('hour').value;
+            const timeType = document.getElementById('timeType').value;
             
             // 로딩 표시
             loading.classList.remove('hidden');
@@ -150,10 +212,14 @@ app.get('/', (c) => {
             
             try {
               const response = await axios.post('/api/calculate', {
+                name: name,
+                gender: gender,
+                calendarType: calendarType,
                 year: parseInt(year),
                 month: parseInt(month),
                 day: parseInt(day),
-                hour: parseInt(hour)
+                timeType: parseInt(timeType),
+                isLeapMonth: false
               });
               
               if (response.data.success) {
@@ -170,7 +236,7 @@ app.get('/', (c) => {
           });
 
           function displayResult(data) {
-            const { saju, elements, tenGods, personality, seasonal, astronomyInfo } = data;
+            const { saju, elements, tenGods, personality, seasonal, astronomyInfo, personalInfo } = data;
             
             // 음력 정보 표시
             let lunarInfoHtml = '';
@@ -205,7 +271,45 @@ app.get('/', (c) => {
               \`;
             }
             
+            // 개인 정보 카드
+            const genderIcon = personalInfo.gender === 'male' ? 
+              '<i class="fas fa-mars text-blue-600"></i>' : 
+              '<i class="fas fa-venus text-pink-600"></i>';
+            const genderText = personalInfo.gender === 'male' ? '남성' : '여성';
+            const calendarIcon = personalInfo.inputCalendarType === 'solar' ? 
+              '<i class="fas fa-sun text-yellow-500"></i>' : 
+              '<i class="fas fa-moon text-indigo-600"></i>';
+            const calendarText = personalInfo.inputCalendarType === 'solar' ? '양력' : '음력';
+            
             result.innerHTML = \`
+              <!-- 개인 정보 -->
+              <div class="card rounded-lg shadow-2xl p-6 mb-6">
+                <div class="flex items-center justify-between flex-wrap gap-4">
+                  <div class="flex items-center gap-6">
+                    <div>
+                      <span class="text-sm text-gray-500">이름</span>
+                      <div class="text-2xl font-bold text-gray-800">
+                        \${personalInfo.name || '무명'}
+                      </div>
+                    </div>
+                    <div class="h-12 w-px bg-gray-300"></div>
+                    <div>
+                      <span class="text-sm text-gray-500">성별</span>
+                      <div class="text-lg font-semibold text-gray-700">
+                        \${genderIcon} \${genderText}
+                      </div>
+                    </div>
+                    <div class="h-12 w-px bg-gray-300"></div>
+                    <div>
+                      <span class="text-sm text-gray-500">생년월일</span>
+                      <div class="text-lg font-semibold text-gray-700">
+                        \${calendarIcon} \${calendarText} \${personalInfo.inputDate.year}년 \${personalInfo.inputDate.month}월 \${personalInfo.inputDate.day}일
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
               <!-- 사주팔자 -->
               <div class="card rounded-lg shadow-2xl p-8 mb-6">
                 <h2 class="text-2xl font-bold mb-6 text-gray-800">
