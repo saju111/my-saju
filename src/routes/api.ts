@@ -3,7 +3,7 @@ import { cors } from 'hono/cors';
 import { calculateSaju } from '../saju/calculator';
 import { analyzeSaju } from '../saju/analyzer';
 import { getComprehensiveAstronomyData } from '../saju/astronomy';
-import { lunarToSolar, timeBranchToHour } from '../saju/lunar-converter';
+import { lunarToSolar, timeBranchToHour, hourToTimeBranch } from '../saju/lunar-converter';
 
 type Bindings = {
   PUBLIC_DATA_API_KEY?: string;
@@ -47,51 +47,60 @@ api.post('/calculate', async (c) => {
       hourNum = parseInt(hour);
     }
     
+    // 원본 입력 날짜 저장 (음력인 경우를 위해)
+    const originalYear = yearNum;
+    const originalMonth = monthNum;
+    const originalDay = dayNum;
+    
     if (isNaN(yearNum) || isNaN(monthNum) || isNaN(dayNum) || isNaN(hourNum)) {
       return c.json({ error: '올바른 날짜를 입력해주세요.' }, 400);
     }
     
     // 음력인 경우 양력으로 변환
     let inputCalendarType = calendarType || 'solar';
+    let solarYear = yearNum;
+    let solarMonth = monthNum;
+    let solarDay = dayNum;
+    
     if (calendarType === 'lunar') {
       const solarDate = lunarToSolar(yearNum, monthNum, dayNum, isLeapMonth === true);
       if (!solarDate.isValid) {
         return c.json({ error: '음력 날짜 변환에 실패했습니다. 날짜를 확인해주세요.' }, 400);
       }
       // 변환된 양력 날짜 사용
-      yearNum = solarDate.year;
-      monthNum = solarDate.month;
-      dayNum = solarDate.day;
+      solarYear = solarDate.year;
+      solarMonth = solarDate.month;
+      solarDay = solarDate.day;
     }
     
-    if (yearNum < 1900 || yearNum > 2100) {
+    if (solarYear < 1900 || solarYear > 2100) {
       return c.json({ error: '연도는 1900년부터 2100년 사이여야 합니다.' }, 400);
     }
     
-    if (monthNum < 1 || monthNum > 12) {
+    if (solarMonth < 1 || solarMonth > 12) {
       return c.json({ error: '월은 1부터 12 사이여야 합니다.' }, 400);
     }
     
-    if (dayNum < 1 || dayNum > 31) {
+    if (solarDay < 1 || solarDay > 31) {
       return c.json({ error: '일은 1부터 31 사이여야 합니다.' }, 400);
     }
 
     // 공공데이터포털 API 키 가져오기
     const apiKey = c.env?.PUBLIC_DATA_API_KEY;
     
-    // 천문 데이터 가져오기 (음력 정보 포함)
+    // 천문 데이터 가져오기 (음력 정보 포함 - 양력 기준)
     const astronomyData = await getComprehensiveAstronomyData(
-      yearNum, 
-      monthNum, 
-      dayNum,
+      solarYear, 
+      solarMonth, 
+      solarDay,
       apiKey
     );
     
-    // 사주 계산
+    // 사주 계산 (양력 날짜로)
     const saju = calculateSaju(
-      yearNum, 
-      monthNum, 
-      dayNum, 
+      solarYear, 
+      solarMonth, 
+      solarDay, 
       hourNum,
       astronomyData.lunar
     );
@@ -107,11 +116,31 @@ api.post('/calculate', async (c) => {
           name: name || '',
           gender: gender || 'male',
           inputCalendarType,
+          // 원본 입력 날짜 (사용자가 입력한 값)
           inputDate: {
-            year: parseInt(year),
-            month: parseInt(month),
-            day: parseInt(day)
-          }
+            year: originalYear,
+            month: originalMonth,
+            day: originalDay,
+            hour: hourNum,
+            timeBranch: hourToTimeBranch(hourNum)
+          },
+          // 양력 날짜 (계산에 사용된 값)
+          solarDate: {
+            year: solarYear,
+            month: solarMonth,
+            day: solarDay,
+            hour: hourNum,
+            timeBranch: hourToTimeBranch(hourNum)
+          },
+          // 음력 날짜 (변환된 값)
+          lunarDate: astronomyData.lunar ? {
+            year: astronomyData.lunar.year,
+            month: astronomyData.lunar.month,
+            day: astronomyData.lunar.day,
+            hour: hourNum,
+            timeBranch: hourToTimeBranch(hourNum),
+            isLeapMonth: astronomyData.lunar.isLeapMonth
+          } : null
         },
         astronomyInfo: {
           lunar: astronomyData.lunar,

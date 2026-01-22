@@ -238,26 +238,6 @@ app.get('/', (c) => {
           function displayResult(data) {
             const { saju, elements, tenGods, personality, seasonal, astronomyInfo, personalInfo } = data;
             
-            // 음력 정보 표시
-            let lunarInfoHtml = '';
-            if (astronomyInfo?.lunar) {
-              const lunar = astronomyInfo.lunar;
-              lunarInfoHtml = \`
-                <div class="mt-4 text-center text-sm bg-blue-50 rounded-lg p-3">
-                  <i class="fas fa-moon mr-1 text-blue-600"></i>
-                  <span class="font-semibold text-blue-800">음력:</span>
-                  <span class="text-blue-700">
-                    \${lunar.year}년 \${lunar.month}월 \${lunar.day}일
-                    \${lunar.isLeapMonth ? '(윤달)' : ''}
-                  </span>
-                  \${astronomyInfo.apiConnected ? 
-                    '<span class="ml-2 text-xs text-green-600"><i class="fas fa-check-circle"></i> 한국천문연구원 데이터</span>' : 
-                    '<span class="ml-2 text-xs text-gray-500"><i class="fas fa-info-circle"></i> 근사값</span>'
-                  }
-                </div>
-              \`;
-            }
-            
             // 입춘 정보
             let ipchunWarning = '';
             if (saju.isBeforeIpchun) {
@@ -276,36 +256,74 @@ app.get('/', (c) => {
               '<i class="fas fa-mars text-blue-600"></i>' : 
               '<i class="fas fa-venus text-pink-600"></i>';
             const genderText = personalInfo.gender === 'male' ? '남성' : '여성';
-            const calendarIcon = personalInfo.inputCalendarType === 'solar' ? 
-              '<i class="fas fa-sun text-yellow-500"></i>' : 
-              '<i class="fas fa-moon text-indigo-600"></i>';
-            const calendarText = personalInfo.inputCalendarType === 'solar' ? '양력' : '음력';
             
             result.innerHTML = \`
               <!-- 개인 정보 -->
               <div class="card rounded-lg shadow-2xl p-6 mb-6">
-                <div class="flex items-center justify-between flex-wrap gap-4">
-                  <div class="flex items-center gap-6">
-                    <div>
-                      <span class="text-sm text-gray-500">이름</span>
-                      <div class="text-2xl font-bold text-gray-800">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">
+                  <i class="fas fa-user-circle mr-2"></i>
+                  개인 정보
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <!-- 기본 정보 -->
+                  <div class="space-y-3">
+                    <div class="flex items-center">
+                      <span class="text-sm text-gray-500 w-20">이름</span>
+                      <span class="text-lg font-bold text-gray-800">
                         \${personalInfo.name || '무명'}
-                      </div>
+                      </span>
                     </div>
-                    <div class="h-12 w-px bg-gray-300"></div>
-                    <div>
-                      <span class="text-sm text-gray-500">성별</span>
-                      <div class="text-lg font-semibold text-gray-700">
+                    <div class="flex items-center">
+                      <span class="text-sm text-gray-500 w-20">성별</span>
+                      <span class="text-lg font-semibold text-gray-700">
                         \${genderIcon} \${genderText}
+                      </span>
+                    </div>
+                  </div>
+
+                  <!-- 날짜 정보 -->
+                  <div class="space-y-3">
+                    <!-- 양력 -->
+                    <div class="bg-yellow-50 rounded-lg p-3">
+                      <div class="flex items-center mb-1">
+                        <i class="fas fa-sun text-yellow-500 mr-2"></i>
+                        <span class="text-sm font-semibold text-yellow-800">양력 (Solar)</span>
+                      </div>
+                      <div class="text-base font-bold text-gray-800">
+                        \${personalInfo.solarDate.year}년 \${personalInfo.solarDate.month}월 \${personalInfo.solarDate.day}일
+                      </div>
+                      <div class="text-sm text-gray-600 mt-1">
+                        \${personalInfo.solarDate.timeBranch}
                       </div>
                     </div>
-                    <div class="h-12 w-px bg-gray-300"></div>
-                    <div>
-                      <span class="text-sm text-gray-500">생년월일</span>
-                      <div class="text-lg font-semibold text-gray-700">
-                        \${calendarIcon} \${calendarText} \${personalInfo.inputDate.year}년 \${personalInfo.inputDate.month}월 \${personalInfo.inputDate.day}일
+
+                    <!-- 음력 -->
+                    \${personalInfo.lunarDate ? \`
+                      <div class="bg-indigo-50 rounded-lg p-3">
+                        <div class="flex items-center mb-1">
+                          <i class="fas fa-moon text-indigo-600 mr-2"></i>
+                          <span class="text-sm font-semibold text-indigo-800">음력 (Lunar)</span>
+                        </div>
+                        <div class="text-base font-bold text-gray-800">
+                          \${personalInfo.lunarDate.year}년 \${personalInfo.lunarDate.month}월 \${personalInfo.lunarDate.day}일
+                          \${personalInfo.lunarDate.isLeapMonth ? '<span class="text-xs text-indigo-600">(윤달)</span>' : ''}
+                        </div>
+                        <div class="text-sm text-gray-600 mt-1">
+                          \${personalInfo.lunarDate.timeBranch}
+                        </div>
                       </div>
-                    </div>
+                    \` : ''}
+                  </div>
+                </div>
+                
+                <!-- 입력 정보 표시 -->
+                <div class="mt-4 pt-4 border-t border-gray-200">
+                  <div class="text-xs text-gray-500">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    입력: \${personalInfo.inputCalendarType === 'solar' ? 
+                      '<i class="fas fa-sun text-yellow-500"></i> 양력' : 
+                      '<i class="fas fa-moon text-indigo-600"></i> 음력'} 
+                    \${personalInfo.inputDate.year}년 \${personalInfo.inputDate.month}월 \${personalInfo.inputDate.day}일 \${personalInfo.inputDate.timeBranch}
                   </div>
                 </div>
               </div>
@@ -355,7 +373,6 @@ app.get('/', (c) => {
                   <i class="fas fa-leaf mr-1"></i>
                   출생 계절: \${seasonal.birthSeason}
                 </div>
-                \${lunarInfoHtml}
                 \${ipchunWarning}
               </div>
 
