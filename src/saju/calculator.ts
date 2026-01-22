@@ -75,12 +75,12 @@ export function getMonthPillar(year: number, month: number, day: number): string
  * 1900년 1월 1일을 기준으로 계산
  */
 export function getDayPillar(year: number, month: number, day: number): string {
-  // 1900년 1월 1일은 갑진일 (SIXTY_JIAZI[40])
+  // 1900년 1월 1일은 갑술일 (SIXTY_JIAZI[10])
   const baseDate = new Date(1900, 0, 1);
   const targetDate = new Date(year, month - 1, day);
   
   const daysDiff = Math.floor((targetDate.getTime() - baseDate.getTime()) / (1000 * 60 * 60 * 24));
-  const index = (40 + daysDiff) % 60;
+  const index = (10 + daysDiff) % 60;
   const adjustedIndex = index < 0 ? index + 60 : index;
   
   return SIXTY_JIAZI[adjustedIndex];
