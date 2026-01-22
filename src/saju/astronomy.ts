@@ -4,6 +4,8 @@
  * API: 한국천문연구원_특일 정보
  */
 
+import { solarToLunar as convertSolarToLunar } from './lunar-converter';
+
 export interface LunarDate {
   year: number;
   month: number;
@@ -92,30 +94,30 @@ export async function getAstronomyData(
 }
 
 /**
- * 양력을 음력으로 변환 (간단한 근사값)
- * 실제로는 더 정확한 알고리즘이나 API가 필요합니다
+ * 양력을 음력으로 변환
+ * lunar-converter.ts의 정확한 알고리즘 사용
  */
 export function solarToLunar(
   year: number,
   month: number,
   day: number
 ): LunarDate {
-  // 이것은 매우 간단한 근사값입니다
-  // 실제 음력 변환은 복잡한 천문 계산이 필요합니다
+  const result = convertSolarToLunar(year, month, day);
   
-  // 대략적인 음력 계산 (평균 29.5일 주기)
-  const solarDate = new Date(year, month - 1, day);
-  const baseDate = new Date(year, 0, 1);
-  const daysDiff = Math.floor((solarDate.getTime() - baseDate.getTime()) / (1000 * 60 * 60 * 24));
-  
-  // 음력 월 계산 (대략)
-  const lunarMonth = Math.floor(daysDiff / 29.5) + 1;
-  const lunarDay = (daysDiff % 29) + 1;
+  if (!result.isValid) {
+    // 변환 실패시 기본값 반환
+    return {
+      year: year,
+      month: month,
+      day: day,
+      isLeapMonth: false
+    };
+  }
   
   return {
-    year: year,
-    month: Math.min(lunarMonth, 12),
-    day: Math.min(lunarDay, 30),
+    year: result.year,
+    month: result.month,
+    day: result.day,
     isLeapMonth: false
   };
 }

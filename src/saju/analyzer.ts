@@ -1,6 +1,8 @@
 import { SajuData } from './calculator';
 import { 
-  FIVE_ELEMENTS, 
+  FIVE_ELEMENTS,
+  HEAVENLY_STEMS,
+  EARTHLY_BRANCHES,
   YIN_YANG, 
   ELEMENT_GENERATION, 
   ELEMENT_DESTRUCTION,
@@ -80,28 +82,19 @@ export function analyzeElements(saju: SajuData): ElementAnalysis {
     '수': 0
   };
   
-  // 천간 오행 카운트
+  // 천간 오행 카운트 (연간, 월간, 일간, 시간)
   [saju.yearStem, saju.monthStem, saju.dayStem, saju.hourStem].forEach(stem => {
     const element = FIVE_ELEMENTS[stem as keyof typeof FIVE_ELEMENTS];
-    elements[element] += 1;
+    if (element) {
+      elements[element] += 1;
+    }
   });
   
-  // 지지 오행 카운트
+  // 지지 오행 카운트 (연지, 월지, 일지, 시지)
   [saju.yearBranch, saju.monthBranch, saju.dayBranch, saju.hourBranch].forEach(branch => {
     const element = FIVE_ELEMENTS[branch as keyof typeof FIVE_ELEMENTS];
-    elements[element] += 1;
-  });
-  
-  // 지장간 오행 카운트 (지지의 숨은 천간들)
-  const branches = [saju.yearBranch, saju.monthBranch, saju.dayBranch, saju.hourBranch];
-  branches.forEach(branch => {
-    const hiddenStems = HIDDEN_STEMS[branch as keyof typeof HIDDEN_STEMS];
-    if (hiddenStems) {
-      hiddenStems.forEach(stem => {
-        const element = FIVE_ELEMENTS[stem as keyof typeof FIVE_ELEMENTS];
-        // 지장간은 가중치를 낮게 (0.5)
-        elements[element] += 0.5;
-      });
+    if (element) {
+      elements[element] += 1;
     }
   });
   
@@ -130,9 +123,9 @@ export function analyzeElements(saju: SajuData): ElementAnalysis {
   }, 0) / 5;
   
   let balance = '균형적';
-  if (variance > 4) {
+  if (variance > 2) {
     balance = '불균형적 - 조화가 필요함';
-  } else if (variance < 1) {
+  } else if (variance < 0.5) {
     balance = '매우 균형적 - 조화로움';
   }
   
@@ -254,6 +247,88 @@ export function getSeasonalInfo(saju: SajuData): SeasonalInfo {
 }
 
 /**
+ * 대운(大運) 계산
+ */
+export interface DaeunPillar {
+  age: number;        // 나이
+  stem: string;       // 천간
+  branch: string;     // 지지
+  pillar: string;     // 대운 기둥 (천간+지지)
+}
+
+export interface DaeunInfo {
+  startAge: number;   // 대운 시작 나이
+  direction: string;  // 순행/역행
+  pillars: DaeunPillar[];
+}
+
+/**
+ * 대운 계산
+ * @param saju 사주 데이터
+ * @param gender 성별 ('male' 또는 'female')
+ * @param birthYear 출생년도
+ */
+export function calculateDaeun(
+  saju: SajuData,
+  gender: string,
+  birthYear: number
+): DaeunInfo {
+  // 월주의 천간과 지지 인덱스 찾기
+  const monthStemIndex = HEAVENLY_STEMS.indexOf(saju.monthStem);
+  const monthBranchIndex = EARTHLY_BRANCHES.indexOf(saju.monthBranch);
+  
+  // 연간의 음양 판단
+  const yearStemYinYang = YIN_YANG[saju.yearStem as keyof typeof YIN_YANG];
+  
+  // 순행/역행 결정
+  // 남자 양간생 또는 여자 음간생: 순행 (월주에서 앞으로)
+  // 남자 음간생 또는 여자 양간생: 역행 (월주에서 뒤로)
+  const isForward = (gender === 'male' && yearStemYinYang === '양') || 
+                    (gender === 'female' && yearStemYinYang === '음');
+  
+  const direction = isForward ? '순행(順行)' : '역행(逆行)';
+  
+  // 대운 시작 나이 계산 (간단화: 평균 3세 시작)
+  // 실제로는 절기와의 거리를 계산해야 함
+  const startAge = 3;
+  
+  // 대운 기둥 생성 (10년 단위, 8개 대운)
+  const pillars: DaeunPillar[] = [];
+  
+  for (let i = 0; i < 8; i++) {
+    let stemIndex: number;
+    let branchIndex: number;
+    
+    if (isForward) {
+      // 순행: 월주에서 앞으로
+      stemIndex = (monthStemIndex + i + 1) % 10;
+      branchIndex = (monthBranchIndex + i + 1) % 12;
+    } else {
+      // 역행: 월주에서 뒤로
+      stemIndex = (monthStemIndex - i - 1 + 10) % 10;
+      branchIndex = (monthBranchIndex - i - 1 + 12) % 12;
+    }
+    
+    const stem = HEAVENLY_STEMS[stemIndex];
+    const branch = EARTHLY_BRANCHES[branchIndex];
+    const age = startAge + (i * 10);
+    
+    pillars.push({
+      age,
+      stem,
+      branch,
+      pillar: `${stem}${branch}`
+    });
+  }
+  
+  return {
+    startAge,
+    direction,
+    pillars
+  };
+}
+
+/**
  * 종합 분석 결과
  */
 export interface SajuAnalysis {
@@ -262,12 +337,13 @@ export interface SajuAnalysis {
   tenGods: TenGods;
   hiddenStems: HiddenStemsResult;
   twelveFortunes: TwelveFortunes;
+  daeun?: DaeunInfo;
   personality: string;
   seasonal: SeasonalInfo;
 }
 
-export function analyzeSaju(saju: SajuData): SajuAnalysis {
-  return {
+export function analyzeSaju(saju: SajuData, gender?: string, birthYear?: number): SajuAnalysis {
+  const analysis: SajuAnalysis = {
     saju,
     elements: analyzeElements(saju),
     tenGods: calculateTenGods(saju),
@@ -276,4 +352,11 @@ export function analyzeSaju(saju: SajuData): SajuAnalysis {
     personality: analyzePersonality(saju),
     seasonal: getSeasonalInfo(saju)
   };
+  
+  // 대운 계산 (성별과 출생년도가 제공된 경우)
+  if (gender && birthYear) {
+    analysis.daeun = calculateDaeun(saju, gender, birthYear);
+  }
+  
+  return analysis;
 }

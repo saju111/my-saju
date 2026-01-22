@@ -299,7 +299,7 @@ app.get('/', (c) => {
           });
 
           function displayResult(data) {
-            const { saju, elements, tenGods, hiddenStems, twelveFortunes, personality, seasonal, astronomyInfo, personalInfo } = data;
+            const { saju, elements, tenGods, hiddenStems, twelveFortunes, daeun, personality, seasonal, astronomyInfo, personalInfo } = data;
             
             // 입춘 정보
             let ipchunWarning = '';
@@ -476,8 +476,8 @@ app.get('/', (c) => {
                   \${Object.entries(elements.elements).map(([element, count]) => \`
                     <div class="text-center p-3 bg-gray-50 rounded">
                       <div class="text-lg font-bold \${getElementClass(element === '목' ? '갑' : element === '화' ? '병' : element === '토' ? '무' : element === '금' ? '경' : '임')}">\${element}</div>
-                      <div class="text-2xl font-bold text-gray-800">\${count.toFixed(1)}</div>
-                      <div class="text-xs text-gray-500">점</div>
+                      <div class="text-2xl font-bold text-gray-800">\${count}</div>
+                      <div class="text-xs text-gray-500">개</div>
                     </div>
                   \`).join('')}
                 </div>
@@ -509,6 +509,52 @@ app.get('/', (c) => {
                 </h2>
                 <p class="text-gray-700 leading-relaxed">\${personality}</p>
               </div>
+
+              <!-- 대운 (大運) -->
+              \${daeun ? \`
+                <div class="card rounded-lg shadow-lg p-6 mb-6">
+                  <h2 class="text-xl font-bold mb-4 text-gray-800">
+                    <i class="fas fa-chart-line mr-2"></i>
+                    대운 (大運) - 10년 주기 운세
+                  </h2>
+                  <div class="mb-3 text-sm text-gray-600">
+                    <span class="font-semibold">대운 시작:</span> \${daeun.startAge}세부터 | 
+                    <span class="font-semibold">운행 방향:</span> \${daeun.direction}
+                  </div>
+                  <div class="overflow-x-auto">
+                    <table class="saju-table">
+                      <thead>
+                        <tr>
+                          <th>나이</th>
+                          \${daeun.pillars.map(p => \`<th>\${p.age}세~\${p.age + 9}세</th>\`).join('')}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <th class="saju-header">천간</th>
+                          \${daeun.pillars.map(p => \`
+                            <td>
+                              <div class="pillar-stem \${getElementClass(p.stem)}">\${p.stem}</div>
+                            </td>
+                          \`).join('')}
+                        </tr>
+                        <tr>
+                          <th class="saju-header">지지</th>
+                          \${daeun.pillars.map(p => \`
+                            <td>
+                              <div class="pillar-branch \${getElementClass(p.branch)}">\${p.branch}</div>
+                            </td>
+                          \`).join('')}
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                  <div class="mt-3 text-xs text-gray-500">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    대운은 10년마다 바뀌는 큰 운의 흐름을 나타냅니다. 각 천간과 지지의 오행을 참고하세요.
+                  </div>
+                </div>
+              \` : ''}
             \`;
             
             result.classList.remove('hidden');
