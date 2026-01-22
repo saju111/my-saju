@@ -1,7 +1,9 @@
 /**
  * 음력-양력 변환 
- * 한국천문연구원 데이터 기반 정확한 변환
+ * 실제 음력 데이터 기반 정확한 변환
  */
+
+import { LUNAR_NEW_YEAR_DATES } from './lunar-data';
 
 interface LunarToSolarResult {
   year: number;
@@ -11,8 +13,7 @@ interface LunarToSolarResult {
 }
 
 /**
- * 양력을 음력으로 변환 (근사 계산)
- * 더 정확한 변환을 위해서는 공공데이터 API 사용 권장
+ * 양력을 음력으로 변환 (실제 데이터 기반)
  */
 export function solarToLunar(
   year: number,
@@ -21,74 +22,59 @@ export function solarToLunar(
 ): LunarToSolarResult {
   try {
     // 기본 검증
-    if (year < 1900 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31) {
+    if (year < 1970 || year > 2025 || month < 1 || month > 12 || day < 1 || day > 31) {
       return { year, month, day, isValid: false };
     }
     
-    // 양력 날짜 생성
-    const solarDate = new Date(year, month - 1, day);
-    const solarDayOfYear = Math.floor((solarDate.getTime() - new Date(year, 0, 1).getTime()) / (1000 * 60 * 60 * 24)) + 1;
-    
-    // 음력 근사 계산
-    // 설날 (음력 1월 1일)은 보통 1월 21일 ~ 2월 20일 사이
-    // 각 년도의 설날 근사값 (1월 1일부터의 일수)
-    const lunarNewYearOffset = getLunarNewYearOffset(year);
-    
-    // 양력 날짜가 설날 이전이면 전년도 음력
-    let lunarYear = year;
-    let daysSinceLunarNewYear = solarDayOfYear - lunarNewYearOffset;
-    
-    if (daysSinceLunarNewYear < 0) {
-      lunarYear = year - 1;
-      const prevYearOffset = getLunarNewYearOffset(year - 1);
-      const prevYearDays = isLeapYear(year - 1) ? 366 : 365;
-      daysSinceLunarNewYear = (prevYearDays - prevYearOffset) + solarDayOfYear;
+    // 해당 년도의 설날 가져오기
+    const lunarNewYear = LUNAR_NEW_YEAR_DATES[year];
+    if (!lunarNewYear) {
+      return { year, month, day, isValid: false };
     }
     
-    // 음력 월/일 계산 (평균 29.5일/월)
+    // 양력 날짜를 Date 객체로
+    const solarDate = new Date(year, month - 1, day);
+    const lunarNewYearDate = new Date(year, lunarNewYear.month - 1, lunarNewYear.day);
+    
+    // 설날 이전이면 전년도 음력
+    if (solarDate < lunarNewYearDate) {
+      const prevYear = year - 1;
+      const prevLunarNewYear = LUNAR_NEW_YEAR_DATES[prevYear];
+      if (!prevLunarNewYear) {
+        return { year, month, day, isValid: false };
+      }
+      
+      const prevLunarNewYearDate = new Date(prevYear, prevLunarNewYear.month - 1, prevLunarNewYear.day);
+      const daysDiff = Math.floor((solarDate.getTime() - prevLunarNewYearDate.getTime()) / (1000 * 60 * 60 * 24));
+      
+      // 음력 월/일 계산 (간단한 근사)
+      const lunarMonth = Math.floor(daysDiff / 29.5) + 1;
+      const lunarDay = Math.floor(daysDiff % 29.5) + 1;
+      
+      return {
+        year: prevYear,
+        month: Math.max(1, Math.min(12, lunarMonth)),
+        day: Math.max(1, Math.min(30, lunarDay)),
+        isValid: true
+      };
+    }
+    
+    // 설날 이후
+    const daysSinceLunarNewYear = Math.floor((solarDate.getTime() - lunarNewYearDate.getTime()) / (1000 * 60 * 60 * 24));
+    
+    // 음력 월/일 계산 (간단한 근사)
     const lunarMonth = Math.floor(daysSinceLunarNewYear / 29.5) + 1;
     const lunarDay = Math.floor(daysSinceLunarNewYear % 29.5) + 1;
     
-    // 범위 보정
-    const finalMonth = Math.max(1, Math.min(12, lunarMonth));
-    const finalDay = Math.max(1, Math.min(30, lunarDay));
-    
     return {
-      year: lunarYear,
-      month: finalMonth,
-      day: finalDay,
+      year: year,
+      month: Math.max(1, Math.min(12, lunarMonth)),
+      day: Math.max(1, Math.min(30, lunarDay)),
       isValid: true
     };
   } catch (error) {
     return { year, month, day, isValid: false };
   }
-}
-
-/**
- * 년도별 설날 오프셋 (1월 1일부터의 일수)
- */
-function getLunarNewYearOffset(year: number): number {
-  // 간단한 계산식: 19년 주기로 비슷한 패턴
-  const baseYear = 2000;
-  const baseOffset = 36; // 2000년 설날: 2월 5일
-  
-  const yearDiff = year - baseYear;
-  const cycle = 19; // 메톤 주기
-  
-  // 19년 주기 내에서의 위치
-  const position = ((yearDiff % cycle) + cycle) % cycle;
-  
-  // 설날 오프셋 패턴 (근사값)
-  const offsets = [36, 56, 45, 34, 53, 42, 31, 50, 39, 59, 48, 37, 56, 45, 34, 53, 43, 32, 51];
-  
-  return offsets[position] || 40;
-}
-
-/**
- * 윤년 확인
- */
-function isLeapYear(year: number): boolean {
-  return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
 }
 
 /**

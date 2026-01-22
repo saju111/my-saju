@@ -42,7 +42,13 @@ api.post('/calculate', async (c) => {
     
     // 시간 처리 (timeType이 있으면 지지 값, 없으면 hour 값)
     if (timeType !== undefined) {
-      hourNum = timeBranchToHour(parseInt(timeType));
+      const timeTypeNum = parseInt(timeType);
+      if (timeTypeNum === -1) {
+        // 시간 모름
+        hourNum = -1;
+      } else {
+        hourNum = timeBranchToHour(timeTypeNum);
+      }
     } else {
       hourNum = parseInt(hour);
     }
@@ -52,7 +58,7 @@ api.post('/calculate', async (c) => {
     const originalMonth = monthNum;
     const originalDay = dayNum;
     
-    if (isNaN(yearNum) || isNaN(monthNum) || isNaN(dayNum) || isNaN(hourNum)) {
+    if (isNaN(yearNum) || isNaN(monthNum) || isNaN(dayNum) || (isNaN(hourNum) && hourNum !== -1)) {
       return c.json({ error: '올바른 날짜를 입력해주세요.' }, 400);
     }
     

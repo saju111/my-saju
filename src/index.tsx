@@ -185,6 +185,7 @@ app.get('/', (c) => {
                         </label>
                         <select id="timeType" 
                                 class="w-full px-3 py-2 border border-gray-300 rounded focus:ring-1 focus:ring-blue-500">
+                            <option value="-1">시간 모름 (시주 계산 불가)</option>
                             <option value="0">자시(子時) - 23:00~01:00</option>
                             <option value="1">축시(丑時) - 01:00~03:00</option>
                             <option value="2">인시(寅時) - 03:00~05:00</option>
@@ -192,6 +193,17 @@ app.get('/', (c) => {
                             <option value="4">진시(辰時) - 07:00~09:00</option>
                             <option value="5">사시(巳時) - 09:00~11:00</option>
                             <option value="6" selected>오시(午時) - 11:00~13:00</option>
+                            <option value="7">미시(未時) - 13:00~15:00</option>
+                            <option value="8">신시(申時) - 15:00~17:00</option>
+                            <option value="9">유시(酉時) - 17:00~19:00</option>
+                            <option value="10">술시(戌時) - 19:00~21:00</option>
+                            <option value="11">해시(亥時) - 21:00~23:00</option>
+                        </select>
+                        <p class="mt-1 text-xs text-gray-500">
+                            <i class="fas fa-info-circle mr-1"></i>
+                            시간을 모르시면 '시간 모름'을 선택하세요 (시주는 표시되지 않습니다)
+                        </p>
+                    </div>
                             <option value="7">미시(未時) - 13:00~15:00</option>
                             <option value="8">신시(申時) - 15:00~17:00</option>
                             <option value="9">유시(酉時) - 17:00~19:00</option>

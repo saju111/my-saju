@@ -89,8 +89,14 @@ export function getDayPillar(year: number, month: number, day: number): string {
 /**
  * 시주 계산 (시의 간지)
  * 일간에 따라 시간이 정해집니다
+ * hour가 -1이면 시간 모름
  */
 export function getHourPillar(dayPillar: string, hour: number): string {
+  // 시간 모름인 경우
+  if (hour < 0) {
+    return '??';
+  }
+  
   // 시지는 고정: 자(23-01), 축(01-03), 인(03-05), 묘(05-07),
   // 진(07-09), 사(09-11), 오(11-13), 미(13-15),
   // 신(15-17), 유(17-19), 술(19-21), 해(21-23)
@@ -168,19 +174,22 @@ export function calculateSaju(
   const dayPillar = getDayPillar(year, month, day);
   const hourPillar = getHourPillar(dayPillar, hour);
   
+  // 시간 모름인 경우
+  const isTimeUnknown = hour < 0 || hourPillar === '??';
+  
   return {
     year: yearPillar,
     month: monthPillar,
     day: dayPillar,
-    hour: hourPillar,
+    hour: isTimeUnknown ? '시간모름' : hourPillar,
     yearStem: yearPillar[0],
     yearBranch: yearPillar[1],
     monthStem: monthPillar[0],
     monthBranch: monthPillar[1],
     dayStem: dayPillar[0],
     dayBranch: dayPillar[1],
-    hourStem: hourPillar[0],
-    hourBranch: hourPillar[1],
+    hourStem: isTimeUnknown ? '?' : hourPillar[0],
+    hourBranch: isTimeUnknown ? '?' : hourPillar[1],
     lunarInfo,
     isBeforeIpchun: month < 2 || (month === 2 && day < 4)
   };
