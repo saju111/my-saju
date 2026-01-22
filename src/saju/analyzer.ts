@@ -11,8 +11,10 @@ import {
   HIDDEN_STEMS_DAYS,
   BRANCH_SEASON,
   TWELVE_FORTUNES_TABLE,
-  ELEMENT_COLORS
+  ELEMENT_COLORS,
+  SIXTY_JIAZI
 } from './constants';
+import { getPreviousSolarTerm, getDaysBetween } from './solar-terms';
 
 /**
  * 지장간(地藏干) 계산
@@ -247,7 +249,7 @@ export function getSeasonalInfo(saju: SajuData): SeasonalInfo {
 }
 
 /**
- * 대운(大運) 계산
+ * 대운(大運) 계산 - 절기 기준
  */
 export interface DaeunPillar {
   age: number;        // 나이
@@ -263,61 +265,83 @@ export interface DaeunInfo {
 }
 
 /**
- * 대운 계산
+ * 대운 계산 (절기 기준)
  * @param saju 사주 데이터
  * @param gender 성별 ('male' 또는 'female')
  * @param birthYear 출생년도
+ * @param birthMonth 출생월
+ * @param birthDay 출생일
+ * @param birthHour 출생시각 (시간)
  */
 export function calculateDaeun(
   saju: SajuData,
   gender: string,
-  birthYear: number
+  birthYear: number,
+  birthMonth: number,
+  birthDay: number,
+  birthHour: number
 ): DaeunInfo {
-  // 월주의 천간과 지지 인덱스 찾기
-  const monthStemIndex = HEAVENLY_STEMS.indexOf(saju.monthStem);
-  const monthBranchIndex = EARTHLY_BRANCHES.indexOf(saju.monthBranch);
-  
-  // 연간의 음양 판단
+  // 1. 연간의 음양 확인
   const yearStemYinYang = YIN_YANG[saju.yearStem as keyof typeof YIN_YANG];
   
-  // 순행/역행 결정
-  // 남자 양간생 또는 여자 음간생: 순행 (월주에서 앞으로)
-  // 남자 음간생 또는 여자 양간생: 역행 (월주에서 뒤로)
-  const isForward = (gender === 'male' && yearStemYinYang === '양') || 
-                    (gender === 'female' && yearStemYinYang === '음');
+  // 2. 성별 확인
+  const isMale = gender === 'male';
   
+  // 3. 방향 설정
+  // 양남(陽男) 또는 음녀(陰女): 순행
+  // 음남(陰男) 또는 양녀(陽女): 역행
+  const isForward = (isMale && yearStemYinYang === '양') || (!isMale && yearStemYinYang === '음');
   const direction = isForward ? '순행(順行)' : '역행(逆行)';
   
-  // 대운 시작 나이 계산 (간단화: 평균 3세 시작)
-  // 실제로는 절기와의 거리를 계산해야 함
-  const startAge = 3;
+  // 4. 절기 데이터베이스에서 태어난 시각 기준 '이전 절기' 시각 호출
+  const previousTerm = getPreviousSolarTerm(birthYear, birthMonth, birthDay, birthHour);
+  
+  // 5. (태어난 시각 - 이전 절기 시각) / 3일 = 대운수 도출
+  let startAge = 3; // 기본값
+  if (previousTerm) {
+    const birthDate = new Date(birthYear, birthMonth - 1, birthDay, birthHour, 0, 0);
+    const daysDiff = getDaysBetween(previousTerm.date, birthDate);
+    startAge = Math.round(daysDiff / 3);
+    
+    // 최소 1세, 최대 10세
+    startAge = Math.max(1, Math.min(10, startAge));
+  }
+  
+  // 6. 월주(기묘)부터 역방향(또는 순방향)으로 육십갑자 리스트 생성
+  const monthPillar = saju.month; // 예: "기묘"
+  const monthPillarIndex = SIXTY_JIAZI.indexOf(monthPillar);
+  
+  if (monthPillarIndex === -1) {
+    // 월주를 찾을 수 없는 경우 기본값
+    return {
+      startAge,
+      direction,
+      pillars: []
+    };
+  }
   
   // 대운 기둥 생성 (10년 단위, 8개 대운)
   const pillars: DaeunPillar[] = [];
   
   for (let i = 0; i < 8; i++) {
-    let stemIndex: number;
-    let branchIndex: number;
+    let pillarIndex: number;
     
     if (isForward) {
       // 순행: 월주에서 앞으로
-      stemIndex = (monthStemIndex + i + 1) % 10;
-      branchIndex = (monthBranchIndex + i + 1) % 12;
+      pillarIndex = (monthPillarIndex + i + 1) % 60;
     } else {
       // 역행: 월주에서 뒤로
-      stemIndex = (monthStemIndex - i - 1 + 10) % 10;
-      branchIndex = (monthBranchIndex - i - 1 + 12) % 12;
+      pillarIndex = (monthPillarIndex - i - 1 + 60) % 60;
     }
     
-    const stem = HEAVENLY_STEMS[stemIndex];
-    const branch = EARTHLY_BRANCHES[branchIndex];
+    const pillar = SIXTY_JIAZI[pillarIndex];
     const age = startAge + (i * 10);
     
     pillars.push({
       age,
-      stem,
-      branch,
-      pillar: `${stem}${branch}`
+      stem: pillar[0],
+      branch: pillar[1],
+      pillar: pillar
     });
   }
   
@@ -342,7 +366,14 @@ export interface SajuAnalysis {
   seasonal: SeasonalInfo;
 }
 
-export function analyzeSaju(saju: SajuData, gender?: string, birthYear?: number): SajuAnalysis {
+export function analyzeSaju(
+  saju: SajuData, 
+  gender?: string, 
+  birthYear?: number,
+  birthMonth?: number,
+  birthDay?: number,
+  birthHour?: number
+): SajuAnalysis {
   const analysis: SajuAnalysis = {
     saju,
     elements: analyzeElements(saju),
@@ -353,9 +384,9 @@ export function analyzeSaju(saju: SajuData, gender?: string, birthYear?: number)
     seasonal: getSeasonalInfo(saju)
   };
   
-  // 대운 계산 (성별과 출생년도가 제공된 경우)
-  if (gender && birthYear) {
-    analysis.daeun = calculateDaeun(saju, gender, birthYear);
+  // 대운 계산 (성별과 출생년월일시가 제공된 경우)
+  if (gender && birthYear && birthMonth && birthDay && birthHour !== undefined) {
+    analysis.daeun = calculateDaeun(saju, gender, birthYear, birthMonth, birthDay, birthHour);
   }
   
   return analysis;

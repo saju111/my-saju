@@ -111,8 +111,8 @@ api.post('/calculate', async (c) => {
       astronomyData.lunar
     );
     
-    // 사주 분석 (성별과 출생년도 포함)
-    const analysis = analyzeSaju(saju, gender, solarYear);
+    // 사주 분석 (성별과 출생년월일시 포함)
+    const analysis = analyzeSaju(saju, gender, solarYear, solarMonth, solarDay, hourNum === -1 ? 0 : hourNum);
     
     return c.json({
       success: true,
