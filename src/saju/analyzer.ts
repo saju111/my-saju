@@ -6,8 +6,60 @@ import {
   ELEMENT_DESTRUCTION,
   ZODIAC_ANIMALS,
   HIDDEN_STEMS,
-  BRANCH_SEASON
+  HIDDEN_STEMS_DAYS,
+  BRANCH_SEASON,
+  TWELVE_FORTUNES_TABLE,
+  ELEMENT_COLORS
 } from './constants';
+
+/**
+ * 지장간(地藏干) 계산
+ */
+export interface HiddenStemsResult {
+  year: string[];
+  month: string[];
+  day: string[];
+  hour: string[];
+}
+
+export function getHiddenStems(saju: SajuData): HiddenStemsResult {
+  return {
+    year: HIDDEN_STEMS[saju.yearBranch as keyof typeof HIDDEN_STEMS] || [],
+    month: HIDDEN_STEMS[saju.monthBranch as keyof typeof HIDDEN_STEMS] || [],
+    day: HIDDEN_STEMS[saju.dayBranch as keyof typeof HIDDEN_STEMS] || [],
+    hour: HIDDEN_STEMS[saju.hourBranch as keyof typeof HIDDEN_STEMS] || []
+  };
+}
+
+/**
+ * 12운성(十二運星) 계산
+ */
+export interface TwelveFortunes {
+  year: string;
+  month: string;
+  day: string;
+  hour: string;
+}
+
+export function calculateTwelveFortunes(saju: SajuData): TwelveFortunes {
+  const dayStem = saju.dayStem;
+  const fortuneTable = TWELVE_FORTUNES_TABLE[dayStem as keyof typeof TWELVE_FORTUNES_TABLE];
+  
+  return {
+    year: fortuneTable?.[saju.yearBranch as keyof typeof fortuneTable] || '-',
+    month: fortuneTable?.[saju.monthBranch as keyof typeof fortuneTable] || '-',
+    day: fortuneTable?.[saju.dayBranch as keyof typeof fortuneTable] || '-',
+    hour: fortuneTable?.[saju.hourBranch as keyof typeof fortuneTable] || '-'
+  };
+}
+
+/**
+ * 오행 색상 가져오기
+ */
+export function getElementColor(char: string): string {
+  const element = FIVE_ELEMENTS[char as keyof typeof FIVE_ELEMENTS];
+  return ELEMENT_COLORS[element as keyof typeof ELEMENT_COLORS] || '#000000';
+}
 
 /**
  * 오행 분석
@@ -28,16 +80,29 @@ export function analyzeElements(saju: SajuData): ElementAnalysis {
     '수': 0
   };
   
-  // 천간 오행 카운트 (가중치 2)
+  // 천간 오행 카운트
   [saju.yearStem, saju.monthStem, saju.dayStem, saju.hourStem].forEach(stem => {
     const element = FIVE_ELEMENTS[stem as keyof typeof FIVE_ELEMENTS];
-    elements[element] += 2;
+    elements[element] += 1;
   });
   
-  // 지지 오행 카운트 (가중치 1)
+  // 지지 오행 카운트
   [saju.yearBranch, saju.monthBranch, saju.dayBranch, saju.hourBranch].forEach(branch => {
     const element = FIVE_ELEMENTS[branch as keyof typeof FIVE_ELEMENTS];
     elements[element] += 1;
+  });
+  
+  // 지장간 오행 카운트 (지지의 숨은 천간들)
+  const branches = [saju.yearBranch, saju.monthBranch, saju.dayBranch, saju.hourBranch];
+  branches.forEach(branch => {
+    const hiddenStems = HIDDEN_STEMS[branch as keyof typeof HIDDEN_STEMS];
+    if (hiddenStems) {
+      hiddenStems.forEach(stem => {
+        const element = FIVE_ELEMENTS[stem as keyof typeof FIVE_ELEMENTS];
+        // 지장간은 가중치를 낮게 (0.5)
+        elements[element] += 0.5;
+      });
+    }
   });
   
   // 가장 강한/약한 오행
@@ -195,6 +260,8 @@ export interface SajuAnalysis {
   saju: SajuData;
   elements: ElementAnalysis;
   tenGods: TenGods;
+  hiddenStems: HiddenStemsResult;
+  twelveFortunes: TwelveFortunes;
   personality: string;
   seasonal: SeasonalInfo;
 }
@@ -204,6 +271,8 @@ export function analyzeSaju(saju: SajuData): SajuAnalysis {
     saju,
     elements: analyzeElements(saju),
     tenGods: calculateTenGods(saju),
+    hiddenStems: getHiddenStems(saju),
+    twelveFortunes: calculateTwelveFortunes(saju),
     personality: analyzePersonality(saju),
     seasonal: getSeasonalInfo(saju)
   };
