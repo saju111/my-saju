@@ -217,24 +217,48 @@ app.get('/', (c) => {
           /* 사주 테이블 */
           .saju-table {
             width: 100%;
-            border-collapse: collapse;
+            border-collapse: separate;
+            border-spacing: 0;
             margin: 20px 0;
+            border: 2px solid #6d28d9;
+            border-radius: 8px;
+            overflow: hidden;
           }
           
           .saju-table th,
           .saju-table td {
             border: 1px solid #d1d5db;
-            padding: 12px;
+            padding: 16px 12px;
             text-align: center;
           }
           
           .saju-table th {
-            background: #f9fafb;
+            background: linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%);
+            color: white;
             font-weight: 600;
+            font-size: 14px;
+          }
+          
+          .saju-table th:first-child {
+            background: #4c1d95;
+          }
+          
+          .saju-table td {
+            background: white;
+            font-size: 28px;
+            font-weight: bold;
           }
           
           .day-pillar {
             background: #fef3c7 !important;
+            border: 2px solid #f59e0b !important;
+          }
+          
+          .saju-pillar-label {
+            font-size: 12px;
+            color: #6b7280;
+            display: block;
+            margin-top: 4px;
           }
           
           /* 반응형 */
@@ -261,12 +285,18 @@ app.get('/', (c) => {
                 <p class="text-gray-600">종합 사주 풀이 시스템</p>
             </div>
 
-            <!-- 입력 폼 -->
+            <!-- 입력 폼 (항상 노출) -->
             <div class="card" id="inputForm">
-                <h2 class="text-xl font-bold text-gray-800 mb-4">
-                    <i class="fas fa-user mr-2"></i>
-                    생년월일 정보 입력
-                </h2>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <h2 class="text-xl font-bold text-gray-800">
+                        <i class="fas fa-user mr-2"></i>
+                        생년월일 정보 입력
+                    </h2>
+                    <button id="toggleFormBtn" style="background: #7c3aed; color: white; padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer; display: none;">
+                        <i class="fas fa-chevron-up" id="toggleIcon"></i>
+                        <span id="toggleText">접기</span>
+                    </button>
+                </div>
                 
                 <form id="sajuForm" class="space-y-4">
                     <!-- 이름 -->
@@ -591,30 +621,38 @@ app.get('/', (c) => {
                             
                             <!-- 사주팔자 테이블 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">사주 팔자</h3>
+                                <h3 class="sub-title">📊 사주 팔자 (四柱八字)</h3>
                                 <table class="saju-table">
-                                    <tr>
-                                        <th>구분</th>
-                                        <th>시주 (時柱)</th>
-                                        <th class="day-pillar">일주 (日柱)</th>
-                                        <th>월주 (月柱)</th>
-                                        <th>년주 (年柱)</th>
-                                    </tr>
-                                    <tr>
-                                        <th>천간</th>
-                                        <td><span class="\${getElementClass(saju.hourStem)}" style="font-size: 24px; font-weight: bold;">\${saju.hourStem || '?'}</span></td>
-                                        <td class="day-pillar"><span class="\${getElementClass(saju.dayStem)}" style="font-size: 24px; font-weight: bold;">\${saju.dayStem}</span></td>
-                                        <td><span class="\${getElementClass(saju.monthStem)}" style="font-size: 24px; font-weight: bold;">\${saju.monthStem}</span></td>
-                                        <td><span class="\${getElementClass(saju.yearStem)}" style="font-size: 24px; font-weight: bold;">\${saju.yearStem}</span></td>
-                                    </tr>
-                                    <tr>
-                                        <th>지지</th>
-                                        <td><span class="\${getElementClass(saju.hourBranch)}" style="font-size: 24px; font-weight: bold;">\${saju.hourBranch || '?'}</span></td>
-                                        <td class="day-pillar"><span class="\${getElementClass(saju.dayBranch)}" style="font-size: 24px; font-weight: bold;">\${saju.dayBranch}</span></td>
-                                        <td><span class="\${getElementClass(saju.monthBranch)}" style="font-size: 24px; font-weight: bold;">\${saju.monthBranch}</span></td>
-                                        <td><span class="\${getElementClass(saju.yearBranch)}" style="font-size: 24px; font-weight: bold;">\${saju.yearBranch}</span></td>
-                                    </tr>
+                                    <thead>
+                                        <tr>
+                                            <th rowspan="2">구분</th>
+                                            <th>년주<br/><span style="font-size: 11px; font-weight: normal;">(年柱)</span></th>
+                                            <th>월주<br/><span style="font-size: 11px; font-weight: normal;">(月柱)</span></th>
+                                            <th class="day-pillar" style="background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%) !important;">일주<br/><span style="font-size: 11px; font-weight: normal;">(日柱)</span></th>
+                                            <th>시주<br/><span style="font-size: 11px; font-weight: normal;">(時柱)</span></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <th>천간<br/><span style="font-size: 11px; font-weight: normal; color: #e5e7eb;">(天干)</span></th>
+                                            <td><span class="\${getElementClass(saju.yearStem)}">\${saju.yearStem}</span></td>
+                                            <td><span class="\${getElementClass(saju.monthStem)}">\${saju.monthStem}</span></td>
+                                            <td class="day-pillar"><span class="\${getElementClass(saju.dayStem)}">\${saju.dayStem}</span></td>
+                                            <td><span class="\${getElementClass(saju.hourStem)}">\${saju.hourStem || '?'}</span></td>
+                                        </tr>
+                                        <tr>
+                                            <th>지지<br/><span style="font-size: 11px; font-weight: normal; color: #e5e7eb;">(地支)</span></th>
+                                            <td><span class="\${getElementClass(saju.yearBranch)}">\${saju.yearBranch}</span></td>
+                                            <td><span class="\${getElementClass(saju.monthBranch)}">\${saju.monthBranch}</span></td>
+                                            <td class="day-pillar"><span class="\${getElementClass(saju.dayBranch)}">\${saju.dayBranch}</span></td>
+                                            <td><span class="\${getElementClass(saju.hourBranch)}">\${saju.hourBranch || '?'}</span></td>
+                                        </tr>
+                                    </tbody>
                                 </table>
+                                <div style="text-align: center; color: #6b7280; font-size: 13px; margin-top: 8px;">
+                                    <i class="fas fa-star text-yellow-500"></i>
+                                    노란색 배경은 일주(자기 자신)를 나타냅니다
+                                </div>
                             </div>
                             
                             <!-- 오행 분포 -->
