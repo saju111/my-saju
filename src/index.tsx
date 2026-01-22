@@ -337,7 +337,7 @@ app.get('/', (c) => {
                             <i class="fas fa-clock mr-1"></i> 태어난 시간
                         </label>
                         <select id="timeType" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500">
-                            <option value="-1">시간 모름</option>
+                            <option value="-1">모름</option>
                             <option value="0">자시 (23:00-01:00) 子時</option>
                             <option value="1">축시 (01:00-03:00) 丑時</option>
                             <option value="2">인시 (03:00-05:00) 寅時</option>
@@ -364,6 +364,12 @@ app.get('/', (c) => {
 
             <!-- 결과 영역 -->
             <div id="resultArea" style="display: none;">
+                <!-- 입력 정보 헤더 -->
+                <div class="card" id="sajuInfoHeader" style="text-align: center; background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); color: white;">
+                    <h2 class="text-2xl font-bold mb-2" id="sajuTitleText"></h2>
+                    <p id="sajuSubtitleText" class="text-sm opacity-90"></p>
+                </div>
+
                 <!-- 탭 네비게이션 -->
                 <div class="tab-container">
                     <div class="tab-nav">
@@ -466,8 +472,35 @@ app.get('/', (c) => {
                 }
             });
 
+            // 사주 제목 업데이트
+            function updateSajuTitle() {
+                const personalInfo = analysisData.personalInfo;
+                const saju = analysisData.saju;
+                
+                // 사주 팔자 텍스트
+                const sajuText = saju.year + ' ' + saju.month + ' ' + saju.day + ' ' + (saju.hour || '??');
+                
+                // 이름 표시 (있으면)
+                const nameText = personalInfo.name ? personalInfo.name + '님의 사주' : '나의 사주';
+                
+                // 제목 업데이트
+                document.getElementById('sajuTitleText').textContent = nameText + ': ' + sajuText;
+                
+                // 부제 업데이트
+                const genderText = personalInfo.gender === 'male' ? '남성 ♂' : '여성 ♀';
+                const calendarText = personalInfo.inputCalendarType === 'solar' ? '양력' : '음력';
+                const dateText = personalInfo.inputDate.year + '년 ' + personalInfo.inputDate.month + '월 ' + personalInfo.inputDate.day + '일';
+                const timeText = personalInfo.inputDate.hour === -1 ? '시간 모름' : personalInfo.inputDate.timeBranch;
+                
+                document.getElementById('sajuSubtitleText').textContent = 
+                    genderText + ' | ' + calendarText + ' ' + dateText + ' ' + timeText;
+            }
+
             // 결과 렌더링
             function renderResults() {
+                // 제목 업데이트
+                updateSajuTitle();
+                
                 const container = document.getElementById('tabContents');
                 container.innerHTML = '';
                 
@@ -534,11 +567,24 @@ app.get('/', (c) => {
                                     <div>
                                         <strong>성별:</strong> \${personalInfo.gender === 'male' ? '남성 ♂' : '여성 ♀'}
                                     </div>
-                                    <div>
-                                        <strong>양력:</strong> \${personalInfo.solarDate.year}년 \${personalInfo.solarDate.month}월 \${personalInfo.solarDate.day}일
+                                </div>
+                                <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #e5e7eb;">
+                                    <div style="margin-bottom: 8px;">
+                                        <strong>📅 양력:</strong> \${personalInfo.solarDate.year}년 \${personalInfo.solarDate.month}월 \${personalInfo.solarDate.day}일
+                                        <span style="margin-left: 12px;">
+                                            <strong>🕐 시간:</strong> \${personalInfo.solarDate.hour === -1 ? '모름' : personalInfo.solarDate.timeBranch}
+                                        </span>
                                     </div>
                                     <div>
-                                        <strong>음력:</strong> \${personalInfo.lunarDate ? personalInfo.lunarDate.year + '년 ' + personalInfo.lunarDate.month + '월 ' + personalInfo.lunarDate.day + '일' : '정보 없음'}
+                                        <strong>🌙 음력:</strong> \${personalInfo.lunarDate ? 
+                                            personalInfo.lunarDate.year + '년 ' + 
+                                            personalInfo.lunarDate.month + '월 ' + 
+                                            personalInfo.lunarDate.day + '일' + 
+                                            (personalInfo.lunarDate.isLeapMonth ? ' (윤달)' : '') : 
+                                            '정보 없음'}
+                                        \${personalInfo.lunarDate && personalInfo.lunarDate.hour !== -1 ? 
+                                            \`<span style="margin-left: 12px;"><strong>🕐 시간:</strong> \${personalInfo.lunarDate.timeBranch}</span>\` : 
+                                            ''}
                                     </div>
                                 </div>
                             </div>
