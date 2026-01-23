@@ -51,6 +51,94 @@ export const BRANCH_YIN_YANG: { [key: string]: string } = {
 
 export const YIN_YANG = { ...STEM_YIN_YANG, ...BRANCH_YIN_YANG };
 
+// 십성 (十星) 명칭
+export const TEN_GODS_NAMES = {
+  '비견': '比肩',      // 같은 오행, 같은 음양
+  '겁재': '劫財',      // 같은 오행, 다른 음양
+  '식신': '食神',      // 생하는 오행, 같은 음양
+  '상관': '傷官',      // 생하는 오행, 다른 음양
+  '편재': '偏財',      // 극하는 오행, 같은 음양
+  '정재': '正財',      // 극하는 오행, 다른 음양
+  '편관': '偏官',      // 극 받는 오행, 같은 음양
+  '정관': '正官',      // 극 받는 오행, 다른 음양
+  '편인': '偏印',      // 생 받는 오행, 같은 음양
+  '정인': '正印'       // 생 받는 오행, 다른 음양
+} as const;
+
+// 십성 설명
+export const TEN_GODS_DESCRIPTIONS = {
+  '비견': {
+    name: '비견(比肩)',
+    meaning: '형제, 동료, 경쟁',
+    positive: '독립심, 자존심, 추진력',
+    negative: '고집, 독선, 경쟁심',
+    relationships: '형제자매, 친구, 동료'
+  },
+  '겁재': {
+    name: '겁재(劫財)',
+    meaning: '재물 빼앗김, 경쟁, 투쟁',
+    positive: '적극성, 승부욕, 개척정신',
+    negative: '충동성, 낭비, 손재',
+    relationships: '경쟁자, 파트너'
+  },
+  '식신': {
+    name: '식신(食神)',
+    meaning: '표현, 배설, 여유',
+    positive: '낙천적, 예술적, 창의적',
+    negative: '게으름, 안일함, 낭비',
+    relationships: '자녀, 제자, 부하'
+  },
+  '상관': {
+    name: '상관(傷官)',
+    meaning: '표현, 재능, 반항',
+    positive: '재능, 표현력, 독창성',
+    negative: '반항심, 비판적, 예민함',
+    relationships: '자녀, 제자, 부하'
+  },
+  '편재': {
+    name: '편재(偏財)',
+    meaning: '유동재산, 사업, 투자',
+    positive: '사교성, 재물운, 사업수완',
+    negative: '낭비, 투기, 외도',
+    relationships: '아버지, 여자(남자의 경우)'
+  },
+  '정재': {
+    name: '정재(正財)',
+    meaning: '고정재산, 안정, 절약',
+    positive: '성실함, 절약, 안정추구',
+    negative: '인색함, 보수적, 융통성부족',
+    relationships: '아내(남자의 경우), 아버지'
+  },
+  '편관': {
+    name: '편관(偏官)',
+    meaning: '권력, 폭력, 변화',
+    positive: '추진력, 개척정신, 강인함',
+    negative: '충동적, 폭력적, 무모함',
+    relationships: '남편(여자의 경우), 상사'
+  },
+  '정관': {
+    name: '정관(正官)',
+    meaning: '명예, 지위, 책임',
+    positive: '책임감, 명예, 정직',
+    negative: '권위적, 형식적, 소극적',
+    relationships: '남편(여자의 경우), 상사'
+  },
+  '편인': {
+    name: '편인(偏印)',
+    meaning: '학문, 종교, 고독',
+    positive: '학구적, 직관력, 독창성',
+    negative: '고독, 편식, 까다로움',
+    relationships: '어머니, 스승, 멘토'
+  },
+  '정인': {
+    name: '정인(正印)',
+    meaning: '학문, 명예, 모성',
+    positive: '학습능력, 명예, 인덕',
+    negative: '의존적, 수동적, 게으름',
+    relationships: '어머니, 스승, 멘토'
+  }
+} as const;
+
 // 십성 (十星) - 일간을 기준으로 다른 천간과의 관계
 export const TEN_GODS = {
   '비겁': ['같은 오행, 같은 음양', '같은 오행, 다른 음양'],

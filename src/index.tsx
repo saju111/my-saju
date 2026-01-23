@@ -1115,6 +1115,37 @@ app.get('/', (c) => {
                 const tenGods = analysisData.tenGods;
                 const personality = analysisData.personality;
                 
+                // 십성 카운트 및 주요 십성 파악
+                const tenGodsCount = {};
+                [tenGods.year, tenGods.month, tenGods.hour].forEach(pillar => {
+                    const stemGod = pillar.stem.replace(/\(.*\)/, '').trim();
+                    const branchGod = pillar.branch.replace(/\(.*\)/, '').trim();
+                    
+                    if (stemGod && stemGod !== '일주' && stemGod !== '-') {
+                        tenGodsCount[stemGod] = (tenGodsCount[stemGod] || 0) + 1;
+                    }
+                    if (branchGod && branchGod !== '일지' && branchGod !== '-') {
+                        tenGodsCount[branchGod] = (tenGodsCount[branchGod] || 0) + 1;
+                    }
+                });
+                
+                const sortedTenGods = Object.entries(tenGodsCount).sort((a, b) => b[1] - a[1]);
+                const mainTenGod = sortedTenGods[0] ? sortedTenGods[0][0] : null;
+                
+                // 십성 설명 데이터
+                const tenGodsInfo = {
+                    '비견': { name: '비견(比肩)', icon: 'fas fa-users', color: '#3B82F6', meaning: '형제, 동료, 경쟁', positive: '독립심, 자존심, 추진력', negative: '고집, 독선, 경쟁심' },
+                    '겁재': { name: '겁재(劫財)', icon: 'fas fa-fist-raised', color: '#EF4444', meaning: '재물 빼앗김, 경쟁, 투쟁', positive: '적극성, 승부욕, 개척정신', negative: '충동성, 낭비, 손재' },
+                    '식신': { name: '식신(食神)', icon: 'fas fa-utensils', color: '#10B981', meaning: '표현, 배설, 여유', positive: '낙천적, 예술적, 창의적', negative: '게으름, 안일함, 낭비' },
+                    '상관': { name: '상관(傷官)', icon: 'fas fa-palette', color: '#F59E0B', meaning: '표현, 재능, 반항', positive: '재능, 표현력, 독창성', negative: '반항심, 비판적, 예민함' },
+                    '편재': { name: '편재(偏財)', icon: 'fas fa-coins', color: '#8B5CF6', meaning: '유동재산, 사업, 투자', positive: '사교성, 재물운, 사업수완', negative: '낭비, 투기, 외도' },
+                    '정재': { name: '정재(正財)', icon: 'fas fa-piggy-bank', color: '#EC4899', meaning: '고정재산, 안정, 절약', positive: '성실함, 절약, 안정추구', negative: '인색함, 보수적, 융통성부족' },
+                    '편관': { name: '편관(偏官)', icon: 'fas fa-bolt', color: '#DC2626', meaning: '권력, 폭력, 변화', positive: '추진력, 개척정신, 강인함', negative: '충동적, 폭력적, 무모함' },
+                    '정관': { name: '정관(正官)', icon: 'fas fa-crown', color: '#7C3AED', meaning: '명예, 지위, 책임', positive: '책임감, 명예, 정직', negative: '권위적, 형식적, 소극적' },
+                    '편인': { name: '편인(偏印)', icon: 'fas fa-book-reader', color: '#6366F1', meaning: '학문, 종교, 고독', positive: '학구적, 직관력, 독창성', negative: '고독, 편식, 까다로움' },
+                    '정인': { name: '정인(正印)', icon: 'fas fa-graduation-cap', color: '#06B6D4', meaning: '학문, 명예, 모성', positive: '학습능력, 명예, 인덕', negative: '의존적, 수동적, 게으름' }
+                };
+                
                 return \`
                     <div id="tab3" class="tab-content">
                         <div class="section">
@@ -1123,66 +1154,87 @@ app.get('/', (c) => {
                                 십성 분석
                             </h2>
                             
+                            \${mainTenGod && tenGodsInfo[mainTenGod] ? \`
+                            <!-- 주요 십성 -->
+                            <div class="info-box" style="border-left-color: \${tenGodsInfo[mainTenGod].color}; background: linear-gradient(135deg, #ffffff 0%, #f9fafb 100%);">
+                                <div style="display: flex; align-items: center; gap: 16px; margin-bottom: 16px;">
+                                    <div style="font-size: 48px; color: \${tenGodsInfo[mainTenGod].color};">
+                                        <i class="\${tenGodsInfo[mainTenGod].icon}"></i>
+                                    </div>
+                                    <div>
+                                        <h3 style="font-size: 24px; font-weight: bold; color: #1f2937; margin-bottom: 4px;">
+                                            주요 십성: \${tenGodsInfo[mainTenGod].name}
+                                        </h3>
+                                        <p style="color: #6b7280; font-size: 14px;">\${tenGodsInfo[mainTenGod].meaning}</p>
+                                    </div>
+                                </div>
+                                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                                    <div>
+                                        <strong style="color: #10b981;">✓ 긍정적:</strong> \${tenGodsInfo[mainTenGod].positive}
+                                    </div>
+                                    <div>
+                                        <strong style="color: #ef4444;">✗ 부정적:</strong> \${tenGodsInfo[mainTenGod].negative}
+                                    </div>
+                                </div>
+                            </div>
+                            \` : ''}
+                            
                             <!-- 십성 표 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">1. 나의 십성</h3>
+                                <h3 class="sub-title"><i class="fas fa-table mr-2"></i>나의 십성</h3>
                                 <table class="saju-table">
                                     <tr>
                                         <th>구분</th>
-                                        <th>시주</th>
-                                        <th class="day-pillar">일주</th>
-                                        <th>월주</th>
                                         <th>년주</th>
+                                        <th>월주</th>
+                                        <th class="day-pillar">일주</th>
+                                        <th>시주</th>
                                     </tr>
                                     <tr>
                                         <th>천간 십성</th>
-                                        <td>\${tenGods.hour.stem || '-'}</td>
-                                        <td class="day-pillar">\${tenGods.day.stem}</td>
+                                        <td>\${tenGods.year.stem || '-'}</td>
                                         <td>\${tenGods.month.stem}</td>
-                                        <td>\${tenGods.year.stem}</td>
+                                        <td class="day-pillar">\${tenGods.day.stem}</td>
+                                        <td>\${tenGods.hour.stem || '-'}</td>
                                     </tr>
                                     <tr>
                                         <th>지지 십성</th>
-                                        <td>\${tenGods.hour.branch || '-'}</td>
-                                        <td class="day-pillar">\${tenGods.day.branch}</td>
+                                        <td>\${tenGods.year.branch || '-'}</td>
                                         <td>\${tenGods.month.branch}</td>
-                                        <td>\${tenGods.year.branch}</td>
+                                        <td class="day-pillar">\${tenGods.day.branch}</td>
+                                        <td>\${tenGods.hour.branch || '-'}</td>
                                     </tr>
                                 </table>
                             </div>
                             
                             <!-- 성격 분석 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">2. 일간 기반 성격 분석</h3>
+                                <h3 class="sub-title"><i class="fas fa-user-circle mr-2"></i>일간 기반 성격 분석</h3>
                                 <div class="info-box">
-                                    <p>\${personality}</p>
+                                    <p style="line-height: 1.8;">\${personality}</p>
                                 </div>
                             </div>
                             
-                            <!-- 십성 설명 -->
+                            <!-- 십성 상세 설명 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">3. 십성의 의미</h3>
-                                <div class="grid-2">
-                                    <div class="info-box">
-                                        <h4 style="font-weight: 600; margin-bottom: 8px;">비견(比肩) / 겁재(劫財)</h4>
-                                        <p>형제, 동료, 경쟁자를 의미합니다. 협력과 경쟁의 관계입니다.</p>
-                                    </div>
-                                    <div class="info-box">
-                                        <h4 style="font-weight: 600; margin-bottom: 8px;">식신(食神) / 상관(傷官)</h4>
-                                        <p>표현력, 창의성, 자녀를 의미합니다. 재능과 기술을 나타냅니다.</p>
-                                    </div>
-                                    <div class="info-box">
-                                        <h4 style="font-weight: 600; margin-bottom: 8px;">편재(偏財) / 정재(正財)</h4>
-                                        <p>재물, 아버지, 배우자를 의미합니다. 물질적 풍요를 나타냅니다.</p>
-                                    </div>
-                                    <div class="info-box">
-                                        <h4 style="font-weight: 600; margin-bottom: 8px;">편관(偏官) / 정관(正官)</h4>
-                                        <p>권력, 명예, 직장을 의미합니다. 사회적 지위를 나타냅니다.</p>
-                                    </div>
-                                    <div class="info-box">
-                                        <h4 style="font-weight: 600; margin-bottom: 8px;">편인(偏印) / 정인(正印)</h4>
-                                        <p>학문, 지혜, 어머니를 의미합니다. 학습과 성장을 나타냅니다.</p>
-                                    </div>
+                                <h3 class="sub-title"><i class="fas fa-info-circle mr-2"></i>십성 상세 설명</h3>
+                                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px;">
+                                    \${Object.entries(tenGodsInfo).map(([key, info]) => \`
+                                        <div class="info-box" style="border-left: 4px solid \${info.color}; \${tenGodsCount[key] ? 'background: #f0fdf4;' : ''}">
+                                            <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                                                <div style="font-size: 24px; color: \${info.color};">
+                                                    <i class="\${info.icon}"></i>
+                                                </div>
+                                                <div>
+                                                    <h4 style="font-weight: 600; font-size: 16px; margin: 0;">\${info.name}</h4>
+                                                    \${tenGodsCount[key] ? \`<span style="font-size: 12px; color: #10b981;">✓ 사주에 포함됨 (\${tenGodsCount[key]}개)</span>\` : ''}
+                                                </div>
+                                            </div>
+                                            <p style="font-size: 13px; color: #6b7280; margin-bottom: 8px;"><strong>의미:</strong> \${info.meaning}</p>
+                                            <p style="font-size: 13px; color: #059669; margin-bottom: 4px;"><strong>✓</strong> \${info.positive}</p>
+                                            <p style="font-size: 13px; color: #dc2626;"><strong>✗</strong> \${info.negative}</p>
+                                        </div>
+                                    \`).join('')}
                                 </div>
                             </div>
                         </div>
