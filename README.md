@@ -1,18 +1,16 @@
-# 사주 명리학 v4.0 - 종합 사주 풀이 시스템
+# 사주 명리학 v4.5 - AI 실시간 일주 분석 시스템
 
 ## 프로젝트 개요
 - **이름**: 사주 명리학 (Comprehensive Saju Fortune Telling)
 - **목표**: 전통 사주 명리학 기반 종합 운세 분석 시스템
 - **주요 기능**: 
-  - **✨ v4.0 종합 사주 풀이 시스템 (신규)**
-  - **✨ 8개 장 탭 네비게이션 UI (신규)**
-  - **✨ 일주 상세 분석 (신규)**
-  - **✨ 재물/애정/직업/건강운 분석 (신규)**
-  - **✨ 대운 상세 풀이 (신규)**
+  - **✨ v4.5 AI 실시간 일주 분석 (신규)**
+  - **✨ v4.4 십성 10개 전체 상세 분석**
+  - **✨ v4.0 종합 사주 풀이 시스템**
+  - **✨ 8개 장 탭 네비게이션 UI**
+  - **✨ 재물/애정/직업/건강운 분석**
+  - **✨ 대운 상세 풀이**
   - **✨ v3.3 절기 기준 대운 계산**
-  - **✨ v3.2 시간 모름 옵션**
-  - **✨ v3.1 오행 계산 정확도 개선**
-  - **✨ v3.0 테이블 기반 디자인**
 
 ## URL
 - **개발 서버**: https://3000-i1c7zdggjw2c7rbntxioo-5c13a017.sandbox.novita.ai
@@ -20,7 +18,59 @@
   - `POST /api/calculate` - 사주 계산 API
   - `GET /api/health` - 헬스 체크
 
-## v4.0 주요 기능 🎉
+## v4.5 AI 실시간 일주 분석 ✨
+
+### 🤖 AI 연동 시스템
+**데이터가 없는 일주를 실시간으로 AI가 분석해서 제공합니다!**
+
+- **3단계 폴백 시스템**
+  1. **OpenAI (GPT-5)**: 1차 시도로 ChatGPT API 사용
+  2. **Gemini (2.0 Flash)**: OpenAI 실패 시 Google Gemini 사용
+  3. **기본 템플릿**: 양쪽 모두 실패 시 기본 템플릿 제공
+
+- **자동 캐싱 시스템**
+  - 한 번 생성된 일주 분석은 메모리에 캐싱
+  - 동일한 일주 재요청 시 즉시 응답 (API 호출 없음)
+  - 서버 재시작 시 캐시 초기화
+
+- **비동기 AI 생성**
+  - analyzeSaju 함수가 async로 변경
+  - 일주 데이터 없을 때만 AI 호출
+  - 실시간 생성 후 즉시 반환
+
+### 🔧 환경 설정
+**로컬 개발용 (.dev.vars):**
+```bash
+# OpenAI API 키
+OPENAI_API_KEY=your_openai_api_key_here
+OPENAI_BASE_URL=https://api.openai.com/v1
+
+# Google Gemini API 키
+GEMINI_API_KEY=your_gemini_api_key_here
+```
+
+**프로덕션 배포 (Cloudflare Pages):**
+```bash
+# Cloudflare Pages 시크릿 설정
+npx wrangler pages secret put OPENAI_API_KEY --project-name webapp
+npx wrangler pages secret put GEMINI_API_KEY --project-name webapp
+```
+
+### 📊 AI 생성 로그
+```
+[AI DayMaster] 🔄 Trying OpenAI for 경진...
+[AI DayMaster] ✅ Generated with OpenAI for 경진
+[AI DayMaster] ✨ Using cached analysis for 경진  (재사용)
+```
+
+### 🎯 AI 생성 품질
+- **overview**: 10줄 이상의 매우 상세한 성격 분석
+- **strengths**: 정확히 10개의 장점
+- **weaknesses**: 정확히 10개의 단점
+- **livingStyle**: 8줄 이상의 생활 양식
+- **behaviorPattern**: 8줄 이상의 행동 성향
+- **innateTemperament**: 8줄 이상의 기질 분석
+- **relationshipStyle**: 8줄 이상의 대인관계
 
 ### 🎨 종합 사주 풀이 시스템
 - **8개 장 탭 네비게이션**
@@ -443,8 +493,8 @@ webapp/
 ## 배포 상태
 - **플랫폼**: Cloudflare Pages (로컬 개발 서버)
 - **상태**: ✅ 활성
-- **마지막 업데이트**: 2026-01-22
-- **버전**: 4.0 (종합 사주 풀이 시스템)
+- **마지막 업데이트**: 2026-01-23
+- **버전**: 4.5 (AI 실시간 일주 분석 시스템)
 - **URL**: https://3000-i1c7zdggjw2c7rbntxioo-5c13a017.sandbox.novita.ai
 
 ## 로컬 개발
@@ -491,6 +541,23 @@ curl http://localhost:3000/api/health
 - 실제 전문가의 감정과 다를 수 있으므로 참고 목적으로만 사용해주시기 바랍니다
 
 ## 변경 이력
+
+### v4.5 (2026-01-23) 🤖✨
+- 🤖 AI 실시간 일주 분석 시스템 구축
+- 🔄 3단계 폴백 시스템 (OpenAI → Gemini → 기본 템플릿)
+- ✨ 자동 캐싱으로 중복 API 호출 방지
+- 🎯 비동기 analyzeSaju 함수로 AI 통합
+- 📦 openai 및 @google/generative-ai 패키지 추가
+- 🔧 환경변수 설정 (.dev.vars 및 wrangler)
+- 📝 60갑자 일주별 AI 생성 지원
+- ⚡ 실시간 상세 분석 (10줄 이상 overview, 10개 장점/단점)
+
+### v4.4 (2026-01-23) 🎉
+- 🎨 십성 10개 전체 상세 분석 완성
+- 📊 각 십성별 의미/성격/강점/약점/조언 (12항목 이상)
+- 💰 재물운/애정운 각 10줄 이상 확장
+- 💼 직업운/건강운 상세 분석
+- 📑 tengods-analysis.ts 신규 파일 (32,000자)
 
 ### v4.0 (2026-01-22) 🎉🎉🎉
 - 🎨 종합 사주 풀이 시스템 완성
