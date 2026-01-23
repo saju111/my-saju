@@ -629,6 +629,36 @@ app.get('/', (c) => {
                 return yinYang[char] || '';
             }
             
+            // 십성 색상 가져오기
+            function getTenGodColor(tenGod) {
+                const colors = {
+                    '비견': '#3B82F6',
+                    '겁재': '#EF4444',
+                    '식신': '#10B981',
+                    '상관': '#F59E0B',
+                    '편재': '#8B5CF6',
+                    '정재': '#EC4899',
+                    '편관': '#DC2626',
+                    '정관': '#7C3AED',
+                    '편인': '#6366F1',
+                    '정인': '#06B6D4',
+                    '일주': '#374151',
+                    '일지': '#374151'
+                };
+                const godName = tenGod.replace(/\(.*\)/, '').trim();
+                return colors[godName] || '#6b7280';
+            }
+            
+            // 십성 한자 포함 표시
+            function formatTenGod(tenGod) {
+                // 괄호 제거하고 한자를 위첨자로 표시
+                const match = tenGod.match(/^(.+)\((.+)\)$/);
+                if (match) {
+                    return match[1] + match[2];
+                }
+                return tenGod;
+            }
+            
             // 오행 도넛 차트 생성
             function createElementChart() {
                 const elements = analysisData.elements.elements;
@@ -843,28 +873,40 @@ app.get('/', (c) => {
                                                     \${saju.hourStem || '?'}
                                                 </div>
                                                 <div style="font-size: 11px; color: #9ca3af; margin-top: 4px;">\${getElementSymbol(saju.hourStem)}</div>
-                                                <div style="font-size: 12px; color: #6b7280; margin-top: 6px; font-weight: 600;">\${analysisData.tenGods.hour.stem.replace(/\(.*\)/, '')}</div>
                                             </td>
                                             <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center; background: #fef3c7;">
                                                 <div style="font-size: 32px; font-weight: bold;" class="\${getElementClass(saju.dayStem)}">
                                                     \${saju.dayStem}
                                                 </div>
                                                 <div style="font-size: 11px; color: #9ca3af; margin-top: 4px;">\${getElementSymbol(saju.dayStem)}</div>
-                                                <div style="font-size: 12px; color: #6b7280; margin-top: 6px; font-weight: 600;">\${analysisData.tenGods.day.stem}</div>
                                             </td>
                                             <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center;">
                                                 <div style="font-size: 32px; font-weight: bold;" class="\${getElementClass(saju.monthStem)}">
                                                     \${saju.monthStem}
                                                 </div>
                                                 <div style="font-size: 11px; color: #9ca3af; margin-top: 4px;">\${getElementSymbol(saju.monthStem)}</div>
-                                                <div style="font-size: 12px; color: #6b7280; margin-top: 6px; font-weight: 600;">\${analysisData.tenGods.month.stem.replace(/\(.*\)/, '')}</div>
                                             </td>
                                             <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center;">
                                                 <div style="font-size: 32px; font-weight: bold;" class="\${getElementClass(saju.yearStem)}">
                                                     \${saju.yearStem}
                                                 </div>
                                                 <div style="font-size: 11px; color: #9ca3af; margin-top: 4px;">\${getElementSymbol(saju.yearStem)}</div>
-                                                <div style="font-size: 12px; color: #6b7280; margin-top: 6px; font-weight: 600;">\${analysisData.tenGods.year.stem.replace(/\(.*\)/, '')}</div>
+                                            </td>
+                                        </tr>
+                                        <!-- 십성 행 (천간) -->
+                                        <tr>
+                                            <th style="padding: 8px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 13px;">십성</th>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px; font-weight: 600; color: #4b5563;">
+                                                \${formatTenGod(analysisData.tenGods.hour.stem)}
+                                            </td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px; font-weight: 600; background: #fef3c7; color: #4b5563;">
+                                                \${formatTenGod(analysisData.tenGods.day.stem)}
+                                            </td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px; font-weight: 600; color: #4b5563;">
+                                                \${formatTenGod(analysisData.tenGods.month.stem)}
+                                            </td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px; font-weight: 600; color: #4b5563;">
+                                                \${formatTenGod(analysisData.tenGods.year.stem)}
                                             </td>
                                         </tr>
                                         <!-- 지지 행 -->
@@ -875,28 +917,40 @@ app.get('/', (c) => {
                                                     \${saju.hourBranch || '?'}
                                                 </div>
                                                 <div style="font-size: 11px; color: #9ca3af; margin-top: 4px;">\${getElementSymbol(saju.hourBranch)}</div>
-                                                <div style="font-size: 12px; color: #6b7280; margin-top: 6px; font-weight: 600;">\${analysisData.tenGods.hour.branch.replace(/\(.*\)/, '')}</div>
                                             </td>
                                             <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center; background: #fef3c7;">
                                                 <div style="font-size: 32px; font-weight: bold;" class="\${getElementClass(saju.dayBranch)}">
                                                     \${saju.dayBranch}
                                                 </div>
                                                 <div style="font-size: 11px; color: #9ca3af; margin-top: 4px;">\${getElementSymbol(saju.dayBranch)}</div>
-                                                <div style="font-size: 12px; color: #6b7280; margin-top: 6px; font-weight: 600;">\${analysisData.tenGods.day.branch}</div>
                                             </td>
                                             <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center;">
                                                 <div style="font-size: 32px; font-weight: bold;" class="\${getElementClass(saju.monthBranch)}">
                                                     \${saju.monthBranch}
                                                 </div>
                                                 <div style="font-size: 11px; color: #9ca3af; margin-top: 4px;">\${getElementSymbol(saju.monthBranch)}</div>
-                                                <div style="font-size: 12px; color: #6b7280; margin-top: 6px; font-weight: 600;">\${analysisData.tenGods.month.branch.replace(/\(.*\)/, '')}</div>
                                             </td>
                                             <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center;">
                                                 <div style="font-size: 32px; font-weight: bold;" class="\${getElementClass(saju.yearBranch)}">
                                                     \${saju.yearBranch}
                                                 </div>
                                                 <div style="font-size: 11px; color: #9ca3af; margin-top: 4px;">\${getElementSymbol(saju.yearBranch)}</div>
-                                                <div style="font-size: 12px; color: #6b7280; margin-top: 6px; font-weight: 600;">\${analysisData.tenGods.year.branch.replace(/\(.*\)/, '')}</div>
+                                            </td>
+                                        </tr>
+                                        <!-- 십성 행 (지지) -->
+                                        <tr>
+                                            <th style="padding: 8px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 13px;">십성</th>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px; font-weight: 600; color: #4b5563;">
+                                                \${formatTenGod(analysisData.tenGods.hour.branch)}
+                                            </td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px; font-weight: 600; background: #fef3c7; color: #4b5563;">
+                                                \${formatTenGod(analysisData.tenGods.day.branch)}
+                                            </td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px; font-weight: 600; color: #4b5563;">
+                                                \${formatTenGod(analysisData.tenGods.month.branch)}
+                                            </td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px; font-weight: 600; color: #4b5563;">
+                                                \${formatTenGod(analysisData.tenGods.year.branch)}
                                             </td>
                                         </tr>
                                         <!-- 지장간 행 -->
