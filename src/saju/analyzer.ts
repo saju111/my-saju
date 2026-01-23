@@ -12,7 +12,8 @@ import {
   BRANCH_SEASON,
   TWELVE_FORTUNES_TABLE,
   ELEMENT_COLORS,
-  SIXTY_JIAZI
+  SIXTY_JIAZI,
+  TWELVE_SPIRITS
 } from './constants';
 import { getPreviousSolarTerm, getDaysBetween } from './solar-terms';
 import { 
@@ -76,6 +77,32 @@ export function calculateTwelveFortunes(saju: SajuData): TwelveFortunes {
     month: fortuneTable?.[saju.monthBranch as keyof typeof fortuneTable] || '-',
     day: fortuneTable?.[saju.dayBranch as keyof typeof fortuneTable] || '-',
     hour: fortuneTable?.[saju.hourBranch as keyof typeof fortuneTable] || '-'
+  };
+}
+
+/**
+ * 12신살(十二神殺) 계산 - 일지 기준
+ */
+export interface TwelveSpirits {
+  year: string;
+  month: string;
+  day: string;
+  hour: string;
+}
+
+export function calculateTwelveSpirits(saju: SajuData): TwelveSpirits {
+  const dayBranch = saju.dayBranch;
+  const spiritTable = TWELVE_SPIRITS[dayBranch as keyof typeof TWELVE_SPIRITS];
+  
+  if (!spiritTable) {
+    return { year: '-', month: '-', day: '-', hour: '-' };
+  }
+  
+  return {
+    year: spiritTable[saju.yearBranch as keyof typeof spiritTable] || '-',
+    month: spiritTable[saju.monthBranch as keyof typeof spiritTable] || '-',
+    day: spiritTable[saju.dayBranch as keyof typeof spiritTable] || '-',
+    hour: spiritTable[saju.hourBranch as keyof typeof spiritTable] || '-'
   };
 }
 
@@ -383,6 +410,7 @@ export interface SajuAnalysis {
   tenGods: TenGods;
   hiddenStems: HiddenStemsResult;
   twelveFortunes: TwelveFortunes;
+  twelveSpirits: TwelveSpirits;  // 12신살 추가
   daeun?: DaeunInfo;
   personality: string;
   seasonal: SeasonalInfo;
@@ -415,6 +443,7 @@ export function analyzeSaju(
     tenGods: calculateTenGods(saju),
     hiddenStems: getHiddenStems(saju),
     twelveFortunes: calculateTwelveFortunes(saju),
+    twelveSpirits: calculateTwelveSpirits(saju),  // 12신살 추가
     personality: analyzePersonality(saju),
     seasonal: getSeasonalInfo(saju)
   };

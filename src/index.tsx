@@ -14,9 +14,10 @@ app.get('/', (c) => {
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>사주 명리학 v4.0 - 종합 사주 풀이</title>
+        <title>사주 명리학 v4.3 - 종합 사주 풀이</title>
         <script src="https://cdn.tailwindcss.com"></script>
         <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
         <style>
           body {
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
@@ -590,6 +591,12 @@ app.get('/', (c) => {
                 
                 // 제8장: 대운
                 container.innerHTML += renderTab8();
+                
+                // 차트 생성 (DOM이 로드된 후)
+                setTimeout(() => {
+                    createElementChart();
+                    createTenGodsChart();
+                }, 100);
             }
 
             // 오행 색상 클래스 가져오기
@@ -621,6 +628,154 @@ app.get('/', (c) => {
                 };
                 return yinYang[char] || '';
             }
+            
+            // 오행 도넛 차트 생성
+            function createElementChart() {
+                const elements = analysisData.elements.elements;
+                const ctx = document.getElementById('elementChart');
+                if (!ctx) return;
+                
+                // 가장 강한 오행 찾기
+                const maxElement = analysisData.elements.strongestElement;
+                
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['목(木)', '화(火)', '토(土)', '금(金)', '수(水)'],
+                        datasets: [{
+                            data: [elements['목'], elements['화'], elements['토'], elements['금'], elements['수']],
+                            backgroundColor: ['#5F9EA0', '#E57373', '#FFCA28', '#90A4AE', '#424242'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true,
+                        plugins: {
+                            legend: { display: false },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return context.label + ': ' + context.parsed + '개';
+                                    }
+                                }
+                            }
+                        },
+                        cutout: '65%'
+                    },
+                    plugins: [{
+                        id: 'centerText',
+                        beforeDraw: function(chart) {
+                            const width = chart.width;
+                            const height = chart.height;
+                            const ctx = chart.ctx;
+                            ctx.restore();
+                            const fontSize = (height / 120).toFixed(2);
+                            ctx.font = 'bold ' + fontSize + 'em sans-serif';
+                            ctx.textBaseline = 'middle';
+                            ctx.fillStyle = '#374151';
+                            const text = maxElement;
+                            const textX = Math.round((width - ctx.measureText(text).width) / 2);
+                            const textY = height / 2;
+                            ctx.fillText(text, textX, textY);
+                            ctx.save();
+                        }
+                    }]
+                });
+            }
+            
+            // 십성 도넛 차트 & 테이블 생성
+            function createTenGodsChart() {
+                const tenGods = analysisData.tenGods;
+                const tenGodsCount = {};
+                
+                // 십성 카운트
+                [tenGods.year, tenGods.month, tenGods.hour].forEach(pillar => {
+                    const stemGod = pillar.stem.replace(/\(.*\)/, '').trim();
+                    const branchGod = pillar.branch.replace(/\(.*\)/, '').trim();
+                    
+                    if (stemGod && stemGod !== '일주' && stemGod !== '-') {
+                        tenGodsCount[stemGod] = (tenGodsCount[stemGod] || 0) + 1;
+                    }
+                    if (branchGod && branchGod !== '일지' && branchGod !== '-') {
+                        tenGodsCount[branchGod] = (tenGodsCount[branchGod] || 0) + 1;
+                    }
+                });
+                
+                const tenGodsList = Object.entries(tenGodsCount).sort((a, b) => b[1] - a[1]);
+                const total = tenGodsList.reduce((sum, [_, count]) => sum + count, 0);
+                
+                // 가장 많은 십성
+                const maxTenGod = tenGodsList[0] ? tenGodsList[0][0] : '겁재';
+                
+                // 차트 생성
+                const ctx = document.getElementById('tenGodsChart');
+                if (ctx && tenGodsList.length > 0) {
+                    new Chart(ctx, {
+                        type: 'doughnut',
+                        data: {
+                            labels: tenGodsList.map(([name]) => name),
+                            datasets: [{
+                                data: tenGodsList.map(([_, count]) => count),
+                                backgroundColor: ['#37474F', '#546E7A', '#607D8B', '#78909C', '#90A4AE', '#B0BEC5'],
+                                borderWidth: 2,
+                                borderColor: '#ffffff'
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: true,
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    callbacks: {
+                                        label: function(context) {
+                                            const percentage = ((context.parsed / total) * 100).toFixed(1);
+                                            return context.label + ': ' + percentage + '%';
+                                        }
+                                    }
+                                }
+                            },
+                            cutout: '65%'
+                        },
+                        plugins: [{
+                            id: 'centerText',
+                            beforeDraw: function(chart) {
+                                const width = chart.width;
+                                const height = chart.height;
+                                const ctx = chart.ctx;
+                                ctx.restore();
+                                const fontSize = (height / 120).toFixed(2);
+                                ctx.font = 'bold ' + fontSize + 'em sans-serif';
+                                ctx.textBaseline = 'middle';
+                                ctx.fillStyle = '#374151';
+                                const text = maxTenGod;
+                                const textX = Math.round((width - ctx.measureText(text).width) / 2);
+                                const textY = height / 2;
+                                ctx.fillText(text, textX, textY);
+                                ctx.save();
+                            }
+                        }]
+                    });
+                }
+                
+                // 테이블 생성
+                const tbody = document.getElementById('tenGodsTableBody');
+                if (tbody && tenGodsList.length > 0) {
+                    tbody.innerHTML = tenGodsList.map(([name, count], idx) => {
+                        const percentage = ((count / total) * 100).toFixed(1);
+                        const borderStyle = idx < tenGodsList.length - 1 ? 'border-bottom: 1px solid #d1d5db;' : '';
+                        return '<tr style="' + borderStyle + '">' +
+                            '<td style="padding: 10px; font-size: 14px; font-weight: 600;">' + name + '</td>' +
+                            '<td style="padding: 10px; text-align: right; font-size: 14px;">' + percentage + '%</td>' +
+                            '</tr>';
+                    }).join('');
+                } else if (tbody) {
+                    tbody.innerHTML = '<tr><td colspan="2" style="padding: 10px; text-align: center;">데이터 없음</td></tr>';
+                }
+            }
+
 
             // 제1장: 사주원국
             function renderTab1() {
@@ -771,40 +926,69 @@ app.get('/', (c) => {
                                         <!-- 12신살 행 -->
                                         <tr>
                                             <th style="padding: 8px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 13px;">12신살</th>
-                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">-</td>
-                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px; background: #fef3c7;">-</td>
-                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">-</td>
-                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">-</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">\${analysisData.twelveSpirits.hour}</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px; background: #fef3c7;">\${analysisData.twelveSpirits.day}</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">\${analysisData.twelveSpirits.month}</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">\${analysisData.twelveSpirits.year}</td>
                                         </tr>
                                     </tbody>
                                 </table>
                             </div>
                             
-                            <!-- 오행 분포 -->
+                            <!-- 오행 분포 & 십성 분포 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">오행 (五行) 분포</h3>
                                 <div class="grid-2">
-                                    <div class="info-box success">
-                                        <div style="font-size: 18px; font-weight: bold; margin-bottom: 12px;">
-                                            <span class="element-wood">목 (木)</span>: \${elements['목']}개
-                                        </div>
-                                        <div style="font-size: 18px; font-weight: bold; margin-bottom: 12px;">
-                                            <span class="element-fire">화 (火)</span>: \${elements['화']}개
-                                        </div>
-                                        <div style="font-size: 18px; font-weight: bold; margin-bottom: 12px;">
-                                            <span class="element-earth">토 (土)</span>: \${elements['토']}개
-                                        </div>
-                                        <div style="font-size: 18px; font-weight: bold; margin-bottom: 12px;">
-                                            <span class="element-metal">금 (金)</span>: \${elements['금']}개
-                                        </div>
-                                        <div style="font-size: 18px; font-weight: bold;">
-                                            <span class="element-water">수 (水)</span>: \${elements['수']}개
-                                        </div>
-                                    </div>
+                                    <!-- 오행 차트 & 테이블 -->
                                     <div>
-                                        <p><strong>가장 강한 오행:</strong> \${analysisData.elements.strongestElement}</p>
-                                        <p><strong>가장 약한 오행:</strong> \${analysisData.elements.weakestElement}</p>
-                                        <p><strong>균형 상태:</strong> \${analysisData.elements.balance}</p>
+                                        <div style="text-align: center; margin-bottom: 20px;">
+                                            <canvas id="elementChart" width="250" height="250"></canvas>
+                                        </div>
+                                        <table style="width: 100%; border-collapse: collapse; background: #f9fafb; border-radius: 8px; overflow: hidden;">
+                                            <thead>
+                                                <tr style="background: #e5e7eb;">
+                                                    <th colspan="2" style="padding: 12px; text-align: center; font-size: 15px; font-weight: bold;">오행 Q</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr style="border-bottom: 1px solid #d1d5db;">
+                                                    <td style="padding: 10px; font-size: 14px; color: #3B82F6; font-weight: 600;">목(木)</td>
+                                                    <td style="padding: 10px; text-align: right; font-size: 14px;">\${((elements['목'] / 8) * 100).toFixed(1)}% \${elements['목'] >= 5 ? '과다' : elements['목'] >= 3 ? '적정' : '부족'}</td>
+                                                </tr>
+                                                <tr style="border-bottom: 1px solid #d1d5db;">
+                                                    <td style="padding: 10px; font-size: 14px; color: #EF4444; font-weight: 600;">화(火)</td>
+                                                    <td style="padding: 10px; text-align: right; font-size: 14px;">\${((elements['화'] / 8) * 100).toFixed(1)}% \${elements['화'] >= 5 ? '과다' : elements['화'] >= 3 ? '적정' : '부족'}</td>
+                                                </tr>
+                                                <tr style="border-bottom: 1px solid #d1d5db;">
+                                                    <td style="padding: 10px; font-size: 14px; color: #92400E; font-weight: 600;">토(土)</td>
+                                                    <td style="padding: 10px; text-align: right; font-size: 14px;">\${((elements['토'] / 8) * 100).toFixed(1)}% \${elements['토'] >= 5 ? '과다' : elements['토'] >= 3 ? '적정' : '부족'}</td>
+                                                </tr>
+                                                <tr style="border-bottom: 1px solid #d1d5db;">
+                                                    <td style="padding: 10px; font-size: 14px; color: #6B7280; font-weight: 600;">금(金)</td>
+                                                    <td style="padding: 10px; text-align: right; font-size: 14px;">\${((elements['금'] / 8) * 100).toFixed(1)}% \${elements['금'] >= 5 ? '과다' : elements['금'] >= 3 ? '적정' : '부족'}</td>
+                                                </tr>
+                                                <tr>
+                                                    <td style="padding: 10px; font-size: 14px; color: #1F2937; font-weight: 600;">수(水)</td>
+                                                    <td style="padding: 10px; text-align: right; font-size: 14px;">\${((elements['수'] / 8) * 100).toFixed(1)}% \${elements['수'] >= 5 ? '과다' : elements['수'] >= 3 ? '적정' : '부족'}</td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    
+                                    <!-- 십성 차트 & 테이블 -->
+                                    <div>
+                                        <div style="text-align: center; margin-bottom: 20px;">
+                                            <canvas id="tenGodsChart" width="250" height="250"></canvas>
+                                        </div>
+                                        <table style="width: 100%; border-collapse: collapse; background: #f9fafb; border-radius: 8px; overflow: hidden;">
+                                            <thead>
+                                                <tr style="background: #e5e7eb;">
+                                                    <th colspan="2" style="padding: 12px; text-align: center; font-size: 15px; font-weight: bold;">십성 Q</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="tenGodsTableBody">
+                                                <!-- JavaScript로 동적 생성 -->
+                                            </tbody>
+                                        </table>
                                     </div>
                                 </div>
                             </div>
