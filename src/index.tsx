@@ -271,6 +271,21 @@ app.get('/', (c) => {
             .grid-2 {
               grid-template-columns: 1fr;
             }
+            
+            #showInputBtn {
+              padding: 8px 12px !important;
+              font-size: 13px !important;
+            }
+            
+            .card > div:first-child {
+              flex-direction: column !important;
+            }
+            
+            .card > div:first-child > div {
+              flex: 1 !important;
+              text-align: center !important;
+              margin: 8px 0;
+            }
           }
         </style>
     </head>
@@ -278,24 +293,31 @@ app.get('/', (c) => {
         <div class="container-wrapper">
             <!-- 헤더 -->
             <div class="card" style="text-align: center; margin-bottom: 30px;">
-                <h1 class="text-3xl font-bold text-gray-800 mb-2">
-                    <i class="fas fa-yin-yang text-purple-600 mr-2"></i>
-                    사주 명리학 v4.0
-                </h1>
-                <p class="text-gray-600">종합 사주 풀이 시스템</p>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <div style="flex: 1;"></div>
+                    <div style="flex: 2; text-align: center;">
+                        <h1 class="text-3xl font-bold text-gray-800 mb-2">
+                            <i class="fas fa-yin-yang text-purple-600 mr-2"></i>
+                            사주 명리학 v4.2
+                        </h1>
+                        <p class="text-gray-600">종합 사주 풀이 시스템</p>
+                    </div>
+                    <div style="flex: 1; text-align: right;">
+                        <button id="showInputBtn" style="display: none; background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); color: white; padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                            <i class="fas fa-edit mr-2"></i>
+                            다시 사주보기
+                        </button>
+                    </div>
+                </div>
             </div>
 
-            <!-- 입력 폼 (항상 노출) -->
+            <!-- 입력 폼 -->
             <div class="card" id="inputForm">
                 <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
                     <h2 class="text-xl font-bold text-gray-800">
                         <i class="fas fa-user mr-2"></i>
                         생년월일 정보 입력
                     </h2>
-                    <button id="toggleFormBtn" style="background: #7c3aed; color: white; padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer; display: none;">
-                        <i class="fas fa-chevron-up" id="toggleIcon"></i>
-                        <span id="toggleText">접기</span>
-                    </button>
                 </div>
                 
                 <form id="sajuForm" class="space-y-4">
@@ -475,6 +497,7 @@ app.get('/', (c) => {
                     
                     document.getElementById('loading').style.display = 'none';
                     document.getElementById('resultArea').style.display = 'block';
+                    document.getElementById('showInputBtn').style.display = 'block';
                     
                     // 스크롤
                     document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth' });
@@ -484,6 +507,16 @@ app.get('/', (c) => {
                     document.getElementById('loading').style.display = 'none';
                     document.getElementById('inputForm').style.display = 'block';
                 }
+            });
+
+            // "다시 사주보기" 버튼 클릭
+            document.getElementById('showInputBtn').addEventListener('click', () => {
+                document.getElementById('resultArea').style.display = 'none';
+                document.getElementById('inputForm').style.display = 'block';
+                document.getElementById('showInputBtn').style.display = 'none';
+                
+                // 입력 폼으로 스크롤
+                document.getElementById('inputForm').scrollIntoView({ behavior: 'smooth' });
             });
 
             // 탭 전환
