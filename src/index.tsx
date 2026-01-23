@@ -719,20 +719,25 @@ app.get('/', (c) => {
             function createTenGodsChart() {
                 const tenGods = analysisData.tenGods;
                 const tenGodsCount = {};
+                const tenGodsHanja = {}; // 한자 저장
                 
                 // 십성 카운트 (일주 천간만 제외, 일주 지지는 포함)
                 [tenGods.year, tenGods.month, tenGods.day, tenGods.hour].forEach(pillar => {
-                    const stemGod = pillar.stem.replace(/\(.*\)/, '').trim();
-                    const branchGod = pillar.branch.replace(/\(.*\)/, '').trim();
+                    const stemGodFull = pillar.stem.trim();
+                    const branchGodFull = pillar.branch.trim();
+                    const stemGod = stemGodFull.replace(/\(.*\)/, '').trim();
+                    const branchGod = branchGodFull.replace(/\(.*\)/, '').trim();
                     
                     // 천간: 일주만 제외
                     if (stemGod && stemGod !== '일주' && stemGod !== '-') {
                         tenGodsCount[stemGod] = (tenGodsCount[stemGod] || 0) + 1;
+                        tenGodsHanja[stemGod] = stemGodFull; // 한자 포함 버전 저장
                     }
                     
                     // 지지: 모두 포함 (일지도 십성으로 계산)
                     if (branchGod && branchGod !== '-') {
                         tenGodsCount[branchGod] = (tenGodsCount[branchGod] || 0) + 1;
+                        tenGodsHanja[branchGod] = branchGodFull; // 한자 포함 버전 저장
                     }
                 });
                 
@@ -793,19 +798,20 @@ app.get('/', (c) => {
                     });
                 }
                 
-                // 테이블 생성
+                // 테이블 생성 (한자 포함)
                 const tbody = document.getElementById('tenGodsTableBody');
                 if (tbody && tenGodsList.length > 0) {
                     tbody.innerHTML = tenGodsList.map(([name, count], idx) => {
                         const percentage = ((count / total) * 100).toFixed(1);
                         const borderStyle = idx < tenGodsList.length - 1 ? 'border-bottom: 1px solid #d1d5db;' : '';
+                        const displayName = tenGodsHanja[name] || name; // 한자 포함 버전 사용
                         return '<tr style="' + borderStyle + '">' +
-                            '<td style="padding: 10px; font-size: 14px; font-weight: 600;">' + name + '</td>' +
+                            '<td style="padding: 10px; font-size: 14px; font-weight: 600;">' + displayName + '</td>' +
                             '<td style="padding: 10px; text-align: right; font-size: 14px;">' + percentage + '%</td>' +
                             '</tr>';
                     }).join('');
                 } else if (tbody) {
-                    tbody.innerHTML = '<tr><td colspan="2" style="padding: 10px; text-align: center;">데이터 없음</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="2" style="padding: 10px; text-align: center; color: #9ca3af;">데이터 없음</td></tr>';
                 }
             }
 
