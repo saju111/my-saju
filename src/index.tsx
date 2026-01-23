@@ -990,7 +990,7 @@ app.get('/', (c) => {
                                     <i class="fas fa-calendar-alt mr-2"></i>
                                     대운 (大運)
                                 </h3>
-                                \${analysisData.daeun ? \`
+                                \${analysisData.daeun && analysisData.daeun.daeunList && analysisData.daeun.daeunList.length > 0 ? \`
                                     <div class="info-box" style="margin-bottom: 16px;">
                                         <div class="grid-2">
                                             <div>
@@ -1018,26 +1018,24 @@ app.get('/', (c) => {
                                                 \${analysisData.daeun.daeunList.slice(0, 8).map((daeun, idx) => {
                                                     const isCurrent = analysisData.daeun.currentDaeun?.pillar === daeun.pillar;
                                                     const bgStyle = isCurrent ? 'background: #fef3c7;' : '';
-                                                    return \`
-                                                        <tr style="\${bgStyle}">
-                                                            <td style="padding: 10px; border: 1px solid #d1d5db; text-align: center; font-weight: \${isCurrent ? '700' : '400'};">\${daeun.pillar}</td>
-                                                            <td style="padding: 10px; border: 1px solid #d1d5db; text-align: center;">\${daeun.startAge}세</td>
-                                                            <td style="padding: 10px; border: 1px solid #d1d5db; text-align: center;">\${daeun.endAge}세</td>
-                                                            <td style="padding: 10px; border: 1px solid #d1d5db; text-align: center;">
-                                                                <span class="\${getElementClass(daeun.stem)}" style="font-weight: 600;">\${daeun.stem}</span>
-                                                                <span style="font-size: 11px; color: #9ca3af; margin-left: 4px;">\${getElementSymbol(daeun.stem)}</span>
-                                                            </td>
-                                                            <td style="padding: 10px; border: 1px solid #d1d5db; text-align: center;">
-                                                                <span class="\${getElementClass(daeun.branch)}" style="font-weight: 600;">\${daeun.branch}</span>
-                                                                <span style="font-size: 11px; color: #9ca3af; margin-left: 4px;">\${getElementSymbol(daeun.branch)}</span>
-                                                            </td>
-                                                        </tr>
-                                                    \`;
+                                                    return '<tr style="' + bgStyle + '">' +
+                                                        '<td style="padding: 10px; border: 1px solid #d1d5db; text-align: center; font-weight: ' + (isCurrent ? '700' : '400') + ';">' + daeun.pillar + '</td>' +
+                                                        '<td style="padding: 10px; border: 1px solid #d1d5db; text-align: center;">' + daeun.startAge + '세</td>' +
+                                                        '<td style="padding: 10px; border: 1px solid #d1d5db; text-align: center;">' + daeun.endAge + '세</td>' +
+                                                        '<td style="padding: 10px; border: 1px solid #d1d5db; text-align: center;">' +
+                                                            '<span class="' + getElementClass(daeun.stem) + '" style="font-weight: 600;">' + daeun.stem + '</span>' +
+                                                            '<span style="font-size: 11px; color: #9ca3af; margin-left: 4px;">' + getElementSymbol(daeun.stem) + '</span>' +
+                                                        '</td>' +
+                                                        '<td style="padding: 10px; border: 1px solid #d1d5db; text-align: center;">' +
+                                                            '<span class="' + getElementClass(daeun.branch) + '" style="font-weight: 600;">' + daeun.branch + '</span>' +
+                                                            '<span style="font-size: 11px; color: #9ca3af; margin-left: 4px;">' + getElementSymbol(daeun.branch) + '</span>' +
+                                                        '</td>' +
+                                                    '</tr>';
                                                 }).join('')}
                                             </tbody>
                                         </table>
                                     </div>
-                                \` : '<p style="text-align: center; color: #9ca3af; padding: 20px;">대운 정보를 계산하려면 생년월일 시간을 입력해주세요.</p>'}
+                                \` : '<p style="text-align: center; color: #9ca3af; padding: 20px;">대운 정보를 계산하려면 출생 시간을 입력해주세요.</p>'}
                             </div>
                         </div>
                     </div>
