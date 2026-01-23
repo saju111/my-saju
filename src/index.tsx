@@ -990,14 +990,14 @@ app.get('/', (c) => {
                                     <i class="fas fa-calendar-alt mr-2"></i>
                                     대운 (大運)
                                 </h3>
-                                \${analysisData.daeun && analysisData.daeun.daeunList && analysisData.daeun.daeunList.length > 0 ? \`
+                                \${analysisData.daeun && analysisData.daeun.pillars && analysisData.daeun.pillars.length > 0 ? \`
                                     <div class="info-box" style="margin-bottom: 16px;">
                                         <div class="grid-2">
                                             <div>
-                                                <strong>현재 대운:</strong> \${analysisData.daeun.currentDaeun?.pillar || '-'}
+                                                <strong>대운 방향:</strong> \${analysisData.daeun.direction || '-'}
                                             </div>
                                             <div>
-                                                <strong>나이:</strong> \${analysisData.daeun.currentDaeun?.startAge || '-'}세 ~ \${analysisData.daeun.currentDaeun?.endAge || '-'}세
+                                                <strong>대운 시작:</strong> \${analysisData.daeun.startAge || '-'}세
                                             </div>
                                         </div>
                                     </div>
@@ -1015,13 +1015,17 @@ app.get('/', (c) => {
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                \${analysisData.daeun.daeunList.slice(0, 8).map((daeun, idx) => {
-                                                    const isCurrent = analysisData.daeun.currentDaeun?.pillar === daeun.pillar;
+                                                \${analysisData.daeun.pillars.map((daeun, idx) => {
+                                                    const currentYear = new Date().getFullYear();
+                                                    const birthYear = analysisData.personalInfo.solarDate.year;
+                                                    const currentAge = currentYear - birthYear + 1;
+                                                    const endAge = idx < analysisData.daeun.pillars.length - 1 ? analysisData.daeun.pillars[idx + 1].age - 1 : daeun.age + 9;
+                                                    const isCurrent = currentAge >= daeun.age && currentAge <= endAge;
                                                     const bgStyle = isCurrent ? 'background: #fef3c7;' : '';
                                                     return '<tr style="' + bgStyle + '">' +
                                                         '<td style="padding: 10px; border: 1px solid #d1d5db; text-align: center; font-weight: ' + (isCurrent ? '700' : '400') + ';">' + daeun.pillar + '</td>' +
-                                                        '<td style="padding: 10px; border: 1px solid #d1d5db; text-align: center;">' + daeun.startAge + '세</td>' +
-                                                        '<td style="padding: 10px; border: 1px solid #d1d5db; text-align: center;">' + daeun.endAge + '세</td>' +
+                                                        '<td style="padding: 10px; border: 1px solid #d1d5db; text-align: center;">' + daeun.age + '세</td>' +
+                                                        '<td style="padding: 10px; border: 1px solid #d1d5db; text-align: center;">' + endAge + '세</td>' +
                                                         '<td style="padding: 10px; border: 1px solid #d1d5db; text-align: center;">' +
                                                             '<span class="' + getElementClass(daeun.stem) + '" style="font-weight: 600;">' + daeun.stem + '</span>' +
                                                             '<span style="font-size: 11px; color: #9ca3af; margin-left: 4px;">' + getElementSymbol(daeun.stem) + '</span>' +
