@@ -591,12 +591,6 @@ app.get('/', (c) => {
                 
                 // 제8장: 대운
                 container.innerHTML += renderTab8();
-                
-                // 차트 생성 (DOM이 로드된 후)
-                setTimeout(() => {
-                    createElementChart();
-                    createTenGodsChart();
-                }, 100);
             }
 
             // 오행 색상 클래스 가져오기
@@ -990,62 +984,60 @@ app.get('/', (c) => {
                                 </table>
                             </div>
                             
-                            <!-- 오행 분포 & 십성 분포 -->
+                            <!-- 대운 정보 -->
                             <div class="sub-section">
-                                <div class="grid-2">
-                                    <!-- 오행 차트 & 테이블 -->
-                                    <div>
-                                        <div style="text-align: center; margin-bottom: 20px;">
-                                            <canvas id="elementChart" width="250" height="250"></canvas>
+                                <h3 class="sub-title">
+                                    <i class="fas fa-calendar-alt mr-2"></i>
+                                    대운 (大運)
+                                </h3>
+                                \${analysisData.daeun ? \`
+                                    <div class="info-box" style="margin-bottom: 16px;">
+                                        <div class="grid-2">
+                                            <div>
+                                                <strong>현재 대운:</strong> \${analysisData.daeun.currentDaeun?.pillar || '-'}
+                                            </div>
+                                            <div>
+                                                <strong>나이:</strong> \${analysisData.daeun.currentDaeun?.startAge || '-'}세 ~ \${analysisData.daeun.currentDaeun?.endAge || '-'}세
+                                            </div>
                                         </div>
-                                        <table style="width: 100%; border-collapse: collapse; background: #f9fafb; border-radius: 8px; overflow: hidden;">
+                                    </div>
+                                    
+                                    <!-- 대운 목록 -->
+                                    <div style="overflow-x: auto;">
+                                        <table style="width: 100%; border-collapse: collapse; border: 1px solid #d1d5db; border-radius: 8px; overflow: hidden;">
                                             <thead>
-                                                <tr style="background: #e5e7eb;">
-                                                    <th colspan="2" style="padding: 12px; text-align: center; font-size: 15px; font-weight: bold;">오행 Q</th>
+                                                <tr style="background: #f9fafb;">
+                                                    <th style="padding: 10px; border: 1px solid #d1d5db; font-size: 13px; text-align: center;">대운</th>
+                                                    <th style="padding: 10px; border: 1px solid #d1d5db; font-size: 13px; text-align: center;">시작 나이</th>
+                                                    <th style="padding: 10px; border: 1px solid #d1d5db; font-size: 13px; text-align: center;">종료 나이</th>
+                                                    <th style="padding: 10px; border: 1px solid #d1d5db; font-size: 13px; text-align: center;">천간</th>
+                                                    <th style="padding: 10px; border: 1px solid #d1d5db; font-size: 13px; text-align: center;">지지</th>
                                                 </tr>
                                             </thead>
                                             <tbody>
-                                                <tr style="border-bottom: 1px solid #d1d5db;">
-                                                    <td style="padding: 10px; font-size: 14px; color: #3B82F6; font-weight: 600;">목(木)</td>
-                                                    <td style="padding: 10px; text-align: right; font-size: 14px;">\${((elements['목'] / 8) * 100).toFixed(1)}% \${elements['목'] >= 5 ? '과다' : elements['목'] >= 3 ? '적정' : '부족'}</td>
-                                                </tr>
-                                                <tr style="border-bottom: 1px solid #d1d5db;">
-                                                    <td style="padding: 10px; font-size: 14px; color: #EF4444; font-weight: 600;">화(火)</td>
-                                                    <td style="padding: 10px; text-align: right; font-size: 14px;">\${((elements['화'] / 8) * 100).toFixed(1)}% \${elements['화'] >= 5 ? '과다' : elements['화'] >= 3 ? '적정' : '부족'}</td>
-                                                </tr>
-                                                <tr style="border-bottom: 1px solid #d1d5db;">
-                                                    <td style="padding: 10px; font-size: 14px; color: #92400E; font-weight: 600;">토(土)</td>
-                                                    <td style="padding: 10px; text-align: right; font-size: 14px;">\${((elements['토'] / 8) * 100).toFixed(1)}% \${elements['토'] >= 5 ? '과다' : elements['토'] >= 3 ? '적정' : '부족'}</td>
-                                                </tr>
-                                                <tr style="border-bottom: 1px solid #d1d5db;">
-                                                    <td style="padding: 10px; font-size: 14px; color: #6B7280; font-weight: 600;">금(金)</td>
-                                                    <td style="padding: 10px; text-align: right; font-size: 14px;">\${((elements['금'] / 8) * 100).toFixed(1)}% \${elements['금'] >= 5 ? '과다' : elements['금'] >= 3 ? '적정' : '부족'}</td>
-                                                </tr>
-                                                <tr>
-                                                    <td style="padding: 10px; font-size: 14px; color: #1F2937; font-weight: 600;">수(水)</td>
-                                                    <td style="padding: 10px; text-align: right; font-size: 14px;">\${((elements['수'] / 8) * 100).toFixed(1)}% \${elements['수'] >= 5 ? '과다' : elements['수'] >= 3 ? '적정' : '부족'}</td>
-                                                </tr>
+                                                \${analysisData.daeun.daeunList.slice(0, 8).map((daeun, idx) => {
+                                                    const isCurrent = analysisData.daeun.currentDaeun?.pillar === daeun.pillar;
+                                                    const bgStyle = isCurrent ? 'background: #fef3c7;' : '';
+                                                    return \`
+                                                        <tr style="\${bgStyle}">
+                                                            <td style="padding: 10px; border: 1px solid #d1d5db; text-align: center; font-weight: \${isCurrent ? '700' : '400'};">\${daeun.pillar}</td>
+                                                            <td style="padding: 10px; border: 1px solid #d1d5db; text-align: center;">\${daeun.startAge}세</td>
+                                                            <td style="padding: 10px; border: 1px solid #d1d5db; text-align: center;">\${daeun.endAge}세</td>
+                                                            <td style="padding: 10px; border: 1px solid #d1d5db; text-align: center;">
+                                                                <span class="\${getElementClass(daeun.stem)}" style="font-weight: 600;">\${daeun.stem}</span>
+                                                                <span style="font-size: 11px; color: #9ca3af; margin-left: 4px;">\${getElementSymbol(daeun.stem)}</span>
+                                                            </td>
+                                                            <td style="padding: 10px; border: 1px solid #d1d5db; text-align: center;">
+                                                                <span class="\${getElementClass(daeun.branch)}" style="font-weight: 600;">\${daeun.branch}</span>
+                                                                <span style="font-size: 11px; color: #9ca3af; margin-left: 4px;">\${getElementSymbol(daeun.branch)}</span>
+                                                            </td>
+                                                        </tr>
+                                                    \`;
+                                                }).join('')}
                                             </tbody>
                                         </table>
                                     </div>
-                                    
-                                    <!-- 십성 차트 & 테이블 -->
-                                    <div>
-                                        <div style="text-align: center; margin-bottom: 20px;">
-                                            <canvas id="tenGodsChart" width="250" height="250"></canvas>
-                                        </div>
-                                        <table style="width: 100%; border-collapse: collapse; background: #f9fafb; border-radius: 8px; overflow: hidden;">
-                                            <thead>
-                                                <tr style="background: #e5e7eb;">
-                                                    <th colspan="2" style="padding: 12px; text-align: center; font-size: 15px; font-weight: bold;">십성 Q</th>
-                                                </tr>
-                                            </thead>
-                                            <tbody id="tenGodsTableBody">
-                                                <!-- JavaScript로 동적 생성 -->
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
+                                \` : '<p style="text-align: center; color: #9ca3af; padding: 20px;">대운 정보를 계산하려면 생년월일 시간을 입력해주세요.</p>'}
                             </div>
                         </div>
                     </div>
