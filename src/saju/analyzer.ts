@@ -38,6 +38,11 @@ import {
   generateDaeunDetails,
   DaeunDetail
 } from './daeun-detail';
+import {
+  analyzeTenGod,
+  findDominantTenGod,
+  TenGodDetail
+} from './tengods-analysis';
 
 /**
  * 지장간(地藏干) 계산
@@ -424,6 +429,8 @@ export interface SajuAnalysis {
   careerFortune?: CareerFortune;               // 직업운
   healthFortune?: HealthFortune;               // 건강운
   daeunDetails?: DaeunDetail[];                // 대운 상세 풀이
+  tenGodDetails?: TenGodDetail[];              // 십성 상세 분석 (v4.4)
+  dominantTenGod?: string;                     // 가장 많은 십성 (v4.4)
 }
 
 export function analyzeSaju(
@@ -486,6 +493,27 @@ export function analyzeSaju(
     if (analysis.daeun) {
       analysis.daeunDetails = generateDaeunDetails(analysis.daeun.pillars, saju);
     }
+    
+    // 십성 상세 분석 (v4.4)
+    const dominantTenGod = findDominantTenGod(analysis.tenGods);
+    analysis.dominantTenGod = dominantTenGod;
+    
+    // 모든 십성에 대한 상세 정보 수집
+    const uniqueTenGods = new Set<string>();
+    [analysis.tenGods.year.stem, analysis.tenGods.year.branch,
+     analysis.tenGods.month.stem, analysis.tenGods.month.branch,
+     analysis.tenGods.day.branch,
+     analysis.tenGods.hour.stem, analysis.tenGods.hour.branch
+    ].forEach(tg => {
+      const name = tg.replace(/\(.*\)/, '').trim();
+      if (name && name !== '일주' && name !== '일지' && name !== '-') {
+        uniqueTenGods.add(name);
+      }
+    });
+    
+    analysis.tenGodDetails = Array.from(uniqueTenGods)
+      .map(name => analyzeTenGod(name))
+      .filter(detail => detail !== null) as TenGodDetail[];
   }
   
   return analysis;
