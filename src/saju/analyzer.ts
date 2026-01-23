@@ -202,31 +202,31 @@ export function calculateTenGods(saju: SajuData): TenGods {
   const dayStemElement = FIVE_ELEMENTS[saju.dayStem as keyof typeof FIVE_ELEMENTS];
   const dayStemYinYang = YIN_YANG[saju.dayStem as keyof typeof YIN_YANG];
   
-  const getTenGod = (stem: string): string => {
-    const element = FIVE_ELEMENTS[stem as keyof typeof FIVE_ELEMENTS];
-    const yinYang = YIN_YANG[stem as keyof typeof YIN_YANG];
+  const getTenGod = (char: string): string => {
+    const element = FIVE_ELEMENTS[char as keyof typeof FIVE_ELEMENTS];
+    const yinYang = YIN_YANG[char as keyof typeof YIN_YANG];
     
     // 같은 오행
     if (element === dayStemElement) {
       return yinYang === dayStemYinYang ? '비견(比肩)' : '겁재(劫財)';
     }
     
-    // 내가 생하는 오행 (식신/상관)
+    // 내가 생하는 오행 (식신/상관) - 음양이 같으면 식신, 다르면 상관
     if (ELEMENT_GENERATION[dayStemElement as keyof typeof ELEMENT_GENERATION] === element) {
       return yinYang === dayStemYinYang ? '식신(食神)' : '상관(傷官)';
     }
     
-    // 내가 극하는 오행 (편재/정재)
+    // 내가 극하는 오행 (편재/정재) - 음양이 같으면 편재, 다르면 정재
     if (ELEMENT_DESTRUCTION[dayStemElement as keyof typeof ELEMENT_DESTRUCTION] === element) {
       return yinYang === dayStemYinYang ? '편재(偏財)' : '정재(正財)';
     }
     
-    // 나를 극하는 오행 (편관/정관)
+    // 나를 극하는 오행 (편관/정관) - 음양이 같으면 편관, 다르면 정관
     if (ELEMENT_DESTRUCTION[element as keyof typeof ELEMENT_DESTRUCTION] === dayStemElement) {
       return yinYang === dayStemYinYang ? '편관(偏官)' : '정관(正官)';
     }
     
-    // 나를 생하는 오행 (편인/정인)
+    // 나를 생하는 오행 (편인/정인) - 음양이 같으면 편인, 다르면 정인
     if (ELEMENT_GENERATION[element as keyof typeof ELEMENT_GENERATION] === dayStemElement) {
       return yinYang === dayStemYinYang ? '편인(偏印)' : '정인(正印)';
     }
@@ -235,18 +235,18 @@ export function calculateTenGods(saju: SajuData): TenGods {
   };
   
   const getBranchGod = (branch: string): string => {
-    // 지지의 주 오행으로 계산
+    // 지지의 주 오행과 음양으로 계산
     return getTenGod(branch);
   };
   
   return {
     year: {
       stem: getTenGod(saju.yearStem),
-      branch: getBranchGod(saju.yearBranch)
+      branch: getTenGod(saju.yearBranch)
     },
     month: {
       stem: getTenGod(saju.monthStem),
-      branch: getBranchGod(saju.monthBranch)
+      branch: getTenGod(saju.monthBranch)
     },
     day: {
       stem: '일주(日主)',
@@ -254,7 +254,7 @@ export function calculateTenGods(saju: SajuData): TenGods {
     },
     hour: {
       stem: getTenGod(saju.hourStem),
-      branch: getBranchGod(saju.hourBranch)
+      branch: getTenGod(saju.hourBranch)
     }
   };
 }
