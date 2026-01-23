@@ -24,6 +24,7 @@ import {
   ElementDetailedAnalysis,
   BodyStrength
 } from './daymaster-analysis';
+import { getDayMasterAnalysisWithAI, type AIEnv } from './ai-daymaster-generator';
 import {
   analyzeWealth,
   analyzeLove,
@@ -433,15 +434,16 @@ export interface SajuAnalysis {
   dominantTenGod?: string;                     // 가장 많은 십성 (v4.4)
 }
 
-export function analyzeSaju(
+export async function analyzeSaju(
   saju: SajuData, 
   gender?: string, 
   birthYear?: number,
   birthMonth?: number,
   birthDay?: number,
   birthHour?: number,
-  detailed: boolean = true  // 상세 분석 여부
-): SajuAnalysis {
+  detailed: boolean = true,  // 상세 분석 여부
+  env?: AIEnv  // AI API 환경변수
+): Promise<SajuAnalysis> {
   const elementsResult = analyzeElements(saju);
   
   const analysis: SajuAnalysis = {
@@ -462,8 +464,23 @@ export function analyzeSaju(
   
   // 상세 분석 (v4.0)
   if (detailed) {
-    // 일주 분석
-    analysis.dayMasterAnalysis = analyzeDayMaster(saju.day);
+    // 일주 분석 - 데이터 없으면 AI로 생성
+    const dayMasterResult = analyzeDayMaster(saju.day);
+    
+    // 데이터가 없는지 확인 (기본 메시지 포함 여부로 판단)
+    if (dayMasterResult.character.overview.includes('데이터를 준비 중')) {
+      console.log(`[Analyzer] 일주 ${saju.day} 데이터 없음 - AI 생성 시작`);
+      try {
+        // AI로 실시간 생성
+        analysis.dayMasterAnalysis = await getDayMasterAnalysisWithAI(saju.day, env || {});
+      } catch (error) {
+        console.error(`[Analyzer] AI 생성 실패:`, error);
+        // 실패 시 기본 결과 사용
+        analysis.dayMasterAnalysis = dayMasterResult;
+      }
+    } else {
+      analysis.dayMasterAnalysis = dayMasterResult;
+    }
     
     // 오행 상세 분석
     analysis.elementsDetailed = analyzeElementsDetailed(elementsResult.elements);

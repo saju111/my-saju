@@ -7,6 +7,9 @@ import { lunarToSolar, timeBranchToHour, hourToTimeBranch } from '../saju/lunar-
 
 type Bindings = {
   PUBLIC_DATA_API_KEY?: string;
+  OPENAI_API_KEY?: string;
+  OPENAI_BASE_URL?: string;
+  GEMINI_API_KEY?: string;
 };
 
 const api = new Hono<{ Bindings: Bindings }>();
@@ -111,8 +114,21 @@ api.post('/calculate', async (c) => {
       astronomyData.lunar
     );
     
-    // 사주 분석 (성별과 출생년월일시 포함)
-    const analysis = analyzeSaju(saju, gender, solarYear, solarMonth, solarDay, hourNum === -1 ? 0 : hourNum);
+    // 사주 분석 (성별과 출생년월일시 포함) - async/await 및 env 전달
+    const analysis = await analyzeSaju(
+      saju, 
+      gender, 
+      solarYear, 
+      solarMonth, 
+      solarDay, 
+      hourNum === -1 ? 0 : hourNum,
+      true,  // detailed
+      {
+        OPENAI_API_KEY: c.env?.OPENAI_API_KEY,
+        OPENAI_BASE_URL: c.env?.OPENAI_BASE_URL,
+        GEMINI_API_KEY: c.env?.GEMINI_API_KEY
+      }
+    );
     
     return c.json({
       success: true,
