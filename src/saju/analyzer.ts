@@ -250,7 +250,7 @@ export function calculateTenGods(saju: SajuData): TenGods {
     },
     day: {
       stem: '일주(日主)',
-      branch: '일지'
+      branch: getTenGod(saju.dayBranch) // 일지도 십성 계산
     },
     hour: {
       stem: getTenGod(saju.hourStem),

@@ -720,15 +720,18 @@ app.get('/', (c) => {
                 const tenGods = analysisData.tenGods;
                 const tenGodsCount = {};
                 
-                // 십성 카운트
-                [tenGods.year, tenGods.month, tenGods.hour].forEach(pillar => {
+                // 십성 카운트 (일주 천간만 제외, 일주 지지는 포함)
+                [tenGods.year, tenGods.month, tenGods.day, tenGods.hour].forEach(pillar => {
                     const stemGod = pillar.stem.replace(/\(.*\)/, '').trim();
                     const branchGod = pillar.branch.replace(/\(.*\)/, '').trim();
                     
+                    // 천간: 일주만 제외
                     if (stemGod && stemGod !== '일주' && stemGod !== '-') {
                         tenGodsCount[stemGod] = (tenGodsCount[stemGod] || 0) + 1;
                     }
-                    if (branchGod && branchGod !== '일지' && branchGod !== '-') {
+                    
+                    // 지지: 모두 포함 (일지도 십성으로 계산)
+                    if (branchGod && branchGod !== '-') {
                         tenGodsCount[branchGod] = (tenGodsCount[branchGod] || 0) + 1;
                     }
                 });
