@@ -606,6 +606,21 @@ app.get('/', (c) => {
                 };
                 return 'element-' + (elements[char] || 'wood');
             }
+            
+            // 오행 기호 가져오기 (+양, -음)
+            function getElementSymbol(char) {
+                const yinYang = {
+                    '갑': '+목', '을': '-목',
+                    '병': '+화', '정': '-화',
+                    '무': '+토', '기': '-토',
+                    '경': '+금', '신': '-금',
+                    '임': '+수', '계': '-수',
+                    '자': '+수', '축': '-토', '인': '+목', '묘': '-목',
+                    '진': '+토', '사': '+화', '오': '-화', '미': '-토',
+                    '신': '+금', '유': '-금', '술': '+토', '해': '-수'
+                };
+                return yinYang[char] || '';
+            }
 
             // 제1장: 사주원국
             function renderTab1() {
@@ -654,38 +669,115 @@ app.get('/', (c) => {
                             
                             <!-- 사주팔자 테이블 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">📊 사주 팔자 (四柱八字)</h3>
-                                <table class="saju-table">
+                                <table class="saju-detail-table" style="width: 100%; border-collapse: separate; border-spacing: 0; border: 1px solid #d1d5db; border-radius: 8px; overflow: hidden; margin: 20px 0;">
                                     <thead>
-                                        <tr>
-                                            <th rowspan="2">구분</th>
-                                            <th>년주<br/><span style="font-size: 11px; font-weight: normal;">(年柱)</span></th>
-                                            <th>월주<br/><span style="font-size: 11px; font-weight: normal;">(月柱)</span></th>
-                                            <th class="day-pillar" style="background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%) !important;">일주<br/><span style="font-size: 11px; font-weight: normal;">(日柱)</span></th>
-                                            <th>시주<br/><span style="font-size: 11px; font-weight: normal;">(時柱)</span></th>
+                                        <tr style="background: #f9fafb;">
+                                            <th style="padding: 8px; border: 1px solid #d1d5db; font-size: 13px;"></th>
+                                            <th style="padding: 8px; border: 1px solid #d1d5db; font-size: 13px;">생시</th>
+                                            <th style="padding: 8px; border: 1px solid #d1d5db; font-size: 13px;">생일</th>
+                                            <th style="padding: 8px; border: 1px solid #d1d5db; font-size: 13px;">생월</th>
+                                            <th style="padding: 8px; border: 1px solid #d1d5db; font-size: 13px;">생년</th>
                                         </tr>
                                     </thead>
                                     <tbody>
+                                        <!-- 천간 행 -->
                                         <tr>
-                                            <th>천간<br/><span style="font-size: 11px; font-weight: normal; color: #e5e7eb;">(天干)</span></th>
-                                            <td><span class="\${getElementClass(saju.yearStem)}">\${saju.yearStem}</span></td>
-                                            <td><span class="\${getElementClass(saju.monthStem)}">\${saju.monthStem}</span></td>
-                                            <td class="day-pillar"><span class="\${getElementClass(saju.dayStem)}">\${saju.dayStem}</span></td>
-                                            <td><span class="\${getElementClass(saju.hourStem)}">\${saju.hourStem || '?'}</span></td>
+                                            <th style="padding: 8px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 13px;">천간</th>
+                                            <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center;">
+                                                <div style="font-size: 32px; font-weight: bold;" class="\${getElementClass(saju.hourStem)}">
+                                                    \${saju.hourStem || '?'}
+                                                </div>
+                                                <div style="font-size: 11px; color: #9ca3af; margin-top: 4px;">\${getElementSymbol(saju.hourStem)}</div>
+                                            </td>
+                                            <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center; background: #fef3c7;">
+                                                <div style="font-size: 32px; font-weight: bold;" class="\${getElementClass(saju.dayStem)}">
+                                                    \${saju.dayStem}
+                                                </div>
+                                                <div style="font-size: 11px; color: #9ca3af; margin-top: 4px;">\${getElementSymbol(saju.dayStem)}</div>
+                                            </td>
+                                            <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center;">
+                                                <div style="font-size: 32px; font-weight: bold;" class="\${getElementClass(saju.monthStem)}">
+                                                    \${saju.monthStem}
+                                                </div>
+                                                <div style="font-size: 11px; color: #9ca3af; margin-top: 4px;">\${getElementSymbol(saju.monthStem)}</div>
+                                            </td>
+                                            <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center;">
+                                                <div style="font-size: 32px; font-weight: bold;" class="\${getElementClass(saju.yearStem)}">
+                                                    \${saju.yearStem}
+                                                </div>
+                                                <div style="font-size: 11px; color: #9ca3af; margin-top: 4px;">\${getElementSymbol(saju.yearStem)}</div>
+                                            </td>
                                         </tr>
+                                        <!-- 십성(천간) 행 -->
                                         <tr>
-                                            <th>지지<br/><span style="font-size: 11px; font-weight: normal; color: #e5e7eb;">(地支)</span></th>
-                                            <td><span class="\${getElementClass(saju.yearBranch)}">\${saju.yearBranch}</span></td>
-                                            <td><span class="\${getElementClass(saju.monthBranch)}">\${saju.monthBranch}</span></td>
-                                            <td class="day-pillar"><span class="\${getElementClass(saju.dayBranch)}">\${saju.dayBranch}</span></td>
-                                            <td><span class="\${getElementClass(saju.hourBranch)}">\${saju.hourBranch || '?'}</span></td>
+                                            <th style="padding: 8px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 13px;">십성</th>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">\${analysisData.tenGods.hour.stem.replace(/\(.*\)/, '')}</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px; background: #fef3c7;">\${analysisData.tenGods.day.stem}</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">\${analysisData.tenGods.month.stem.replace(/\(.*\)/, '')}</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">\${analysisData.tenGods.year.stem.replace(/\(.*\)/, '')}</td>
+                                        </tr>
+                                        <!-- 지지 행 -->
+                                        <tr>
+                                            <th style="padding: 8px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 13px;">지지</th>
+                                            <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center;">
+                                                <div style="font-size: 32px; font-weight: bold;" class="\${getElementClass(saju.hourBranch)}">
+                                                    \${saju.hourBranch || '?'}
+                                                </div>
+                                                <div style="font-size: 11px; color: #9ca3af; margin-top: 4px;">\${getElementSymbol(saju.hourBranch)}</div>
+                                            </td>
+                                            <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center; background: #fef3c7;">
+                                                <div style="font-size: 32px; font-weight: bold;" class="\${getElementClass(saju.dayBranch)}">
+                                                    \${saju.dayBranch}
+                                                </div>
+                                                <div style="font-size: 11px; color: #9ca3af; margin-top: 4px;">\${getElementSymbol(saju.dayBranch)}</div>
+                                            </td>
+                                            <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center;">
+                                                <div style="font-size: 32px; font-weight: bold;" class="\${getElementClass(saju.monthBranch)}">
+                                                    \${saju.monthBranch}
+                                                </div>
+                                                <div style="font-size: 11px; color: #9ca3af; margin-top: 4px;">\${getElementSymbol(saju.monthBranch)}</div>
+                                            </td>
+                                            <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center;">
+                                                <div style="font-size: 32px; font-weight: bold;" class="\${getElementClass(saju.yearBranch)}">
+                                                    \${saju.yearBranch}
+                                                </div>
+                                                <div style="font-size: 11px; color: #9ca3af; margin-top: 4px;">\${getElementSymbol(saju.yearBranch)}</div>
+                                            </td>
+                                        </tr>
+                                        <!-- 십성(지지) 행 -->
+                                        <tr>
+                                            <th style="padding: 8px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 13px;">십성</th>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">\${analysisData.tenGods.hour.branch.replace(/\(.*\)/, '')}</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px; background: #fef3c7;">\${analysisData.tenGods.day.branch}</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">\${analysisData.tenGods.month.branch.replace(/\(.*\)/, '')}</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">\${analysisData.tenGods.year.branch.replace(/\(.*\)/, '')}</td>
+                                        </tr>
+                                        <!-- 지장간 행 -->
+                                        <tr>
+                                            <th style="padding: 8px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 13px;">지장간</th>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">\${analysisData.hiddenStems.hour.join('')}</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px; background: #fef3c7;">\${analysisData.hiddenStems.day.join('')}</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">\${analysisData.hiddenStems.month.join('')}</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">\${analysisData.hiddenStems.year.join('')}</td>
+                                        </tr>
+                                        <!-- 12운성 행 -->
+                                        <tr>
+                                            <th style="padding: 8px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 13px;">12운성</th>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">\${analysisData.twelveFortunes.hour}</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px; background: #fef3c7;">\${analysisData.twelveFortunes.day}</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">\${analysisData.twelveFortunes.month}</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">\${analysisData.twelveFortunes.year}</td>
+                                        </tr>
+                                        <!-- 12신살 행 -->
+                                        <tr>
+                                            <th style="padding: 8px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 13px;">12신살</th>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">-</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px; background: #fef3c7;">-</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">-</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">-</td>
                                         </tr>
                                     </tbody>
                                 </table>
-                                <div style="text-align: center; color: #6b7280; font-size: 13px; margin-top: 8px;">
-                                    <i class="fas fa-star text-yellow-500"></i>
-                                    노란색 배경은 일주(자기 자신)를 나타냅니다
-                                </div>
                             </div>
                             
                             <!-- 오행 분포 -->
