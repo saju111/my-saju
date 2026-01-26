@@ -1,10 +1,11 @@
-# 사주 명리학 v4.7 - 일간 기반 성격 분석 확장
+# 사주 명리학 v5.0 - 이메일 회원가입 & 사주 저장 기능
 
 ## 프로젝트 개요
 - **이름**: 사주 명리학 (Comprehensive Saju Fortune Telling)
 - **목표**: 전통 사주 명리학 기반 종합 운세 분석 시스템
 - **주요 기능**: 
-  - **✨ v4.7 일간(日干) 기반 성격 분석 30줄 이상 확장 (신규)**
+  - **✨ v5.0 이메일 회원가입 & 사주 저장 기능 (신규)**
+  - **✨ v4.7 일간(日干) 기반 성격 분석 30줄 이상 확장**
   - **✨ v4.6 십성 meaning 10줄 이상 확장**
   - **✨ v4.5 AI 실시간 일주 분석**
   - **✨ v4.4 십성 10개 전체 상세 분석**
@@ -19,6 +20,94 @@
 - **API 엔드포인트**: 
   - `POST /api/calculate` - 사주 계산 API
   - `GET /api/health` - 헬스 체크
+  - **🆕 `POST /api/auth/register`** - 회원가입
+  - **🆕 `POST /api/auth/login`** - 로그인
+  - **🆕 `GET /api/auth/me`** - 사용자 정보
+  - **🆕 `POST /api/saju/save`** - 사주 저장
+  - **🆕 `GET /api/saju/list`** - 사주 목록
+  - **🆕 `GET /api/saju/:id`** - 사주 상세
+  - **🆕 `DELETE /api/saju/:id`** - 사주 삭제
+
+## v5.0 이메일 회원가입 & 사주 저장 기능 ✨
+
+### 🔐 이메일 인증 시스템
+
+**Cloudflare D1 데이터베이스**를 사용한 완전한 회원 인증 시스템이 추가되었습니다!
+
+#### 주요 기능:
+1. **이메일 회원가입**
+   - 이메일 형식 검증
+   - 비밀번호 길이 검증 (최소 6자)
+   - 중복 이메일 체크
+   - SHA-256 비밀번호 해싱
+
+2. **로그인 & JWT 토큰**
+   - JWT 토큰 발급 (유효기간: 7일)
+   - Bearer Token 인증 방식
+   - HS256 알고리즘 사용
+
+3. **사주 저장 기능**
+   - 로그인한 사용자만 사주 저장 가능
+   - 사주 목록 조회 (본인 것만)
+   - 사주 상세 조회 (본인 것만)
+   - 사주 삭제 (본인 것만)
+
+#### 데이터베이스 스키마:
+
+**users 테이블**
+- id (자동 증가)
+- email (고유, 필수)
+- password_hash (SHA-256)
+- name (선택)
+- created_at, updated_at
+
+**saju_records 테이블**
+- id (자동 증가)
+- user_id (외래키)
+- name, gender (필수)
+- birth_year, birth_month, birth_day (필수)
+- birth_hour, time_type (선택)
+- calendar_type (solar/lunar)
+- is_leap_month (윤달 여부)
+- saju_data (JSON 문자열)
+- created_at, updated_at
+
+#### API 사용 예시:
+
+```bash
+# 1. 회원가입
+curl -X POST http://localhost:3000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user@example.com","password":"password123","name":"홍길동"}'
+
+# 2. 로그인
+TOKEN=$(curl -s -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"user@example.com","password":"password123"}' | jq -r '.token')
+
+# 3. 사주 저장
+curl -X POST http://localhost:3000/api/saju/save \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer $TOKEN" \
+  -d '{
+    "name": "홍길동",
+    "gender": "male",
+    "birth_year": 1990,
+    "birth_month": 5,
+    "birth_day": 15,
+    "birth_hour": 10,
+    "calendar_type": "solar",
+    "saju_data": {...}
+  }'
+
+# 4. 사주 목록 조회
+curl http://localhost:3000/api/saju/list \
+  -H "Authorization: Bearer $TOKEN"
+```
+
+**상세 API 가이드**: [AUTH_API_GUIDE.md](./AUTH_API_GUIDE.md)
+
+---
 
 ## v4.7 일간(日干) 기반 성격 분석 확장 ✨
 
