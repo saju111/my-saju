@@ -613,6 +613,8 @@ app.get('/', (c) => {
 
         <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
         <script>
+            // DOMContentLoaded 이벤트로 감싸서 모든 요소가 로드된 후 실행
+            document.addEventListener('DOMContentLoaded', function() {
             let analysisData = null;
             let currentUser = null;
             let authToken = null;
@@ -644,10 +646,12 @@ app.get('/', (c) => {
 
             // 모달 열기/닫기
             document.getElementById('loginBtn').addEventListener('click', () => {
+                console.log('Login button clicked');
                 document.getElementById('loginModal').style.display = 'flex';
             });
 
             document.getElementById('registerBtn').addEventListener('click', () => {
+                console.log('Register button clicked');
                 document.getElementById('registerModal').style.display = 'flex';
             });
 
@@ -2253,6 +2257,8 @@ app.get('/', (c) => {
                     </div>
                 \`;
             }
+            
+            }); // DOMContentLoaded 끝
         </script>
     </body>
     </html>
