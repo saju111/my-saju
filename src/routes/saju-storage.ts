@@ -43,6 +43,15 @@ sajuStorage.post('/save', async (c) => {
     }
 
     const body = await c.req.json();
+    console.log('[Save] 저장 요청 받음:', {
+      name: body.name,
+      birth_year: body.birth_year,
+      birth_month: body.birth_month,
+      birth_day: body.birth_day,
+      calendar_type: body.calendar_type,
+      is_leap_month: body.is_leap_month
+    });
+    
     const {
       name,
       gender,

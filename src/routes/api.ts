@@ -155,7 +155,8 @@ api.post('/calculate', async (c) => {
             month: originalMonth,
             day: originalDay,
             hour: hourNum,
-            timeBranch: hourToTimeBranch(hourNum)
+            timeBranch: hourToTimeBranch(hourNum),
+            isLeapMonth: isLeapMonth || false
           },
           // 양력 날짜 (계산에 사용된 값)
           solarDate: {

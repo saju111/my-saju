@@ -1526,23 +1526,32 @@ app.get('/', (c) => {
                                     </div>
                                 </div>
                                 <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #e5e7eb;">
-                                    <div style="margin-bottom: 8px;">
-                                        <strong>📅 양력:</strong> \${personalInfo.solarDate.year}년 \${personalInfo.solarDate.month}월 \${personalInfo.solarDate.day}일
-                                        <span style="margin-left: 12px;">
-                                            <strong>🕐 시간:</strong> \${personalInfo.solarDate.hour === -1 ? '모름' : personalInfo.solarDate.timeBranch}
-                                        </span>
-                                    </div>
-                                    <div>
-                                        <strong>🌙 음력:</strong> \${personalInfo.lunarDate ? 
-                                            personalInfo.lunarDate.year + '년 ' + 
-                                            personalInfo.lunarDate.month + '월 ' + 
-                                            personalInfo.lunarDate.day + '일' + 
-                                            (personalInfo.lunarDate.isLeapMonth ? ' (윤달)' : '') : 
-                                            '정보 없음'}
-                                        \${personalInfo.lunarDate && personalInfo.lunarDate.hour !== -1 ? 
-                                            \`<span style="margin-left: 12px;"><strong>🕐 시간:</strong> \${personalInfo.lunarDate.timeBranch}</span>\` : 
-                                            ''}
-                                    </div>
+                                    \${personalInfo.inputCalendarType === 'lunar' ? \`
+                                        <div style="margin-bottom: 8px;">
+                                            <strong>🌙 음력 (입력):</strong> \${personalInfo.inputDate.year}년 \${personalInfo.inputDate.month}월 \${personalInfo.inputDate.day}일\${personalInfo.inputDate.isLeapMonth ? ' (윤달)' : ''}
+                                            <span style="margin-left: 12px;">
+                                                <strong>🕐 시간:</strong> \${personalInfo.inputDate.hour === -1 ? '모름' : personalInfo.inputDate.timeBranch}
+                                            </span>
+                                        </div>
+                                        <div>
+                                            <strong>📅 양력 (변환):</strong> \${personalInfo.solarDate.year}년 \${personalInfo.solarDate.month}월 \${personalInfo.solarDate.day}일
+                                        </div>
+                                    \` : \`
+                                        <div style="margin-bottom: 8px;">
+                                            <strong>📅 양력 (입력):</strong> \${personalInfo.solarDate.year}년 \${personalInfo.solarDate.month}월 \${personalInfo.solarDate.day}일
+                                            <span style="margin-left: 12px;">
+                                                <strong>🕐 시간:</strong> \${personalInfo.solarDate.hour === -1 ? '모름' : personalInfo.solarDate.timeBranch}
+                                            </span>
+                                        </div>
+                                        <div>
+                                            <strong>🌙 음력 (변환):</strong> \${personalInfo.lunarDate ? 
+                                                personalInfo.lunarDate.year + '년 ' + 
+                                                personalInfo.lunarDate.month + '월 ' + 
+                                                personalInfo.lunarDate.day + '일' + 
+                                                (personalInfo.lunarDate.isLeapMonth ? ' (윤달)' : '') : 
+                                                '정보 없음'}
+                                        </div>
+                                    \`}
                                 </div>
                             </div>
                             
