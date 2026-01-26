@@ -2935,7 +2935,7 @@ app.get('/admin', (c) => {
                                         <th class="text-left p-3">ID</th>
                                         <th class="text-left p-3">이름</th>
                                         <th class="text-left p-3">성별</th>
-                                        <th class="text-left p-3">생년월일</th>
+                                        <th class="text-left p-3">생년월일시</th>
                                         <th class="text-left p-3">사용자</th>
                                         <th class="text-left p-3">생성일</th>
                                         <th class="text-left p-3">작업</th>
@@ -3163,12 +3163,37 @@ app.get('/admin', (c) => {
                         return;
                     }
                     
-                    tbody.innerHTML = data.data.records.map(record => \`
+                    // 시진 매핑
+                    const timeTypeMap = {
+                        0: '자시(子時, 23-01시)',
+                        1: '축시(丑時, 01-03시)',
+                        2: '인시(寅時, 03-05시)',
+                        3: '묘시(卯時, 05-07시)',
+                        4: '진시(辰時, 07-09시)',
+                        5: '사시(巳時, 09-11시)',
+                        6: '오시(午時, 11-13시)',
+                        7: '미시(未時, 13-15시)',
+                        8: '신시(申時, 15-17시)',
+                        9: '유시(酉時, 17-19시)',
+                        10: '술시(戌時, 19-21시)',
+                        11: '해시(亥時, 21-23시)',
+                        99: '시간 모름'
+                    };
+                    
+                    tbody.innerHTML = data.data.records.map(record => {
+                        // 생년월일시 포맷
+                        const birthDate = \`\${record.birth_year}-\${String(record.birth_month).padStart(2,'0')}-\${String(record.birth_day).padStart(2,'0')}\`;
+                        const birthTime = record.time_type !== null && record.time_type !== undefined 
+                            ? timeTypeMap[record.time_type] || '시간 모름'
+                            : '시간 모름';
+                        const birthDateTime = \`\${birthDate}<br><small style="color:#6b7280;">\${birthTime}</small>\`;
+                        
+                        return \`
                         <tr class="table-row border-b">
                             <td class="p-3">\${record.id}</td>
                             <td class="p-3">\${record.name}</td>
                             <td class="p-3">\${record.gender === 'male' ? '남자' : '여자'}</td>
-                            <td class="p-3">\${record.birth_year}-\${String(record.birth_month).padStart(2,'0')}-\${String(record.birth_day).padStart(2,'0')}</td>
+                            <td class="p-3">\${birthDateTime}</td>
                             <td class="p-3">\${record.user_email || '-'}</td>
                             <td class="p-3">\${new Date(record.created_at).toLocaleDateString()}</td>
                             <td class="p-3">
@@ -3180,7 +3205,8 @@ app.get('/admin', (c) => {
                                 </button>
                             </td>
                         </tr>
-                    \`).join('');
+                        \`;
+                    }).join('');
 
                     // 페이지네이션
                     renderPagination('sajuPagination', data.data.pagination, loadSajuRecords);
@@ -3284,7 +3310,30 @@ app.get('/admin', (c) => {
                     const data = await apiCall('/saju-records/' + id);
                     const record = data.data;
                     
-                    alert(\`사주 기록 정보:\\n\\nID: \${record.id}\\n이름: \${record.name}\\n성별: \${record.gender === 'male' ? '남자' : '여자'}\\n생년월일: \${record.birth_year}-\${record.birth_month}-\${record.birth_day}\\n생성일: \${new Date(record.created_at).toLocaleString()}\`);
+                    // 시진 매핑
+                    const timeTypeMap = {
+                        0: '자시(子時, 23-01시)',
+                        1: '축시(丑時, 01-03시)',
+                        2: '인시(寅時, 03-05시)',
+                        3: '묘시(卯時, 05-07시)',
+                        4: '진시(辰時, 07-09시)',
+                        5: '사시(巳時, 09-11시)',
+                        6: '오시(午時, 11-13시)',
+                        7: '미시(未時, 13-15시)',
+                        8: '신시(申時, 15-17시)',
+                        9: '유시(酉時, 17-19시)',
+                        10: '술시(戌時, 19-21시)',
+                        11: '해시(亥時, 21-23시)',
+                        99: '시간 모름'
+                    };
+                    
+                    const birthTime = record.time_type !== null && record.time_type !== undefined 
+                        ? timeTypeMap[record.time_type] || '시간 모름'
+                        : '시간 모름';
+                    
+                    const calendarType = record.calendar_type === 'solar' ? '양력' : '음력';
+                    
+                    alert(\`사주 기록 정보:\\n\\nID: \${record.id}\\n이름: \${record.name}\\n성별: \${record.gender === 'male' ? '남자' : '여자'}\\n달력: \${calendarType}\\n생년월일: \${record.birth_year}년 \${record.birth_month}월 \${record.birth_day}일\\n생시: \${birthTime}\\n생성일: \${new Date(record.created_at).toLocaleString()}\`);
                 } catch (error) {
                     alert('조회에 실패했습니다.');
                 }

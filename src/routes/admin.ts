@@ -238,7 +238,7 @@ admin.get('/saju-records', async (c) => {
     const records = await db.prepare(`
       SELECT 
         sr.id, sr.name, sr.gender, sr.birth_year, sr.birth_month, 
-        sr.birth_day, sr.calendar_type, sr.created_at,
+        sr.birth_day, sr.birth_hour, sr.time_type, sr.calendar_type, sr.created_at,
         u.email as user_email, u.name as user_name
       FROM saju_records sr
       LEFT JOIN users u ON sr.user_id = u.id
