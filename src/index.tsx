@@ -615,6 +615,9 @@ app.get('/', (c) => {
         <script>
             // DOMContentLoaded 이벤트로 감싸서 모든 요소가 로드된 후 실행
             document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOMContentLoaded fired - initializing app');
+            console.log('axios available:', typeof axios !== 'undefined');
+            
             let analysisData = null;
             let currentUser = null;
             let authToken = null;
@@ -670,12 +673,16 @@ app.get('/', (c) => {
             // 로그인 폼 제출
             document.getElementById('loginForm').addEventListener('submit', async (e) => {
                 e.preventDefault();
+                console.log('Login form submitted');
                 const email = document.getElementById('loginEmail').value;
                 const password = document.getElementById('loginPassword').value;
                 const errorDiv = document.getElementById('loginError');
+                
+                console.log('Login attempt:', email);
 
                 try {
                     const response = await axios.post('/api/auth/login', { email, password });
+                    console.log('Login response:', response.data);
                     
                     if (response.data.success) {
                         authToken = response.data.token;
@@ -692,6 +699,7 @@ app.get('/', (c) => {
                         alert('환영합니다, ' + (currentUser.name || currentUser.email) + '님!');
                     }
                 } catch (error) {
+                    console.error('Login error:', error);
                     errorDiv.textContent = error.response?.data?.error || '로그인에 실패했습니다.';
                     errorDiv.style.display = 'block';
                 }
@@ -700,14 +708,18 @@ app.get('/', (c) => {
             // 회원가입 폼 제출
             document.getElementById('registerForm').addEventListener('submit', async (e) => {
                 e.preventDefault();
+                console.log('Register form submitted');
                 const name = document.getElementById('registerName').value;
                 const email = document.getElementById('registerEmail').value;
                 const password = document.getElementById('registerPassword').value;
                 const errorDiv = document.getElementById('registerError');
                 const successDiv = document.getElementById('registerSuccess');
+                
+                console.log('Register attempt:', email, name);
 
                 try {
                     const response = await axios.post('/api/auth/register', { email, password, name });
+                    console.log('Register response:', response.data);
                     
                     if (response.data.success) {
                         successDiv.textContent = '회원가입이 완료되었습니다! 로그인해주세요.';
@@ -722,6 +734,7 @@ app.get('/', (c) => {
                         }, 2000);
                     }
                 } catch (error) {
+                    console.error('Register error:', error);
                     errorDiv.textContent = error.response?.data?.error || '회원가입에 실패했습니다.';
                     errorDiv.style.display = 'block';
                     successDiv.style.display = 'none';
