@@ -1,5 +1,6 @@
 import { SIXTY_JIAZI, HEAVENLY_STEMS, EARTHLY_BRANCHES } from './constants';
 import { getActualYearForSaju } from './astronomy';
+import { Solar } from 'lunar-javascript';
 
 /**
  * 연주 계산 (년의 간지)
@@ -169,10 +170,24 @@ export function calculateSaju(
   hour: number,
   lunarInfo?: any
 ): SajuData {
-  const yearPillar = getYearPillar(year, month, day);
-  const monthPillar = getMonthPillar(year, month, day);
-  const dayPillar = getDayPillar(year, month, day);
-  const hourPillar = getHourPillar(dayPillar, hour);
+  // lunar-javascript 라이브러리 사용하여 정확한 사주 계산
+  const solar = Solar.fromYmd(year, month, day);
+  const lunar = solar.getLunar();
+  const eightChar = lunar.getEightChar();
+  
+  // 년주, 월주, 일주 (절기 기준으로 정확하게 계산됨)
+  const yearPillar = eightChar.getYear();
+  const monthPillar = eightChar.getMonth();
+  const dayPillar = eightChar.getDay();
+  
+  // 시주는 lunar-javascript의 EightChar를 사용하되, hour가 -1이면 시간 모름 처리
+  let hourPillar: string;
+  if (hour < 0) {
+    hourPillar = '??';
+  } else {
+    // hour를 사용하여 시주 계산
+    hourPillar = getHourPillar(dayPillar, hour);
+  }
   
   // 시간 모름인 경우
   const isTimeUnknown = hour < 0 || hourPillar === '??';
