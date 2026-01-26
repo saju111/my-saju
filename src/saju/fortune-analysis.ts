@@ -120,7 +120,7 @@ export function analyzeWealth(saju: SajuData, elements: { [key: string]: number 
       '소박하고 단순한 삶을 즐길 줄 아는 능력',
       '재물에 연연하지 않아 마음의 평화를 유지함'
     ];
-    weaknesses: [
+    weaknesses = [
       '재테크에 대한 관심과 지식이 부족하여 기회를 놓칠 수 있음',
       '돈 관리가 서툴러 불필요한 지출이 많을 수 있음',
       '충동적 소비나 계획 없는 지출로 저축이 어려울 수 있음',
