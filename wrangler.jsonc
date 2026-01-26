@@ -5,9 +5,18 @@
   "pages_build_output_dir": "./dist",
   "compatibility_flags": [
     "nodejs_compat"
+  ],
+  // D1 데이터베이스 바인딩
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "webapp-production",
+      "database_id": "placeholder-replace-after-creating-database"
+    }
   ]
   // 환경변수는 .dev.vars 파일에서 관리됩니다
   // 프로덕션 환경변수는 wrangler secret put 명령으로 설정:
   // npx wrangler pages secret put OPENAI_API_KEY --project-name webapp
   // npx wrangler pages secret put GEMINI_API_KEY --project-name webapp
+  // npx wrangler pages secret put JWT_SECRET --project-name webapp
 }

@@ -1,10 +1,14 @@
 import { Hono } from 'hono';
 import api from './routes/api';
+import auth from './routes/auth';
+import sajuStorage from './routes/saju-storage';
 
 const app = new Hono();
 
 // API 라우트
 app.route('/api', api);
+app.route('/api/auth', auth);
+app.route('/api/saju', sajuStorage);
 
 // 메인 페이지
 app.get('/', (c) => {

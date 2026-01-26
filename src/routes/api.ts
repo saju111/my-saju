@@ -6,10 +6,12 @@ import { getComprehensiveAstronomyData } from '../saju/astronomy';
 import { lunarToSolar, timeBranchToHour, hourToTimeBranch } from '../saju/lunar-converter';
 
 type Bindings = {
+  DB?: D1Database;
   PUBLIC_DATA_API_KEY?: string;
   OPENAI_API_KEY?: string;
   OPENAI_BASE_URL?: string;
   GEMINI_API_KEY?: string;
+  JWT_SECRET?: string;
 };
 
 const api = new Hono<{ Bindings: Bindings }>();
