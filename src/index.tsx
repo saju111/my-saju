@@ -1096,51 +1096,6 @@ app.get('/', (c) => {
                 </div>
             </div>
 
-            <!-- 특징 섹션 -->
-            <div class="features-grid">
-                <div class="feature-card">
-                    <div class="feature-icon" style="background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); box-shadow: 0 4px 6px rgba(124, 58, 237, 0.3);">
-                        <i class="fas fa-yin-yang" style="color: white; font-size: 28px;"></i>
-                    </div>
-                    <h3 class="feature-title">사주 팔자</h3>
-                    <p class="feature-description">천간지지 기반<br>정밀 분석</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon" style="background: linear-gradient(135deg, #10b981 0%, #34d399 100%); box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3);">
-                        <i class="fas fa-chart-pie" style="color: white; font-size: 28px;"></i>
-                    </div>
-                    <h3 class="feature-title">오행 분석</h3>
-                    <p class="feature-description">목화토금수<br>균형 분석</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon" style="background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%); box-shadow: 0 4px 6px rgba(245, 158, 11, 0.3);">
-                        <i class="fas fa-star" style="color: white; font-size: 28px;"></i>
-                    </div>
-                    <h3 class="feature-title">십성 분석</h3>
-                    <p class="feature-description">비견, 식신 등<br>관계 분석</p>
-                </div>
-                <div class="feature-card">
-                    <div class="feature-icon" style="background: linear-gradient(135deg, #ef4444 0%, #f87171 100%); box-shadow: 0 4px 6px rgba(239, 68, 68, 0.3);">
-                        <i class="fas fa-clock" style="color: white; font-size: 28px;"></i>
-                    </div>
-                    <h3 class="feature-title">대운 분석</h3>
-                    <p class="feature-description">10년 단위<br>운세 분석</p>
-                </div>
-            </div>
-                    <div style="width: 56px; height: 56px; background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; box-shadow: 0 4px 6px rgba(245, 158, 11, 0.3);">
-                        <i class="fas fa-heart" style="color: white; font-size: 28px;"></i>
-                    </div>
-                    <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px; color: #1f2937;">재물·애정·건강운</h3>
-                    <p style="color: #6b7280; font-size: 14px; line-height: 1.5;">시기별 상세<br>운세 풀이</p>
-                </div>
-                <div class="card" style="text-align: center; padding: 24px; border: 2px solid #e5e7eb; transition: all 0.3s;" onmouseover="this.style.borderColor='#7c3aed'; this.style.transform='translateY(-4px)'" onmouseout="this.style.borderColor='#e5e7eb'; this.style.transform='translateY(0)'">
-                    <div style="width: 56px; height: 56px; background: linear-gradient(135deg, #ef4444 0%, #f87171 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; box-shadow: 0 4px 6px rgba(239, 68, 68, 0.3);">
-                        <i class="fas fa-clock" style="color: white; font-size: 28px;"></i>
-                    </div>
-                    <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px; color: #1f2937;">대운 분석</h3>
-                    <p style="color: #6b7280; font-size: 14px; line-height: 1.5;">10년 단위<br>운세 변화</p>
-                </div>
-            </div>
 
             <!-- 입력 폼 -->
             <div class="card" id="inputForm" style="border: 2px solid #7c3aed;">
