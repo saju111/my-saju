@@ -15,7 +15,9 @@ import {
   SIXTY_JIAZI,
   TWELVE_SPIRITS,
   BRANCH_HANJA_TO_HANGUL,
-  STEM_HANJA_TO_HANGUL
+  STEM_HANJA_TO_HANGUL,
+  BRANCH_HANGUL_TO_HANJA,
+  STEM_HANGUL_TO_HANJA
 } from './constants';
 import { getPreviousSolarTerm, getDaysBetween } from './solar-terms';
 import { 
@@ -234,6 +236,37 @@ export interface TenGods {
 }
 
 export function calculateTenGods(saju: SajuData): TenGods {
+  // eightCharData가 있으면 lunar-javascript의 십성 데이터 사용 (더 정확함)
+  if (saju.eightCharData) {
+    return {
+      year: {
+        stem: saju.eightCharData.yearShiShenGan + '(' + saju.eightCharData.yearShiShenGan + ')',
+        branch: Array.isArray(saju.eightCharData.yearShiShenZhi) 
+          ? saju.eightCharData.yearShiShenZhi[0] + '(' + saju.eightCharData.yearShiShenZhi[0] + ')'
+          : saju.eightCharData.yearShiShenZhi + '(' + saju.eightCharData.yearShiShenZhi + ')'
+      },
+      month: {
+        stem: saju.eightCharData.monthShiShenGan + '(' + saju.eightCharData.monthShiShenGan + ')',
+        branch: Array.isArray(saju.eightCharData.monthShiShenZhi)
+          ? saju.eightCharData.monthShiShenZhi[0] + '(' + saju.eightCharData.monthShiShenZhi[0] + ')'
+          : saju.eightCharData.monthShiShenZhi + '(' + saju.eightCharData.monthShiShenZhi + ')'
+      },
+      day: {
+        stem: '일주(日主)',
+        branch: Array.isArray(saju.eightCharData.dayShiShenZhi)
+          ? saju.eightCharData.dayShiShenZhi[0] + '(' + saju.eightCharData.dayShiShenZhi[0] + ')'
+          : saju.eightCharData.dayShiShenZhi + '(' + saju.eightCharData.dayShiShenZhi + ')'
+      },
+      hour: {
+        stem: saju.eightCharData.timeShiShenGan + '(' + saju.eightCharData.timeShiShenGan + ')',
+        branch: Array.isArray(saju.eightCharData.timeShiShenZhi)
+          ? saju.eightCharData.timeShiShenZhi[0] + '(' + saju.eightCharData.timeShiShenZhi[0] + ')'
+          : saju.eightCharData.timeShiShenZhi + '(' + saju.eightCharData.timeShiShenZhi + ')'
+      }
+    };
+  }
+  
+  // fallback: 기존 계산 로직 (한글만 지원)
   const dayStemElement = FIVE_ELEMENTS[saju.dayStem as keyof typeof FIVE_ELEMENTS];
   const dayStemYinYang = YIN_YANG[saju.dayStem as keyof typeof YIN_YANG];
   
@@ -723,14 +756,19 @@ export function calculateDaeun(
       pillarIndex = (monthPillarIndex - i - 1 + 60) % 60;
     }
     
-    const pillar = SIXTY_JIAZI[pillarIndex];
+    const pillarHangul = SIXTY_JIAZI[pillarIndex];
     const age = startAge + (i * 10);
+    
+    // 한글을 한자로 변환
+    const stemHanja = STEM_HANGUL_TO_HANJA[pillarHangul[0]] || pillarHangul[0];
+    const branchHanja = BRANCH_HANGUL_TO_HANJA[pillarHangul[1]] || pillarHangul[1];
+    const pillarHanja = stemHanja + branchHanja;
     
     pillars.push({
       age,
-      stem: pillar[0],
-      branch: pillar[1],
-      pillar: pillar
+      stem: stemHanja,
+      branch: branchHanja,
+      pillar: pillarHanja
     });
   }
   

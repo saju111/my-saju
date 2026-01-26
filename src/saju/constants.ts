@@ -19,6 +19,18 @@ export const STEM_HANJA_TO_HANGUL: { [key: string]: string } = {
   '己': '기', '庚': '경', '辛': '신', '壬': '임', '癸': '계'
 };
 
+// 한글 천간 → 한자 천간 역변환
+export const STEM_HANGUL_TO_HANJA: { [key: string]: string } = {
+  '갑': '甲', '을': '乙', '병': '丙', '정': '丁', '무': '戊',
+  '기': '己', '경': '庚', '신': '辛', '임': '壬', '계': '癸'
+};
+
+// 한글 지지 → 한자 지지 역변환
+export const BRANCH_HANGUL_TO_HANJA: { [key: string]: string } = {
+  '자': '子', '축': '丑', '인': '寅', '묘': '卯',
+  '진': '辰', '사': '巳', '오': '午', '미': '未',
+  '신': '申', '유': '酉', '술': '戌', '해': '亥'
+};
 
 // 육십갑자 (60개 조합)
 export const SIXTY_JIAZI: string[] = [];
