@@ -118,7 +118,7 @@ export function solarToLunar(
     year: result.year,
     month: result.month,
     day: result.day,
-    isLeapMonth: false
+    isLeapMonth: result.isLeapMonth || false
   };
 }
 

@@ -1,8 +1,9 @@
 /**
  * 음력-양력 변환 
- * 실제 음력 데이터 기반 정확한 변환
+ * lunar-javascript 라이브러리 사용
  */
 
+import { Lunar, Solar } from 'lunar-javascript';
 import { LUNAR_NEW_YEAR_DATES } from './lunar-data';
 
 interface LunarToSolarResult {
@@ -10,6 +11,7 @@ interface LunarToSolarResult {
   month: number;
   day: number;
   isValid: boolean;
+  isLeapMonth?: boolean;
 }
 
 /**
@@ -43,7 +45,7 @@ function isLeapYear(year: number): boolean {
 }
 
 /**
- * 양력을 음력으로 변환 (실제 데이터 기반)
+ * 양력을 음력으로 변환 (lunar-javascript 라이브러리 사용)
  */
 export function solarToLunar(
   year: number,
@@ -52,63 +54,39 @@ export function solarToLunar(
 ): LunarToSolarResult {
   try {
     // 기본 검증
-    if (year < 1970 || year > 2025 || month < 1 || month > 12 || day < 1 || day > 31) {
+    if (year < 1900 || year > 2100 || month < 1 || month > 12 || day < 1 || day > 31) {
       return { year, month, day, isValid: false };
     }
     
-    // 해당 년도의 설날 가져오기
-    const lunarNewYear = LUNAR_NEW_YEAR_DATES[year];
-    if (!lunarNewYear) {
-      return { year, month, day, isValid: false };
-    }
+    console.log('[solarToLunar] 입력:', { year, month, day });
     
-    // 양력 날짜를 Date 객체로
-    const solarDate = new Date(year, month - 1, day);
-    const lunarNewYearDate = new Date(year, lunarNewYear.month - 1, lunarNewYear.day);
+    // lunar-javascript 라이브러리 사용
+    const solar = Solar.fromYmd(year, month, day);
+    const lunar = solar.getLunar();
     
-    // 설날 이전이면 전년도 음력
-    if (solarDate < lunarNewYearDate) {
-      const prevYear = year - 1;
-      const prevLunarNewYear = LUNAR_NEW_YEAR_DATES[prevYear];
-      if (!prevLunarNewYear) {
-        return { year, month, day, isValid: false };
-      }
-      
-      const prevLunarNewYearDate = new Date(prevYear, prevLunarNewYear.month - 1, prevLunarNewYear.day);
-      const daysDiff = Math.floor((solarDate.getTime() - prevLunarNewYearDate.getTime()) / (1000 * 60 * 60 * 24));
-      
-      // 음력 월/일 계산 (간단한 근사)
-      const lunarMonth = Math.floor(daysDiff / 29.5) + 1;
-      const lunarDay = Math.floor(daysDiff % 29.5) + 1;
-      
-      return {
-        year: prevYear,
-        month: Math.max(1, Math.min(12, lunarMonth)),
-        day: Math.max(1, Math.min(30, lunarDay)),
-        isValid: true
-      };
-    }
+    // 윤달 여부 확인 (getMonthInChinese()에 "闰"이 포함되면 윤달)
+    const monthInChinese = lunar.getMonthInChinese();
+    const isLeapMonth = monthInChinese.includes('闰');
     
-    // 설날 이후
-    const daysSinceLunarNewYear = Math.floor((solarDate.getTime() - lunarNewYearDate.getTime()) / (1000 * 60 * 60 * 24));
-    
-    // 음력 월/일 계산 (간단한 근사)
-    const lunarMonth = Math.floor(daysSinceLunarNewYear / 29.5) + 1;
-    const lunarDay = Math.floor(daysSinceLunarNewYear % 29.5) + 1;
-    
-    return {
-      year: year,
-      month: Math.max(1, Math.min(12, lunarMonth)),
-      day: Math.max(1, Math.min(30, lunarDay)),
-      isValid: true
+    const result = {
+      year: lunar.getYear(),
+      month: lunar.getMonth(),
+      day: lunar.getDay(),
+      isValid: true,
+      isLeapMonth
     };
+    
+    console.log('[solarToLunar] 결과:', result);
+    
+    return result;
   } catch (error) {
+    console.error('[solarToLunar] 변환 실패:', error);
     return { year, month, day, isValid: false };
   }
 }
 
 /**
- * 음력을 양력으로 변환 (근사 계산)
+ * 음력을 양력으로 변환 (lunar-javascript 라이브러리 사용)
  */
 export function lunarToSolar(
   year: number,
@@ -126,35 +104,18 @@ export function lunarToSolar(
       return { year, month, day, isValid: false };
     }
 
-    // 설날 오프셋 가져오기
-    const lunarNewYearOffset = getLunarNewYearOffset(year);
-    
-    // 음력 날짜를 일수로 변환 (평균 29.5일/월)
-    const lunarDays = (month - 1) * 29.5 + day;
-    
-    // 양력 날짜 계산
-    const totalDays = Math.floor(lunarNewYearOffset + lunarDays);
-    
-    // 년도 초과 체크
-    const daysInYear = isLeapYear(year) ? 366 : 365;
-    let solarYear = year;
-    let solarDayOfYear = totalDays;
-    
-    if (totalDays > daysInYear) {
-      solarYear = year + 1;
-      solarDayOfYear = totalDays - daysInYear;
-    }
-    
-    // 일수를 월/일로 변환
-    const solarDate = new Date(solarYear, 0, solarDayOfYear);
+    // lunar-javascript 라이브러리 사용
+    const lunar = Lunar.fromYmd(year, month, day);
+    const solar = lunar.getSolar();
     
     return {
-      year: solarDate.getFullYear(),
-      month: solarDate.getMonth() + 1,
-      day: solarDate.getDate(),
+      year: solar.getYear(),
+      month: solar.getMonth(),
+      day: solar.getDay(),
       isValid: true
     };
   } catch (error) {
+    console.error('[lunarToSolar] 변환 실패:', error);
     return { year, month, day, isValid: false };
   }
 }
