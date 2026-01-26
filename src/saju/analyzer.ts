@@ -226,6 +226,19 @@ export function analyzeElements(saju: SajuData): ElementAnalysis {
 }
 
 /**
+ * 십성 이름 정규화 (七杀 → 편관 등)
+ */
+function normalizeTenGodName(name: string): string {
+  const mapping: { [key: string]: string } = {
+    '七杀': '偏官',
+    '七殺': '偏官',
+    '劫财': '劫财',
+    '劫財': '劫财'
+  };
+  return mapping[name] || name;
+}
+
+/**
  * 십성 계산 (일간을 기준으로)
  */
 export interface TenGods {
@@ -238,30 +251,35 @@ export interface TenGods {
 export function calculateTenGods(saju: SajuData): TenGods {
   // eightCharData가 있으면 lunar-javascript의 십성 데이터 사용 (더 정확함)
   if (saju.eightCharData) {
+    const normalizeWithParens = (name: string) => {
+      const normalized = normalizeTenGodName(name);
+      return normalized + '(' + normalized + ')';
+    };
+    
     return {
       year: {
-        stem: saju.eightCharData.yearShiShenGan + '(' + saju.eightCharData.yearShiShenGan + ')',
+        stem: normalizeWithParens(saju.eightCharData.yearShiShenGan),
         branch: Array.isArray(saju.eightCharData.yearShiShenZhi) 
-          ? saju.eightCharData.yearShiShenZhi[0] + '(' + saju.eightCharData.yearShiShenZhi[0] + ')'
-          : saju.eightCharData.yearShiShenZhi + '(' + saju.eightCharData.yearShiShenZhi + ')'
+          ? normalizeWithParens(saju.eightCharData.yearShiShenZhi[0])
+          : normalizeWithParens(saju.eightCharData.yearShiShenZhi)
       },
       month: {
-        stem: saju.eightCharData.monthShiShenGan + '(' + saju.eightCharData.monthShiShenGan + ')',
+        stem: normalizeWithParens(saju.eightCharData.monthShiShenGan),
         branch: Array.isArray(saju.eightCharData.monthShiShenZhi)
-          ? saju.eightCharData.monthShiShenZhi[0] + '(' + saju.eightCharData.monthShiShenZhi[0] + ')'
-          : saju.eightCharData.monthShiShenZhi + '(' + saju.eightCharData.monthShiShenZhi + ')'
+          ? normalizeWithParens(saju.eightCharData.monthShiShenZhi[0])
+          : normalizeWithParens(saju.eightCharData.monthShiShenZhi)
       },
       day: {
         stem: '일주(日主)',
         branch: Array.isArray(saju.eightCharData.dayShiShenZhi)
-          ? saju.eightCharData.dayShiShenZhi[0] + '(' + saju.eightCharData.dayShiShenZhi[0] + ')'
-          : saju.eightCharData.dayShiShenZhi + '(' + saju.eightCharData.dayShiShenZhi + ')'
+          ? normalizeWithParens(saju.eightCharData.dayShiShenZhi[0])
+          : normalizeWithParens(saju.eightCharData.dayShiShenZhi)
       },
       hour: {
-        stem: saju.eightCharData.timeShiShenGan + '(' + saju.eightCharData.timeShiShenGan + ')',
+        stem: normalizeWithParens(saju.eightCharData.timeShiShenGan),
         branch: Array.isArray(saju.eightCharData.timeShiShenZhi)
-          ? saju.eightCharData.timeShiShenZhi[0] + '(' + saju.eightCharData.timeShiShenZhi[0] + ')'
-          : saju.eightCharData.timeShiShenZhi + '(' + saju.eightCharData.timeShiShenZhi + ')'
+          ? normalizeWithParens(saju.eightCharData.timeShiShenZhi[0])
+          : normalizeWithParens(saju.eightCharData.timeShiShenZhi)
       }
     };
   }
