@@ -1,6 +1,7 @@
 import { Hono } from 'hono';
 import { sign, verify } from 'hono/jwt';
 import { cors } from 'hono/cors';
+import bcrypt from 'bcryptjs';
 
 type Bindings = {
   DB: D1Database;
@@ -11,15 +12,6 @@ const auth = new Hono<{ Bindings: Bindings }>();
 
 // CORS 설정
 auth.use('/*', cors());
-
-// 간단한 비밀번호 해싱 (프로덕션에서는 bcrypt 사용 권장)
-async function hashPassword(password: string): Promise<string> {
-  const encoder = new TextEncoder();
-  const data = encoder.encode(password);
-  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
-  const hashArray = Array.from(new Uint8Array(hashBuffer));
-  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
-}
 
 // 회원가입
 auth.post('/register', async (c) => {
@@ -54,8 +46,8 @@ auth.post('/register', async (c) => {
       return c.json({ error: '이미 등록된 이메일입니다.' }, 409);
     }
 
-    // 비밀번호 해싱
-    const passwordHash = await hashPassword(password);
+    // 비밀번호 해싱 (bcrypt 사용)
+    const passwordHash = await bcrypt.hash(password, 10);
 
     // 사용자 생성
     const result = await db
@@ -116,9 +108,9 @@ auth.post('/login', async (c) => {
       return c.json({ error: '이메일 또는 비밀번호가 올바르지 않습니다.' }, 401);
     }
 
-    // 비밀번호 확인
-    const passwordHash = await hashPassword(password);
-    if (passwordHash !== user.password_hash) {
+    // 비밀번호 확인 (bcrypt 사용)
+    const isPasswordValid = await bcrypt.compare(password, user.password_hash);
+    if (!isPasswordValid) {
       return c.json({ error: '이메일 또는 비밀번호가 올바르지 않습니다.' }, 401);
     }
 

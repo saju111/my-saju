@@ -295,6 +295,105 @@ app.get('/', (c) => {
         </style>
     </head>
     <body>
+        <!-- 로그인 모달 -->
+        <div id="loginModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+            <div style="background: white; border-radius: 16px; padding: 32px; width: 90%; max-width: 400px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <h2 style="font-size: 24px; font-weight: bold; color: #1f2937;">
+                        <i class="fas fa-sign-in-alt mr-2 text-purple-600"></i>로그인
+                    </h2>
+                    <button id="closeLoginModal" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #6b7280;">&times;</button>
+                </div>
+                <form id="loginForm">
+                    <div style="margin-bottom: 16px;">
+                        <label style="display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;">
+                            <i class="fas fa-envelope mr-1"></i>이메일
+                        </label>
+                        <input type="email" id="loginEmail" required 
+                               style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px; transition: border-color 0.2s;"
+                               placeholder="example@email.com"
+                               onfocus="this.style.borderColor='#7c3aed'" onblur="this.style.borderColor='#e5e7eb'">
+                    </div>
+                    <div style="margin-bottom: 24px;">
+                        <label style="display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;">
+                            <i class="fas fa-lock mr-1"></i>비밀번호
+                        </label>
+                        <input type="password" id="loginPassword" required minlength="6"
+                               style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px; transition: border-color 0.2s;"
+                               placeholder="최소 6자 이상"
+                               onfocus="this.style.borderColor='#7c3aed'" onblur="this.style.borderColor='#e5e7eb'">
+                    </div>
+                    <button type="submit" style="width: 100%; padding: 12px; background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: transform 0.2s;"
+                            onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+                        로그인
+                    </button>
+                </form>
+                <div id="loginError" style="display: none; margin-top: 16px; padding: 12px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; color: #dc2626; font-size: 14px;"></div>
+            </div>
+        </div>
+
+        <!-- 회원가입 모달 -->
+        <div id="registerModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center;">
+            <div style="background: white; border-radius: 16px; padding: 32px; width: 90%; max-width: 400px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <h2 style="font-size: 24px; font-weight: bold; color: #1f2937;">
+                        <i class="fas fa-user-plus mr-2 text-purple-600"></i>회원가입
+                    </h2>
+                    <button id="closeRegisterModal" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #6b7280;">&times;</button>
+                </div>
+                <form id="registerForm">
+                    <div style="margin-bottom: 16px;">
+                        <label style="display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;">
+                            <i class="fas fa-user mr-1"></i>이름
+                        </label>
+                        <input type="text" id="registerName" 
+                               style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px; transition: border-color 0.2s;"
+                               placeholder="홍길동"
+                               onfocus="this.style.borderColor='#7c3aed'" onblur="this.style.borderColor='#e5e7eb'">
+                    </div>
+                    <div style="margin-bottom: 16px;">
+                        <label style="display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;">
+                            <i class="fas fa-envelope mr-1"></i>이메일
+                        </label>
+                        <input type="email" id="registerEmail" required 
+                               style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px; transition: border-color 0.2s;"
+                               placeholder="example@email.com"
+                               onfocus="this.style.borderColor='#7c3aed'" onblur="this.style.borderColor='#e5e7eb'">
+                    </div>
+                    <div style="margin-bottom: 24px;">
+                        <label style="display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;">
+                            <i class="fas fa-lock mr-1"></i>비밀번호
+                        </label>
+                        <input type="password" id="registerPassword" required minlength="6"
+                               style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px; transition: border-color 0.2s;"
+                               placeholder="최소 6자 이상"
+                               onfocus="this.style.borderColor='#7c3aed'" onblur="this.style.borderColor='#e5e7eb'">
+                    </div>
+                    <button type="submit" style="width: 100%; padding: 12px; background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: transform 0.2s;"
+                            onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'">
+                        가입하기
+                    </button>
+                </form>
+                <div id="registerError" style="display: none; margin-top: 16px; padding: 12px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; color: #dc2626; font-size: 14px;"></div>
+                <div id="registerSuccess" style="display: none; margin-top: 16px; padding: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; color: #16a34a; font-size: 14px;"></div>
+            </div>
+        </div>
+
+        <!-- 내 사주 목록 모달 -->
+        <div id="mySajuModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; justify-content: center; align-items: center; overflow-y: auto; padding: 20px;">
+            <div style="background: white; border-radius: 16px; padding: 32px; width: 90%; max-width: 800px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <h2 style="font-size: 24px; font-weight: bold; color: #1f2937;">
+                        <i class="fas fa-list mr-2 text-purple-600"></i>저장된 사주 목록
+                    </h2>
+                    <button id="closeMySajuModal" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #6b7280;">&times;</button>
+                </div>
+                <div id="sajuListContainer" style="display: grid; gap: 16px;">
+                    <!-- 사주 목록이 여기에 동적으로 추가됩니다 -->
+                </div>
+            </div>
+        </div>
+
         <div class="container-wrapper">
             <!-- 헤더 -->
             <div class="card" style="text-align: center; margin-bottom: 30px;">
@@ -308,7 +407,36 @@ app.get('/', (c) => {
                         <p class="text-gray-600">종합 사주 풀이 시스템</p>
                     </div>
                     <div style="flex: 1; text-align: right;">
-                        <button id="showInputBtn" style="display: none; background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); color: white; padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                        <!-- 로그인 전 -->
+                        <div id="authButtons" style="display: flex; gap: 8px; justify-content: flex-end;">
+                            <button id="loginBtn" style="background: white; color: #7c3aed; padding: 8px 16px; border-radius: 8px; border: 2px solid #7c3aed; cursor: pointer; font-weight: 600; transition: all 0.2s;">
+                                <i class="fas fa-sign-in-alt mr-1"></i>
+                                로그인
+                            </button>
+                            <button id="registerBtn" style="background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); color: white; padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; transition: all 0.2s;">
+                                <i class="fas fa-user-plus mr-1"></i>
+                                회원가입
+                            </button>
+                        </div>
+                        <!-- 로그인 후 -->
+                        <div id="userInfo" style="display: none; flex-direction: column; align-items: flex-end; gap: 8px;">
+                            <div style="color: #374151; font-weight: 600; font-size: 14px;">
+                                <i class="fas fa-user-circle mr-1"></i>
+                                <span id="userName"></span>님
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <button id="mySajuBtn" style="background: white; color: #7c3aed; padding: 6px 12px; border-radius: 6px; border: 2px solid #7c3aed; cursor: pointer; font-size: 13px; font-weight: 600;">
+                                    <i class="fas fa-list mr-1"></i>
+                                    내 사주
+                                </button>
+                                <button id="logoutBtn" style="background: #6b7280; color: white; padding: 6px 12px; border-radius: 6px; border: none; cursor: pointer; font-size: 13px; font-weight: 600;">
+                                    <i class="fas fa-sign-out-alt mr-1"></i>
+                                    로그아웃
+                                </button>
+                            </div>
+                        </div>
+                        <!-- 다시 사주보기 버튼 -->
+                        <button id="showInputBtn" style="display: none; background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); color: white; padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: transform 0.2s; margin-top: 8px;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
                             <i class="fas fa-edit mr-2"></i>
                             다시 사주보기
                         </button>
@@ -423,8 +551,19 @@ app.get('/', (c) => {
             <div id="resultArea" style="display: none;">
                 <!-- 입력 정보 헤더 -->
                 <div class="card" id="sajuInfoHeader" style="text-align: center; background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); color: white;">
-                    <h2 class="text-2xl font-bold mb-2" id="sajuTitleText"></h2>
-                    <p id="sajuSubtitleText" class="text-sm opacity-90"></p>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <div style="flex: 1;"></div>
+                        <div style="flex: 2;">
+                            <h2 class="text-2xl font-bold mb-2" id="sajuTitleText"></h2>
+                            <p id="sajuSubtitleText" class="text-sm opacity-90"></p>
+                        </div>
+                        <div style="flex: 1; text-align: right;">
+                            <button id="saveSajuBtn" style="display: none; background: white; color: #7c3aed; padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                                <i class="fas fa-save mr-2"></i>
+                                저장하기
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <!-- 탭 네비게이션 -->
@@ -475,6 +614,220 @@ app.get('/', (c) => {
         <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
         <script>
             let analysisData = null;
+            let currentUser = null;
+            let authToken = null;
+
+            // 로컬 스토리지에서 토큰 및 사용자 정보 불러오기
+            function loadAuthState() {
+                authToken = localStorage.getItem('authToken');
+                const userStr = localStorage.getItem('currentUser');
+                if (userStr) {
+                    currentUser = JSON.parse(userStr);
+                }
+                updateAuthUI();
+            }
+
+            // 인증 UI 업데이트
+            function updateAuthUI() {
+                const authButtons = document.getElementById('authButtons');
+                const userInfo = document.getElementById('userInfo');
+                
+                if (currentUser && authToken) {
+                    authButtons.style.display = 'none';
+                    userInfo.style.display = 'flex';
+                    document.getElementById('userName').textContent = currentUser.name || currentUser.email;
+                } else {
+                    authButtons.style.display = 'flex';
+                    userInfo.style.display = 'none';
+                }
+            }
+
+            // 모달 열기/닫기
+            document.getElementById('loginBtn').addEventListener('click', () => {
+                document.getElementById('loginModal').style.display = 'flex';
+            });
+
+            document.getElementById('registerBtn').addEventListener('click', () => {
+                document.getElementById('registerModal').style.display = 'flex';
+            });
+
+            document.getElementById('closeLoginModal').addEventListener('click', () => {
+                document.getElementById('loginModal').style.display = 'none';
+            });
+
+            document.getElementById('closeRegisterModal').addEventListener('click', () => {
+                document.getElementById('registerModal').style.display = 'none';
+            });
+
+            document.getElementById('closeMySajuModal').addEventListener('click', () => {
+                document.getElementById('mySajuModal').style.display = 'none';
+            });
+
+            // 로그인 폼 제출
+            document.getElementById('loginForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+                const errorDiv = document.getElementById('loginError');
+
+                try {
+                    const response = await axios.post('/api/auth/login', { email, password });
+                    
+                    if (response.data.success) {
+                        authToken = response.data.token;
+                        currentUser = response.data.user;
+                        
+                        localStorage.setItem('authToken', authToken);
+                        localStorage.setItem('currentUser', JSON.stringify(currentUser));
+                        
+                        updateAuthUI();
+                        document.getElementById('loginModal').style.display = 'none';
+                        document.getElementById('loginForm').reset();
+                        errorDiv.style.display = 'none';
+                        
+                        alert('환영합니다, ' + (currentUser.name || currentUser.email) + '님!');
+                    }
+                } catch (error) {
+                    errorDiv.textContent = error.response?.data?.error || '로그인에 실패했습니다.';
+                    errorDiv.style.display = 'block';
+                }
+            });
+
+            // 회원가입 폼 제출
+            document.getElementById('registerForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const name = document.getElementById('registerName').value;
+                const email = document.getElementById('registerEmail').value;
+                const password = document.getElementById('registerPassword').value;
+                const errorDiv = document.getElementById('registerError');
+                const successDiv = document.getElementById('registerSuccess');
+
+                try {
+                    const response = await axios.post('/api/auth/register', { email, password, name });
+                    
+                    if (response.data.success) {
+                        successDiv.textContent = '회원가입이 완료되었습니다! 로그인해주세요.';
+                        successDiv.style.display = 'block';
+                        errorDiv.style.display = 'none';
+                        document.getElementById('registerForm').reset();
+                        
+                        setTimeout(() => {
+                            document.getElementById('registerModal').style.display = 'none';
+                            document.getElementById('loginModal').style.display = 'flex';
+                            successDiv.style.display = 'none';
+                        }, 2000);
+                    }
+                } catch (error) {
+                    errorDiv.textContent = error.response?.data?.error || '회원가입에 실패했습니다.';
+                    errorDiv.style.display = 'block';
+                    successDiv.style.display = 'none';
+                }
+            });
+
+            // 로그아웃
+            document.getElementById('logoutBtn').addEventListener('click', () => {
+                if (confirm('로그아웃하시겠습니까?')) {
+                    authToken = null;
+                    currentUser = null;
+                    localStorage.removeItem('authToken');
+                    localStorage.removeItem('currentUser');
+                    updateAuthUI();
+                    alert('로그아웃되었습니다.');
+                }
+            });
+
+            // 내 사주 목록 보기
+            document.getElementById('mySajuBtn').addEventListener('click', async () => {
+                if (!authToken) {
+                    alert('로그인이 필요합니다.');
+                    return;
+                }
+
+                try {
+                    const response = await axios.get('/api/saju/list', {
+                        headers: { 'Authorization': 'Bearer ' + authToken }
+                    });
+
+                    const records = response.data.records;
+                    const container = document.getElementById('sajuListContainer');
+                    
+                    if (records.length === 0) {
+                        container.innerHTML = '<p style="text-align: center; color: #6b7280; padding: 40px;">저장된 사주가 없습니다.</p>';
+                    } else {
+                        container.innerHTML = records.map(record => 
+                            '<div style="border: 2px solid #e5e7eb; border-radius: 12px; padding: 16px; transition: all 0.2s; cursor: pointer;"' +
+                                 ' onmouseover="this.style.borderColor=\'#7c3aed\'; this.style.boxShadow=\'0 4px 6px rgba(124,58,237,0.1)\'"' +
+                                 ' onmouseout="this.style.borderColor=\'#e5e7eb\'; this.style.boxShadow=\'none\'"' +
+                                 ' onclick="loadSajuRecord(' + record.id + ')">' +
+                                '<div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">' +
+                                    '<h3 style="font-size: 18px; font-weight: bold; color: #1f2937;">' +
+                                        '<i class="fas fa-user mr-2 text-purple-600"></i>' + record.name +
+                                    '</h3>' +
+                                    '<button onclick="event.stopPropagation(); deleteSajuRecord(' + record.id + ')"' + 
+                                            ' style="background: #ef4444; color: white; padding: 4px 12px; border-radius: 6px; border: none; cursor: pointer; font-size: 12px;">' +
+                                        '<i class="fas fa-trash mr-1"></i>삭제' +
+                                    '</button>' +
+                                '</div>' +
+                                '<div style="color: #6b7280; font-size: 14px;">' +
+                                    '<div><i class="fas fa-calendar mr-1"></i>' + record.birth_year + '년 ' + record.birth_month + '월 ' + record.birth_day + '일</div>' +
+                                    '<div><i class="fas fa-venus-mars mr-1"></i>' + (record.gender === 'male' ? '남성' : '여성') + ' | ' +
+                                         '<i class="fas fa-clock mr-1"></i>' + new Date(record.created_at).toLocaleDateString('ko-KR') + '</div>' +
+                                '</div>' +
+                            '</div>'
+                        ).join('');
+                    }
+
+                    document.getElementById('mySajuModal').style.display = 'flex';
+                } catch (error) {
+                    console.error('Error loading saju list:', error);
+                    alert('사주 목록을 불러오는데 실패했습니다.');
+                }
+            });
+
+            // 사주 기록 불러오기
+            async function loadSajuRecord(id) {
+                try {
+                    const response = await axios.get('/api/saju/' + id, {
+                        headers: { 'Authorization': 'Bearer ' + authToken }
+                    });
+
+                    const record = response.data.record;
+                    analysisData = record.saju_data;
+                    
+                    renderResults();
+                    
+                    document.getElementById('mySajuModal').style.display = 'none';
+                    document.getElementById('inputForm').style.display = 'none';
+                    document.getElementById('resultArea').style.display = 'block';
+                    document.getElementById('showInputBtn').style.display = 'block';
+                    document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth' });
+                } catch (error) {
+                    console.error('Error loading saju record:', error);
+                    alert('사주 기록을 불러오는데 실패했습니다.');
+                }
+            }
+
+            // 사주 기록 삭제
+            async function deleteSajuRecord(id) {
+                if (!confirm('이 사주 기록을 삭제하시겠습니까?')) {
+                    return;
+                }
+
+                try {
+                    await axios.delete('/api/saju/' + id, {
+                        headers: { 'Authorization': 'Bearer ' + authToken }
+                    });
+
+                    alert('삭제되었습니다.');
+                    document.getElementById('mySajuBtn').click(); // 목록 새로고침
+                } catch (error) {
+                    console.error('Error deleting saju record:', error);
+                    alert('삭제에 실패했습니다.');
+                }
+            }
+
+            // 페이지 로드 시 인증 상태 확인
+            loadAuthState();
 
             // 폼 제출
             document.getElementById('sajuForm').addEventListener('submit', async (e) => {
@@ -504,6 +857,11 @@ app.get('/', (c) => {
                     document.getElementById('resultArea').style.display = 'block';
                     document.getElementById('showInputBtn').style.display = 'block';
                     
+                    // 로그인 상태면 저장 버튼 표시
+                    if (authToken && currentUser) {
+                        document.getElementById('saveSajuBtn').style.display = 'block';
+                    }
+                    
                     // 스크롤
                     document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth' });
                 } catch (error) {
@@ -511,6 +869,48 @@ app.get('/', (c) => {
                     alert('사주 계산 중 오류가 발생했습니다.');
                     document.getElementById('loading').style.display = 'none';
                     document.getElementById('inputForm').style.display = 'block';
+                }
+            });
+
+            // 사주 저장
+            document.getElementById('saveSajuBtn').addEventListener('click', async () => {
+                if (!authToken || !currentUser) {
+                    alert('로그인이 필요합니다.');
+                    document.getElementById('loginModal').style.display = 'flex';
+                    return;
+                }
+
+                if (!analysisData) {
+                    alert('저장할 사주 데이터가 없습니다.');
+                    return;
+                }
+
+                const personalInfo = analysisData.personalInfo;
+                
+                try {
+                    const saveData = {
+                        name: personalInfo.name,
+                        gender: personalInfo.gender,
+                        birth_year: personalInfo.inputDate.year,
+                        birth_month: personalInfo.inputDate.month,
+                        birth_day: personalInfo.inputDate.day,
+                        birth_hour: personalInfo.inputDate.hour !== -1 ? personalInfo.inputDate.hour : null,
+                        time_type: personalInfo.inputDate.hour !== -1 ? null : -1,
+                        calendar_type: personalInfo.inputCalendarType,
+                        is_leap_month: personalInfo.inputDate.isLeapMonth || false,
+                        saju_data: analysisData
+                    };
+
+                    const response = await axios.post('/api/saju/save', saveData, {
+                        headers: { 'Authorization': 'Bearer ' + authToken }
+                    });
+
+                    if (response.data.success) {
+                        alert('사주가 성공적으로 저장되었습니다!');
+                    }
+                } catch (error) {
+                    console.error('Error saving saju:', error);
+                    alert('사주 저장에 실패했습니다.');
                 }
             });
 
