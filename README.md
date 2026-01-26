@@ -1,9 +1,10 @@
-# 사주 명리학 v5.0 - 완전한 이메일 회원가입 & 사주 저장 시스템
+# 사주 명리학 v5.1 - 완전한 관리자 페이지 시스템
 
 ## 프로젝트 개요
 - **이름**: 사주 명리학 (Comprehensive Saju Fortune Telling)
 - **목표**: 전통 사주 명리학 기반 종합 운세 분석 시스템
 - **주요 기능**: 
+  - **✨ v5.1 관리자 페이지 - 사용자/사주/시스템 관리**
   - **✨ v5.0 완전한 이메일 회원가입 & 사주 저장 시스템 (프론트+백엔드)**
   - **✨ v4.7 일간(日干) 기반 성격 분석 30줄 이상 확장**
   - **✨ v4.6 십성 meaning 10줄 이상 확장**
@@ -17,18 +18,253 @@
 
 ## URL
 - **개발 서버**: https://3000-i1c7zdggjw2c7rbntxioo-5c13a017.sandbox.novita.ai
+- **관리자 로그인**: https://3000-i1c7zdggjw2c7rbntxioo-5c13a017.sandbox.novita.ai/admin/login
+- **관리자 대시보드**: https://3000-i1c7zdggjw2c7rbntxioo-5c13a017.sandbox.novita.ai/admin
 - **API 엔드포인트**: 
   - `POST /api/calculate` - 사주 계산 API
   - `GET /api/health` - 헬스 체크
-  - **🆕 `POST /api/auth/register`** - 회원가입
-  - **🆕 `POST /api/auth/login`** - 로그인
-  - **🆕 `GET /api/auth/me`** - 사용자 정보
-  - **🆕 `POST /api/saju/save`** - 사주 저장
-  - **🆕 `GET /api/saju/list`** - 사주 목록
-  - **🆕 `GET /api/saju/:id`** - 사주 상세
-  - **🆕 `DELETE /api/saju/:id`** - 사주 삭제
+  - **회원 인증**
+    - `POST /api/auth/register` - 회원가입
+    - `POST /api/auth/login` - 로그인
+    - `GET /api/auth/me` - 사용자 정보
+  - **사주 저장**
+    - `POST /api/saju/save` - 사주 저장
+    - `GET /api/saju/list` - 사주 목록
+    - `GET /api/saju/:id` - 사주 상세
+    - `DELETE /api/saju/:id` - 사주 삭제
+  - **🆕 관리자 API**
+    - `GET /api/admin/dashboard` - 대시보드 통계
+    - `GET /api/admin/users` - 사용자 목록
+    - `GET /api/admin/users/:id` - 사용자 상세
+    - `DELETE /api/admin/users/:id` - 사용자 삭제
+    - `PATCH /api/admin/users/:id/role` - 역할 변경
+    - `GET /api/admin/saju-records` - 사주 기록 목록
+    - `GET /api/admin/saju-records/:id` - 사주 기록 상세
+    - `DELETE /api/admin/saju-records/:id` - 사주 기록 삭제
+    - `GET /api/admin/system` - 시스템 정보
 
-## v5.0 완전한 회원가입 & 사주 저장 시스템 ✨
+## v5.1 관리자 페이지 시스템 ✨🔐
+
+### 🎨 관리자 페이지 UI
+
+**완전한 관리자 대시보드가 추가되었습니다!**
+
+#### 1. **관리자 로그인** (`/admin/login`)
+- 이메일/비밀번호 인증
+- JWT 토큰 기반 보안
+- 관리자 권한 검증
+- 자동 세션 관리
+
+**기본 관리자 계정:**
+- 이메일: `admin@saju.com`
+- 비밀번호: `admin1234`
+
+#### 2. **대시보드** (`/admin` - Dashboard)
+- **실시간 통계**
+  - 총 사용자 수
+  - 총 사주 기록 수
+  - 최근 7일 가입자
+  - 최근 7일 사주 기록
+  
+- **차트 시각화**
+  - 일별 가입자 추이 (Chart.js)
+  - 일별 사주 기록 추이
+  - 최근 30일 데이터
+
+#### 3. **사용자 관리** (Users Management)
+- 사용자 목록 (페이지네이션)
+  - ID, 이메일, 이름, 역할
+  - 사주 기록 개수
+  - 가입일
+  
+- **작업 기능**
+  - 사용자 상세 조회
+  - 사용자 삭제 (사주 기록도 함께 삭제)
+  - 역할 변경 (user ↔ admin)
+  - 20개씩 페이지네이션
+
+#### 4. **사주 기록 관리** (Saju Records)
+- 사주 기록 목록 (페이지네이션)
+  - ID, 이름, 성별, 생년월일
+  - 사용자 이메일
+  - 생성일
+  
+- **작업 기능**
+  - 사주 기록 상세 조회
+  - 사주 기록 삭제
+  - 20개씩 페이지네이션
+
+#### 5. **시스템 관리** (System Management)
+- 데이터베이스 정보
+  - 타임스탬프
+  - 연결 상태
+  
+- 테이블 목록
+  - 테이블 이름
+  - 스키마 정보
+
+#### 6. **사이드바 네비게이션**
+- 대시보드
+- 사용자 관리
+- 사주 기록 관리
+- 시스템 관리
+- 로그아웃
+- 메인 페이지 링크
+
+### 🔐 관리자 인증 시스템
+
+#### **역할 기반 접근 제어 (RBAC)**
+- `user`: 일반 사용자 (기본)
+- `admin`: 관리자 (모든 권한)
+
+#### **JWT 토큰 보안**
+```typescript
+// 로그인 시 토큰에 role 포함
+{
+  userId: 8,
+  sub: 8,
+  email: "admin@saju.com",
+  role: "admin",
+  exp: 1770010526  // 7일 유효기간
+}
+```
+
+#### **미들웨어 보안**
+- `authMiddleware`: JWT 토큰 검증
+- `adminMiddleware`: 관리자 권한 검증
+- 모든 관리자 API는 두 미들웨어 통과 필요
+
+### 📊 데이터베이스 (Cloudflare D1)
+
+**users 테이블 (v5.1 업데이트)**
+```sql
+- id (자동 증가)
+- email (고유, 필수)
+- password_hash (bcrypt)
+- name (선택)
+- role (신규: 'user' | 'admin')  ⬅️ 신규
+- created_at, updated_at
+```
+
+**마이그레이션 파일:**
+- `0001_create_users_and_saju_tables.sql` - 기본 테이블
+- `0002_add_admin_role.sql` - role 컬럼 추가, 관리자 계정 생성
+
+### 🎯 관리자 흐름
+
+```
+1. 관리자가 /admin/login 접속
+   ↓
+2. admin@saju.com / admin1234 로그인
+   ↓
+3. JWT 토큰 받아서 localStorage 저장
+   ↓
+4. /admin 대시보드로 자동 이동
+   ↓
+5. 사이드바에서 원하는 메뉴 선택
+   ↓
+6. 사용자 관리, 사주 기록, 시스템 관리
+   ↓
+7. 작업 수행 (조회/삭제/역할변경)
+   ↓
+8. 로그아웃 또는 메인 페이지로 이동
+```
+
+### 💻 기술 스택
+
+**프론트엔드 (관리자)**
+- HTML5 + Tailwind CSS
+- Vanilla JavaScript
+- Chart.js (차트 시각화)
+- Axios (HTTP 클라이언트)
+- Font Awesome Icons
+
+**백엔드 (관리자 API)**
+- Hono (Edge 프레임워크)
+- JWT 인증 (hono/jwt)
+- 미들웨어 체인 (auth + admin)
+- Cloudflare D1 (SQLite)
+
+**보안**
+- bcryptjs (비밀번호 해싱)
+- JWT Bearer Token
+- RBAC (역할 기반 접근 제어)
+- CORS 정책
+
+### 🛡️ 보안 기능
+
+1. **자기 보호**
+   - 관리자는 자기 자신을 삭제할 수 없음
+   - 관리자는 자신의 역할을 변경할 수 없음
+
+2. **권한 검증**
+   - 모든 관리자 API는 admin 역할 필수
+   - 일반 사용자는 관리자 페이지 접근 불가
+
+3. **토큰 만료**
+   - JWT 토큰 7일 유효기간
+   - 만료 시 자동 로그아웃
+
+4. **폴백 보호**
+   - 인증 실패 시 로그인 페이지로 리다이렉트
+   - 권한 없을 시 403 Forbidden
+
+### 📁 프로젝트 구조 (v5.1 업데이트)
+```
+webapp/
+├── src/
+│   ├── index.tsx          # 메인 + 관리자 페이지  ⬅️ 업데이트
+│   ├── routes/
+│   │   ├── api.ts         # API 라우트
+│   │   ├── auth.ts        # 인증 API (role 추가)  ⬅️ 업데이트
+│   │   ├── saju-storage.ts # 사주 저장 API
+│   │   └── admin.ts       # 관리자 API  ⬅️ 신규
+│   ├── middleware/
+│   │   └── auth.ts        # 인증 미들웨어  ⬅️ 신규
+│   └── saju/
+│       ├── constants.ts
+│       ├── calculator.ts
+│       ├── analyzer.ts
+│       └── ...
+├── migrations/
+│   ├── 0001_create_users_and_saju_tables.sql
+│   └── 0002_add_admin_role.sql  ⬅️ 신규
+├── dist/
+├── .dev.vars
+├── ecosystem.config.cjs
+├── package.json
+├── wrangler.jsonc
+└── vite.config.ts
+```
+
+### 🎨 관리자 페이지 디자인
+
+- **색상 테마**: 보라색 그라데이션 (#667eea ~ #764ba2)
+- **레이아웃**: 고정 사이드바 + 메인 콘텐츠
+- **반응형**: 모바일/태블릿/데스크탑 지원
+- **아이콘**: Font Awesome
+- **차트**: Chart.js (Line 차트)
+- **테이블**: 호버 효과, 깔끔한 보더
+- **버튼**: 색상별 작업 구분 (파랑=조회, 빨강=삭제)
+
+### 🚀 관리자 계정 생성 방법
+
+**1. 회원가입 후 역할 변경:**
+```bash
+# 1. 회원가입 API로 계정 생성
+curl -X POST http://localhost:3000/api/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@example.com","password":"yourpassword","name":"관리자"}'
+
+# 2. 데이터베이스에서 역할 변경
+npx wrangler d1 execute webapp-production --local \
+  --command="UPDATE users SET role='admin' WHERE email='admin@example.com'"
+```
+
+**2. 마이그레이션 파일 수정:**
+`migrations/0002_add_admin_role.sql` 파일에서 이메일/비밀번호 변경
+
+---
 
 ### 🎨 프론트엔드 UI (신규)
 
@@ -822,7 +1058,18 @@ curl http://localhost:3000/api/health
 
 ## 변경 이력
 
-### v4.7 (2026-01-23) 🌳✨
+### v5.1 (2026-01-26) 🔐✨
+- 🔐 관리자 페이지 시스템 추가
+- 🎨 대시보드 통계 및 차트 시각화
+- 👥 사용자 관리 (목록/상세/삭제/역할변경)
+- 📚 사주 기록 관리 (목록/상세/삭제)
+- ⚙️ 시스템 관리 (DB 정보/테이블 목록)
+- 🔒 JWT + RBAC 보안 시스템
+- 🎯 role 컬럼 추가 (user/admin)
+- 📊 Chart.js 차트 통합
+- 🚀 완전한 관리자 대시보드 UI
+
+### v5.0 (2026-01-23) 🎉✨
 - 🌳 일간(日干) 기반 성격 분석 30줄 이상 확장
 - 📝 갑목, 을목, 병화, 정화, 무토, 기토, 경금, 신금, 임수, 계수 각 30줄 이상 상세 분석
 - 🎯 analyzePersonality 함수: 1줄 → 30줄 이상 깊이 있는 분석
