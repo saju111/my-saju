@@ -460,20 +460,356 @@ app.get('/', (c) => {
             margin-top: 4px;
           }
           
+          /* 헤더 스타일 */
+          .main-header .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+          }
+          
+          .main-header .header-left {
+            flex: 1;
+          }
+          
+          .main-header .header-right {
+            flex: 1;
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+          }
+          
+          .main-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: #1f2937;
+            margin: 0;
+            letter-spacing: -0.5px;
+          }
+          
+          .main-subtitle {
+            color: #6b7280;
+            font-size: 13px;
+            margin: 0;
+            font-weight: 500;
+          }
+          
+          .auth-buttons, .user-buttons {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+          }
+          
+          .user-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+          }
+          
+          .user-name-display {
+            color: #374151;
+            font-weight: 600;
+            font-size: 14px;
+          }
+          
+          .btn-primary {
+            background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            box-shadow: 0 2px 4px rgba(124, 58, 237, 0.3);
+            font-size: 14px;
+          }
+          
+          .btn-secondary {
+            background: white;
+            color: #7c3aed;
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: 2px solid #7c3aed;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            font-size: 14px;
+          }
+          
+          .btn-outline {
+            background: white;
+            color: #7c3aed;
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: 2px solid #7c3aed;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s;
+          }
+          
+          .btn-gray {
+            background: #6b7280;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            transition: all 0.2s;
+          }
+          
+          .btn-show-input {
+            background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            box-shadow: 0 4px 6px rgba(124, 58, 237, 0.3);
+            transition: transform 0.2s;
+            margin-top: 8px;
+          }
+          
+          .btn-show-input:hover {
+            transform: scale(1.05);
+          }
+          
+          /* 히어로 섹션 스타일 */
+          .hero-section {
+            background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+            color: white;
+            text-align: center;
+            padding: 48px 24px;
+            margin-bottom: 24px;
+          }
+          
+          .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+          }
+          
+          .hero-title {
+            font-size: 32px;
+            font-weight: 800;
+            margin-bottom: 16px;
+            letter-spacing: -1px;
+          }
+          
+          .hero-subtitle {
+            font-size: 18px;
+            opacity: 0.95;
+            margin-bottom: 24px;
+            line-height: 1.6;
+          }
+          
+          .hero-stats {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 32px;
+          }
+          
+          .stat-item {
+            background: rgba(255,255,255,0.2);
+            padding: 12px 20px;
+            border-radius: 8px;
+            backdrop-filter: blur(10px);
+          }
+          
+          /* 특징 그리드 */
+          .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+          }
+          
+          .feature-card {
+            text-align: center;
+            padding: 24px;
+            border: 2px solid #e5e7eb;
+            border-radius: 16px;
+            background: white;
+            transition: all 0.3s;
+          }
+          
+          .feature-card:hover {
+            border-color: #7c3aed;
+            transform: translateY(-4px);
+          }
+          
+          .feature-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+          }
+          
+          .feature-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #1f2937;
+          }
+          
+          .feature-description {
+            color: #6b7280;
+            font-size: 14px;
+            line-height: 1.5;
+          }
+          
           /* 반응형 */
           @media (max-width: 768px) {
+            body {
+              padding: 0;
+            }
+            
+            .container-wrapper {
+              padding: 12px;
+            }
+            
+            .card {
+              padding: 16px;
+              border-radius: 8px;
+              margin-bottom: 16px;
+            }
+            
+            /* 헤더 모바일 */
+            .main-header .header-content {
+              flex-direction: column;
+              gap: 12px;
+            }
+            
+            .main-header .header-left,
+            .main-header .header-right {
+              flex: unset;
+              width: 100%;
+              text-align: center;
+            }
+            
+            .main-header .header-left > div {
+              justify-content: center;
+            }
+            
+            .main-header .header-right {
+              align-items: center;
+            }
+            
+            .main-title {
+              font-size: 20px;
+            }
+            
+            .main-subtitle {
+              font-size: 12px;
+            }
+            
+            .auth-buttons, .user-buttons {
+              flex-wrap: wrap;
+              justify-content: center;
+            }
+            
+            .user-info {
+              align-items: center;
+              width: 100%;
+            }
+            
+            .btn-primary, .btn-secondary, .btn-outline, .btn-gray {
+              padding: 8px 16px;
+              font-size: 13px;
+            }
+            
+            .btn-text {
+              display: none;
+            }
+            
+            .btn-show-input {
+              width: 100%;
+              padding: 10px 16px;
+              font-size: 14px;
+            }
+            
+            /* 히어로 모바일 */
+            .hero-section {
+              padding: 32px 20px;
+            }
+            
+            .hero-title {
+              font-size: 24px;
+            }
+            
+            .hero-subtitle {
+              font-size: 15px;
+            }
+            
+            .hero-stats {
+              gap: 8px;
+            }
+            
+            .stat-item {
+              padding: 10px 16px;
+              font-size: 13px;
+            }
+            
+            /* 특징 그리드 모바일 */
+            .features-grid {
+              grid-template-columns: 1fr;
+              gap: 12px;
+            }
+            
+            .feature-card {
+              padding: 20px;
+            }
+            
+            .feature-icon {
+              width: 48px;
+              height: 48px;
+            }
+            
+            .feature-icon i {
+              font-size: 24px !important;
+            }
+            
+            .feature-title {
+              font-size: 16px;
+            }
+            
+            .feature-description {
+              font-size: 13px;
+            }
+            
+            .tab-container {
+              border-radius: 8px;
+            }
+            
+            .tab-nav {
+              overflow-x: auto;
+              -webkit-overflow-scrolling: touch;
+            }
+            
             .tab-btn {
               font-size: 12px;
               padding: 12px 8px;
+              min-width: 100px;
+              white-space: nowrap;
+            }
+            
+            .tab-content {
+              padding: 16px;
             }
             
             .grid-2 {
               grid-template-columns: 1fr;
-            }
-            
-            #showInputBtn {
-              padding: 8px 12px !important;
-              font-size: 13px !important;
             }
             
             .card > div:first-child {
@@ -484,6 +820,94 @@ app.get('/', (c) => {
               flex: 1 !important;
               text-align: center !important;
               margin: 8px 0;
+            }
+            
+            /* 사주 테이블 모바일 */
+            .saju-table {
+              font-size: 12px;
+              overflow-x: auto;
+              display: block;
+            }
+            
+            .saju-table th,
+            .saju-table td {
+              padding: 8px 6px;
+              font-size: 14px;
+            }
+            
+            .saju-table td {
+              font-size: 20px;
+            }
+            
+            /* 섹션 타이틀 */
+            .section-title {
+              font-size: 18px;
+            }
+            
+            .sub-title {
+              font-size: 15px;
+            }
+            
+            /* 인포 박스 */
+            .info-box {
+              padding: 12px;
+              margin: 12px 0;
+            }
+            
+            /* 태그 */
+            .tag {
+              font-size: 12px;
+              padding: 3px 10px;
+            }
+            
+            /* 모달 */
+            .modal-content {
+              width: 95% !important;
+              max-width: 95% !important;
+              margin: 20px auto !important;
+            }
+            
+            /* 폼 요소 */
+            input, select, button {
+              font-size: 16px !important; /* iOS 줌 방지 */
+            }
+            
+            /* 헤더 */
+            h1 {
+              font-size: 24px !important;
+            }
+            
+            h2 {
+              font-size: 20px !important;
+            }
+            
+            h3 {
+              font-size: 18px !important;
+            }
+          }
+          
+          /* 작은 모바일 (480px 이하) */
+          @media (max-width: 480px) {
+            .container-wrapper {
+              padding: 8px;
+            }
+            
+            .card {
+              padding: 12px;
+            }
+            
+            .tab-btn {
+              font-size: 11px;
+              padding: 10px 6px;
+              min-width: 80px;
+            }
+            
+            .saju-table td {
+              font-size: 16px;
+            }
+            
+            .section-title {
+              font-size: 16px;
             }
           }
         </style>
@@ -590,81 +1014,81 @@ app.get('/', (c) => {
 
         <div class="container-wrapper">
             <!-- 헤더 -->
-            <div class="card" style="margin-bottom: 20px; background: linear-gradient(135deg, rgba(124, 58, 237, 0.05) 0%, rgba(168, 85, 247, 0.05) 100%);">
-                <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <div style="flex: 1;">
+            <div class="card main-header" style="margin-bottom: 20px; background: linear-gradient(135deg, rgba(124, 58, 237, 0.05) 0%, rgba(168, 85, 247, 0.05) 100%);">
+                <div class="header-content">
+                    <div class="header-left">
                         <div style="display: flex; align-items: center; gap: 12px;">
                             <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 6px rgba(124, 58, 237, 0.3);">
                                 <i class="fas fa-yin-yang" style="color: white; font-size: 24px;"></i>
                             </div>
                             <div>
-                                <h1 style="font-size: 24px; font-weight: 800; color: #1f2937; margin: 0; letter-spacing: -0.5px;">
+                                <h1 class="main-title">
                                     사주 명리학 v5.0
                                 </h1>
-                                <p style="color: #6b7280; font-size: 13px; margin: 0; font-weight: 500;">
+                                <p class="main-subtitle">
                                     <i class="fas fa-sparkles mr-1" style="color: #a855f7;"></i>AI 기반 종합 사주 풀이
                                 </p>
                             </div>
                         </div>
                     </div>
-                    <div style="flex: 1; text-align: right;">
+                    <div class="header-right">
                         <!-- 로그인 전 -->
-                        <div id="authButtons" style="display: flex; gap: 8px; justify-content: flex-end;">
-                            <button id="loginBtn" style="background: white; color: #7c3aed; padding: 10px 20px; border-radius: 8px; border: 2px solid #7c3aed; cursor: pointer; font-weight: 600; transition: all 0.2s; font-size: 14px;">
+                        <div id="authButtons" class="auth-buttons">
+                            <button id="loginBtn" class="btn-secondary">
                                 <i class="fas fa-sign-in-alt mr-1"></i>
-                                로그인
+                                <span class="btn-text">로그인</span>
                             </button>
-                            <button id="registerBtn" style="background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); color: white; padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; transition: all 0.2s; box-shadow: 0 2px 4px rgba(124, 58, 237, 0.3); font-size: 14px;">
+                            <button id="registerBtn" class="btn-primary">
                                 <i class="fas fa-user-plus mr-1"></i>
-                                회원가입
+                                <span class="btn-text">회원가입</span>
                             </button>
                         </div>
                         <!-- 로그인 후 -->
-                        <div id="userInfo" style="display: none; flex-direction: column; align-items: flex-end; gap: 8px;">
-                            <div style="color: #374151; font-weight: 600; font-size: 14px;">
+                        <div id="userInfo" class="user-info" style="display: none;">
+                            <div class="user-name-display">
                                 <i class="fas fa-user-circle mr-1" style="color: #7c3aed;"></i>
                                 <span id="userName"></span>님
                             </div>
-                            <div style="display: flex; gap: 8px;">
-                                <button id="mySajuBtn" style="background: white; color: #7c3aed; padding: 8px 16px; border-radius: 8px; border: 2px solid #7c3aed; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.2s;">
+                            <div class="user-buttons">
+                                <button id="mySajuBtn" class="btn-outline">
                                     <i class="fas fa-list mr-1"></i>
-                                    내 사주
+                                    <span class="btn-text">내 사주</span>
                                 </button>
-                                <button id="logoutBtn" style="background: #6b7280; color: white; padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.2s;">
+                                <button id="logoutBtn" class="btn-gray">
                                     <i class="fas fa-sign-out-alt mr-1"></i>
-                                    로그아웃
+                                    <span class="btn-text">로그아웃</span>
                                 </button>
                             </div>
                         </div>
                         <!-- 다시 사주보기 버튼 -->
-                        <button id="showInputBtn" style="display: none; background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); color: white; padding: 12px 24px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; box-shadow: 0 4px 6px rgba(124, 58, 237, 0.3); transition: transform 0.2s; margin-top: 8px;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                        <button id="showInputBtn" class="btn-show-input" style="display: none;">
                             <i class="fas fa-edit mr-2"></i>
-                            다시 사주보기
+                            <span class="btn-text">다시 사주보기</span>
                         </button>
                     </div>
                 </div>
             </div>
 
             <!-- 히어로 섹션 -->
-            <div class="card" style="background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); color: white; text-align: center; padding: 48px 24px; margin-bottom: 24px;">
-                <div style="max-width: 800px; margin: 0 auto;">
-                    <h2 style="font-size: 32px; font-weight: 800; margin-bottom: 16px; letter-spacing: -1px;">
+            <div class="card hero-section">
+                <div class="hero-content">
+                    <h2 class="hero-title">
                         🔮 AI 기반 정밀 사주 분석
                     </h2>
-                    <p style="font-size: 18px; opacity: 0.95; margin-bottom: 24px; line-height: 1.6;">
+                    <p class="hero-subtitle">
                         전통 명리학과 현대 AI 기술의 만남<br>
                         당신의 운명을 8개의 심층 분석으로 풀어드립니다
                     </p>
-                    <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 32px;">
-                        <div style="background: rgba(255,255,255,0.2); padding: 12px 20px; border-radius: 8px; backdrop-filter: blur(10px);">
+                    <div class="hero-stats">
+                        <div class="stat-item">
                             <i class="fas fa-user-check mr-2"></i>
                             <strong>1,000+</strong> 사용자
                         </div>
-                        <div style="background: rgba(255,255,255,0.2); padding: 12px 20px; border-radius: 8px; backdrop-filter: blur(10px);">
+                        <div class="stat-item">
                             <i class="fas fa-chart-line mr-2"></i>
                             <strong>8개</strong> 분석 탭
                         </div>
-                        <div style="background: rgba(255,255,255,0.2); padding: 12px 20px; border-radius: 8px; backdrop-filter: blur(10px);">
+                        <div class="stat-item">
                             <i class="fas fa-star mr-2"></i>
                             <strong>100%</strong> 무료
                         </div>
@@ -673,22 +1097,36 @@ app.get('/', (c) => {
             </div>
 
             <!-- 특징 섹션 -->
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-bottom: 24px;">
-                <div class="card" style="text-align: center; padding: 24px; border: 2px solid #e5e7eb; transition: all 0.3s;" onmouseover="this.style.borderColor='#7c3aed'; this.style.transform='translateY(-4px)'" onmouseout="this.style.borderColor='#e5e7eb'; this.style.transform='translateY(0)'">
-                    <div style="width: 56px; height: 56px; background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; box-shadow: 0 4px 6px rgba(124, 58, 237, 0.3);">
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); box-shadow: 0 4px 6px rgba(124, 58, 237, 0.3);">
                         <i class="fas fa-yin-yang" style="color: white; font-size: 28px;"></i>
                     </div>
-                    <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px; color: #1f2937;">사주 팔자</h3>
-                    <p style="color: #6b7280; font-size: 14px; line-height: 1.5;">천간지지 기반<br>정밀 분석</p>
+                    <h3 class="feature-title">사주 팔자</h3>
+                    <p class="feature-description">천간지지 기반<br>정밀 분석</p>
                 </div>
-                <div class="card" style="text-align: center; padding: 24px; border: 2px solid #e5e7eb; transition: all 0.3s;" onmouseover="this.style.borderColor='#7c3aed'; this.style.transform='translateY(-4px)'" onmouseout="this.style.borderColor='#e5e7eb'; this.style.transform='translateY(0)'">
-                    <div style="width: 56px; height: 56px; background: linear-gradient(135deg, #10b981 0%, #34d399 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3);">
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #10b981 0%, #34d399 100%); box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3);">
                         <i class="fas fa-chart-pie" style="color: white; font-size: 28px;"></i>
                     </div>
-                    <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px; color: #1f2937;">오행 분석</h3>
-                    <p style="color: #6b7280; font-size: 14px; line-height: 1.5;">목화토금수<br>균형 분석</p>
+                    <h3 class="feature-title">오행 분석</h3>
+                    <p class="feature-description">목화토금수<br>균형 분석</p>
                 </div>
-                <div class="card" style="text-align: center; padding: 24px; border: 2px solid #e5e7eb; transition: all 0.3s;" onmouseover="this.style.borderColor='#7c3aed'; this.style.transform='translateY(-4px)'" onmouseout="this.style.borderColor='#e5e7eb'; this.style.transform='translateY(0)'">
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%); box-shadow: 0 4px 6px rgba(245, 158, 11, 0.3);">
+                        <i class="fas fa-star" style="color: white; font-size: 28px;"></i>
+                    </div>
+                    <h3 class="feature-title">십성 분석</h3>
+                    <p class="feature-description">비견, 식신 등<br>관계 분석</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon" style="background: linear-gradient(135deg, #ef4444 0%, #f87171 100%); box-shadow: 0 4px 6px rgba(239, 68, 68, 0.3);">
+                        <i class="fas fa-clock" style="color: white; font-size: 28px;"></i>
+                    </div>
+                    <h3 class="feature-title">대운 분석</h3>
+                    <p class="feature-description">10년 단위<br>운세 분석</p>
+                </div>
+            </div>
                     <div style="width: 56px; height: 56px; background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; box-shadow: 0 4px 6px rgba(245, 158, 11, 0.3);">
                         <i class="fas fa-heart" style="color: white; font-size: 28px;"></i>
                     </div>
