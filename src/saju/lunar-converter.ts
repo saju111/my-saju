@@ -13,6 +13,36 @@ interface LunarToSolarResult {
 }
 
 /**
+ * 해당 년도 음력 1월 1일(설날)이 양력으로 몇 번째 날인지 계산
+ */
+function getLunarNewYearOffset(year: number): number {
+  const lunarNewYear = LUNAR_NEW_YEAR_DATES[year];
+  if (!lunarNewYear) {
+    return 0; // 데이터 없으면 0 반환
+  }
+  
+  // 1월 1일부터 설날까지의 일수 계산
+  const daysInMonths = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (isLeapYear(year)) {
+    daysInMonths[1] = 29; // 윤년이면 2월은 29일
+  }
+  
+  let dayOfYear = lunarNewYear.day;
+  for (let i = 0; i < lunarNewYear.month - 1; i++) {
+    dayOfYear += daysInMonths[i];
+  }
+  
+  return dayOfYear;
+}
+
+/**
+ * 윤년 판별
+ */
+function isLeapYear(year: number): boolean {
+  return (year % 4 === 0 && year % 100 !== 0) || (year % 400 === 0);
+}
+
+/**
  * 양력을 음력으로 변환 (실제 데이터 기반)
  */
 export function solarToLunar(

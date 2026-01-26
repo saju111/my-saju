@@ -23,6 +23,8 @@ api.use('/*', cors());
 api.post('/calculate', async (c) => {
   try {
     const body = await c.req.json();
+    console.log('[API] /calculate 요청 받음:', JSON.stringify(body));
+    
     const { 
       name,
       gender,
@@ -37,6 +39,7 @@ api.post('/calculate', async (c) => {
     
     // 기본 입력 검증
     if (!year || !month || !day || (hour === undefined && timeType === undefined)) {
+      console.log('[API] 입력 검증 실패:', { year, month, day, hour, timeType });
       return c.json({ error: '생년월일시를 모두 입력해주세요.' }, 400);
     }
     
@@ -64,8 +67,11 @@ api.post('/calculate', async (c) => {
     const originalDay = dayNum;
     
     if (isNaN(yearNum) || isNaN(monthNum) || isNaN(dayNum) || (isNaN(hourNum) && hourNum !== -1)) {
+      console.log('[API] 날짜 형식 오류:', { yearNum, monthNum, dayNum, hourNum });
       return c.json({ error: '올바른 날짜를 입력해주세요.' }, 400);
     }
+    
+    console.log('[API] 파싱 완료:', { yearNum, monthNum, dayNum, hourNum, calendarType });
     
     // 음력인 경우 양력으로 변환
     let inputCalendarType = calendarType || 'solar';
@@ -74,8 +80,11 @@ api.post('/calculate', async (c) => {
     let solarDay = dayNum;
     
     if (calendarType === 'lunar') {
+      console.log('[API] 음력 변환 시도:', { yearNum, monthNum, dayNum, isLeapMonth });
       const solarDate = lunarToSolar(yearNum, monthNum, dayNum, isLeapMonth === true);
+      console.log('[API] 음력 변환 결과:', solarDate);
       if (!solarDate.isValid) {
+        console.log('[API] 음력 변환 실패!');
         return c.json({ error: '음력 날짜 변환에 실패했습니다. 날짜를 확인해주세요.' }, 400);
       }
       // 변환된 양력 날짜 사용
