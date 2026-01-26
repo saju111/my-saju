@@ -57,7 +57,7 @@ export const BRANCH_ELEMENTS: { [key: string]: string } = {
 
 export const FIVE_ELEMENTS = { ...STEM_ELEMENTS, ...BRANCH_ELEMENTS };
 
-// 음양
+// 음양 (한글)
 export const STEM_YIN_YANG: { [key: string]: string } = {
   '갑': '양', '을': '음',
   '병': '양', '정': '음',
@@ -75,7 +75,30 @@ export const BRANCH_YIN_YANG: { [key: string]: string } = {
   '술': '양', '해': '음'
 };
 
-export const YIN_YANG = { ...STEM_YIN_YANG, ...BRANCH_YIN_YANG };
+// 음양 (한자)
+export const STEM_YIN_YANG_HANJA: { [key: string]: string } = {
+  '甲': '양', '乙': '음',
+  '丙': '양', '丁': '음',
+  '戊': '양', '己': '음',
+  '庚': '양', '辛': '음',
+  '壬': '양', '癸': '음'
+};
+
+export const BRANCH_YIN_YANG_HANJA: { [key: string]: string } = {
+  '子': '양', '丑': '음',
+  '寅': '양', '卯': '음',
+  '辰': '양', '巳': '음',
+  '午': '음', '未': '음',  // 午는 음화 (丁火)
+  '申': '양', '酉': '음',
+  '戌': '양', '亥': '음'
+};
+
+export const YIN_YANG = { 
+  ...STEM_YIN_YANG, 
+  ...BRANCH_YIN_YANG,
+  ...STEM_YIN_YANG_HANJA,
+  ...BRANCH_YIN_YANG_HANJA
+};
 
 // 십성 (十星) 명칭
 export const TEN_GODS_NAMES = {

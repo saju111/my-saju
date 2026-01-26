@@ -1607,17 +1607,20 @@ app.get('/', (c) => {
                                         <div style="margin-bottom: 8px;">
                                             <strong>🌙 음력 (입력):</strong> \${personalInfo.inputDate.year}년 \${personalInfo.inputDate.month}월 \${personalInfo.inputDate.day}일\${personalInfo.inputDate.isLeapMonth ? ' (윤달)' : ''}
                                             <span style="margin-left: 12px;">
-                                                <strong>🕐 시간:</strong> \${personalInfo.inputDate.hour === -1 ? '모름' : personalInfo.inputDate.timeBranch}
+                                                <strong>🕐 시간:</strong> \${personalInfo.inputDate.hour === -1 ? '모름' : personalInfo.inputDate.hour + '시 (' + personalInfo.inputDate.timeBranch + ')'}
                                             </span>
                                         </div>
                                         <div>
                                             <strong>📅 양력 (변환):</strong> \${personalInfo.solarDate.year}년 \${personalInfo.solarDate.month}월 \${personalInfo.solarDate.day}일
+                                            <span style="margin-left: 12px;">
+                                                <strong>🕐 시간:</strong> \${personalInfo.solarDate.hour === -1 ? '모름' : personalInfo.solarDate.hour + '시 (' + personalInfo.solarDate.timeBranch + ')'}
+                                            </span>
                                         </div>
                                     \` : \`
                                         <div style="margin-bottom: 8px;">
                                             <strong>📅 양력 (입력):</strong> \${personalInfo.solarDate.year}년 \${personalInfo.solarDate.month}월 \${personalInfo.solarDate.day}일
                                             <span style="margin-left: 12px;">
-                                                <strong>🕐 시간:</strong> \${personalInfo.solarDate.hour === -1 ? '모름' : personalInfo.solarDate.timeBranch}
+                                                <strong>🕐 시간:</strong> \${personalInfo.solarDate.hour === -1 ? '모름' : personalInfo.solarDate.hour + '시 (' + personalInfo.solarDate.timeBranch + ')'}
                                             </span>
                                         </div>
                                         <div>
@@ -1627,6 +1630,9 @@ app.get('/', (c) => {
                                                 personalInfo.lunarDate.day + '일' + 
                                                 (personalInfo.lunarDate.isLeapMonth ? ' (윤달)' : '') : 
                                                 '정보 없음'}
+                                            <span style="margin-left: 12px;">
+                                                <strong>🕐 시간:</strong> \${personalInfo.lunarDate && personalInfo.lunarDate.hour !== undefined && personalInfo.lunarDate.hour !== -1 ? personalInfo.lunarDate.hour + '시 (' + personalInfo.lunarDate.timeBranch + ')' : '모름'}
+                                            </span>
                                         </div>
                                     \`}
                                 </div>
