@@ -1338,6 +1338,29 @@ app.get('/', (c) => {
                 return yinYang[char] || '';
             }
             
+            // 한자 → 한글 변환
+            function toHangul(char) {
+                const hanjaToHangul = {
+                    // 천간
+                    '甲': '갑', '乙': '을', '丙': '병', '丁': '정', '戊': '무',
+                    '己': '기', '庚': '경', '辛': '신', '壬': '임', '癸': '계',
+                    // 지지
+                    '子': '자', '丑': '축', '寅': '인', '卯': '묘',
+                    '辰': '진', '巳': '사', '午': '오', '未': '미',
+                    '申': '신', '酉': '유', '戌': '술', '亥': '해'
+                };
+                return hanjaToHangul[char] || char;
+            }
+            
+            // 사주 표시 (한자 + 한글)
+            function formatSaju(hanja) {
+                if (!hanja || hanja === '?' || hanja === '시간모름') {
+                    return hanja || '?';
+                }
+                const hangul = Array.from(hanja).map(c => toHangul(c)).join('');
+                return hanja + '<br><span style="font-size: 14px; color: #6b7280;">(' + hangul + ')</span>';
+            }
+            
             // 십성 색상 가져오기
             function getTenGodColor(tenGod) {
                 const colors = {
@@ -1596,26 +1619,26 @@ app.get('/', (c) => {
                                         <tr>
                                             <th style="padding: 8px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 13px;">천간</th>
                                             <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center;">
-                                                <div style="font-size: 32px; font-weight: bold;" class="\${getElementClass(saju.hourStem)}">
-                                                    \${saju.hourStem || '?'}
+                                                <div style="font-size: 28px; font-weight: bold; line-height: 1.2;" class="\${getElementClass(saju.hourStem)}">
+                                                    \${formatSaju(saju.hourStem)}
                                                 </div>
                                                 <div style="font-size: 11px; color: #9ca3af; margin-top: 4px;">\${getElementSymbol(saju.hourStem)}</div>
                                             </td>
                                             <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center; background: #fef3c7;">
-                                                <div style="font-size: 32px; font-weight: bold;" class="\${getElementClass(saju.dayStem)}">
-                                                    \${saju.dayStem}
+                                                <div style="font-size: 28px; font-weight: bold; line-height: 1.2;" class="\${getElementClass(saju.dayStem)}">
+                                                    \${formatSaju(saju.dayStem)}
                                                 </div>
                                                 <div style="font-size: 11px; color: #9ca3af; margin-top: 4px;">\${getElementSymbol(saju.dayStem)}</div>
                                             </td>
                                             <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center;">
-                                                <div style="font-size: 32px; font-weight: bold;" class="\${getElementClass(saju.monthStem)}">
-                                                    \${saju.monthStem}
+                                                <div style="font-size: 28px; font-weight: bold; line-height: 1.2;" class="\${getElementClass(saju.monthStem)}">
+                                                    \${formatSaju(saju.monthStem)}
                                                 </div>
                                                 <div style="font-size: 11px; color: #9ca3af; margin-top: 4px;">\${getElementSymbol(saju.monthStem)}</div>
                                             </td>
                                             <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center;">
-                                                <div style="font-size: 32px; font-weight: bold;" class="\${getElementClass(saju.yearStem)}">
-                                                    \${saju.yearStem}
+                                                <div style="font-size: 28px; font-weight: bold; line-height: 1.2;" class="\${getElementClass(saju.yearStem)}">
+                                                    \${formatSaju(saju.yearStem)}
                                                 </div>
                                                 <div style="font-size: 11px; color: #9ca3af; margin-top: 4px;">\${getElementSymbol(saju.yearStem)}</div>
                                             </td>
@@ -1640,26 +1663,26 @@ app.get('/', (c) => {
                                         <tr>
                                             <th style="padding: 8px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 13px;">지지</th>
                                             <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center;">
-                                                <div style="font-size: 32px; font-weight: bold;" class="\${getElementClass(saju.hourBranch)}">
-                                                    \${saju.hourBranch || '?'}
+                                                <div style="font-size: 28px; font-weight: bold; line-height: 1.2;" class="\${getElementClass(saju.hourBranch)}">
+                                                    \${formatSaju(saju.hourBranch)}
                                                 </div>
                                                 <div style="font-size: 11px; color: #9ca3af; margin-top: 4px;">\${getElementSymbol(saju.hourBranch)}</div>
                                             </td>
                                             <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center; background: #fef3c7;">
-                                                <div style="font-size: 32px; font-weight: bold;" class="\${getElementClass(saju.dayBranch)}">
-                                                    \${saju.dayBranch}
+                                                <div style="font-size: 28px; font-weight: bold; line-height: 1.2;" class="\${getElementClass(saju.dayBranch)}">
+                                                    \${formatSaju(saju.dayBranch)}
                                                 </div>
                                                 <div style="font-size: 11px; color: #9ca3af; margin-top: 4px;">\${getElementSymbol(saju.dayBranch)}</div>
                                             </td>
                                             <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center;">
-                                                <div style="font-size: 32px; font-weight: bold;" class="\${getElementClass(saju.monthBranch)}">
-                                                    \${saju.monthBranch}
+                                                <div style="font-size: 28px; font-weight: bold; line-height: 1.2;" class="\${getElementClass(saju.monthBranch)}">
+                                                    \${formatSaju(saju.monthBranch)}
                                                 </div>
                                                 <div style="font-size: 11px; color: #9ca3af; margin-top: 4px;">\${getElementSymbol(saju.monthBranch)}</div>
                                             </td>
                                             <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center;">
-                                                <div style="font-size: 32px; font-weight: bold;" class="\${getElementClass(saju.yearBranch)}">
-                                                    \${saju.yearBranch}
+                                                <div style="font-size: 28px; font-weight: bold; line-height: 1.2;" class="\${getElementClass(saju.yearBranch)}">
+                                                    \${formatSaju(saju.yearBranch)}
                                                 </div>
                                                 <div style="font-size: 11px; color: #9ca3af; margin-top: 4px;">\${getElementSymbol(saju.yearBranch)}</div>
                                             </td>
