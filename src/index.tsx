@@ -2763,18 +2763,166 @@ app.get('/admin', (c) => {
         <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
         <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
         <style>
-            .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 250px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); overflow-y: auto; }
-            .main-content { margin-left: 250px; min-height: 100vh; background: #f3f4f6; }
-            .sidebar-link { display: flex; align-items: center; padding: 12px 20px; color: white; transition: background 0.3s; }
-            .sidebar-link:hover, .sidebar-link.active { background: rgba(255,255,255,0.2); }
-            .card { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
-            .stat-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
-            .table-row:hover { background: #f9fafb; }
+            /* 기본 스타일 */
+            body { 
+                margin: 0;
+                padding: 0;
+                overflow-x: hidden;
+            }
+            
+            /* 사이드바 - 데스크탑 */
+            .sidebar { 
+                position: fixed; 
+                left: 0; 
+                top: 0; 
+                bottom: 0; 
+                width: 250px; 
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                overflow-y: auto;
+                z-index: 1000;
+                transition: transform 0.3s ease-in-out;
+            }
+            
+            /* 사이드바 - 모바일 (기본 숨김) */
+            @media (max-width: 768px) {
+                .sidebar {
+                    transform: translateX(-100%);
+                }
+                .sidebar.active {
+                    transform: translateX(0);
+                }
+            }
+            
+            /* 메인 콘텐츠 */
+            .main-content { 
+                margin-left: 250px; 
+                min-height: 100vh; 
+                background: #f3f4f6;
+                transition: margin-left 0.3s ease-in-out;
+            }
+            
+            @media (max-width: 768px) {
+                .main-content {
+                    margin-left: 0;
+                }
+            }
+            
+            /* 모바일 헤더 */
+            .mobile-header {
+                display: none;
+                position: sticky;
+                top: 0;
+                z-index: 999;
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                padding: 16px;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            }
+            
+            @media (max-width: 768px) {
+                .mobile-header {
+                    display: flex;
+                    justify-content: space-between;
+                    align-items: center;
+                }
+            }
+            
+            /* 오버레이 */
+            .sidebar-overlay {
+                display: none;
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: rgba(0,0,0,0.5);
+                z-index: 999;
+            }
+            
+            @media (max-width: 768px) {
+                .sidebar-overlay.active {
+                    display: block;
+                }
+            }
+            
+            .sidebar-link { 
+                display: flex; 
+                align-items: center; 
+                padding: 12px 20px; 
+                color: white; 
+                transition: background 0.3s;
+                cursor: pointer;
+            }
+            .sidebar-link:hover, .sidebar-link.active { 
+                background: rgba(255,255,255,0.2); 
+            }
+            .card { 
+                background: white; 
+                border-radius: 8px; 
+                padding: 20px; 
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1); 
+            }
+            
+            @media (max-width: 768px) {
+                .card {
+                    padding: 16px;
+                }
+            }
+            
+            .stat-card { 
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); 
+                color: white; 
+            }
+            .table-row:hover { 
+                background: #f9fafb; 
+            }
+            
+            /* 테이블 반응형 */
+            @media (max-width: 768px) {
+                .overflow-x-auto {
+                    overflow-x: auto;
+                    -webkit-overflow-scrolling: touch;
+                }
+                
+                table {
+                    min-width: 800px;
+                }
+                
+                .p-8 {
+                    padding: 16px !important;
+                }
+                
+                .text-3xl {
+                    font-size: 1.5rem !important;
+                }
+            }
+            
+            /* 햄버거 메뉴 버튼 */
+            .menu-button {
+                background: none;
+                border: none;
+                color: white;
+                font-size: 24px;
+                cursor: pointer;
+                padding: 8px;
+            }
         </style>
     </head>
     <body>
+        <!-- 모바일 헤더 -->
+        <div class="mobile-header">
+            <button class="menu-button" onclick="toggleSidebar()">
+                <i class="fas fa-bars"></i>
+            </button>
+            <h1 class="text-xl font-bold">관리자</h1>
+            <div style="width: 40px;"></div>
+        </div>
+        
+        <!-- 사이드바 오버레이 -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+        
         <!-- 사이드바 -->
-        <div class="sidebar text-white">
+        <div class="sidebar text-white" id="sidebar">
             <div class="p-6 border-b border-white/20">
                 <h1 class="text-2xl font-bold">
                     <i class="fas fa-user-shield mr-2"></i>관리자
@@ -2982,6 +3130,14 @@ app.get('/admin', (c) => {
             let currentUsersPage = 1;
             let currentSajuPage = 1;
 
+            // 사이드바 토글 (모바일)
+            function toggleSidebar() {
+                const sidebar = document.getElementById('sidebar');
+                const overlay = document.getElementById('sidebarOverlay');
+                sidebar.classList.toggle('active');
+                overlay.classList.toggle('active');
+            }
+
             // 권한 확인
             function checkAuth() {
                 if (!token) {
@@ -3028,6 +3184,14 @@ app.get('/admin', (c) => {
                     link.classList.remove('active');
                 });
                 document.querySelector('[data-section="' + section + '"]').classList.add('active');
+
+                // 모바일에서 사이드바 닫기
+                if (window.innerWidth <= 768) {
+                    const sidebar = document.getElementById('sidebar');
+                    const overlay = document.getElementById('sidebarOverlay');
+                    sidebar.classList.remove('active');
+                    overlay.classList.remove('active');
+                }
 
                 if (section === 'dashboard') loadDashboard();
                 else if (section === 'users') loadUsers();
