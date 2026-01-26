@@ -226,7 +226,7 @@ export function analyzeElements(saju: SajuData): ElementAnalysis {
 }
 
 /**
- * 십성 이름 정규화 (七杀 → 편관 등)
+ * 십성 이름 정규화 (七杀 → 偏官 등)
  */
 function normalizeTenGodName(name: string): string {
   const mapping: { [key: string]: string } = {
@@ -236,6 +236,31 @@ function normalizeTenGodName(name: string): string {
     '劫財': '劫财'
   };
   return mapping[name] || name;
+}
+
+/**
+ * 한자 십성을 한글로 변환
+ */
+function tenGodHanjaToHangul(hanja: string): string {
+  const mapping: { [key: string]: string } = {
+    '比肩': '비견',
+    '劫财': '겁재',
+    '劫財': '겁재',
+    '食神': '식신',
+    '伤官': '상관',
+    '傷官': '상관',
+    '偏财': '편재',
+    '偏財': '편재',
+    '正财': '정재',
+    '正財': '정재',
+    '偏官': '편관',
+    '七杀': '편관',  // 칠살 → 편관
+    '七殺': '편관',
+    '正官': '정관',
+    '偏印': '편인',
+    '正印': '정인'
+  };
+  return mapping[hanja] || hanja;
 }
 
 /**
@@ -253,7 +278,8 @@ export function calculateTenGods(saju: SajuData): TenGods {
   if (saju.eightCharData) {
     const normalizeWithParens = (name: string) => {
       const normalized = normalizeTenGodName(name);
-      return normalized + '(' + normalized + ')';
+      const hangul = tenGodHanjaToHangul(normalized);
+      return hangul + '(' + normalized + ')';
     };
     
     return {
