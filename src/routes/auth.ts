@@ -98,11 +98,11 @@ auth.post('/login', async (c) => {
 
     const db = c.env.DB;
 
-    // 사용자 조회
+    // 사용자 조회 (role 포함)
     const user = await db
-      .prepare('SELECT id, email, password_hash, name FROM users WHERE email = ?')
+      .prepare('SELECT id, email, password_hash, name, role FROM users WHERE email = ?')
       .bind(email)
-      .first<{ id: number; email: string; password_hash: string; name: string | null }>();
+      .first<{ id: number; email: string; password_hash: string; name: string | null; role: string }>();
 
     if (!user) {
       return c.json({ error: '이메일 또는 비밀번호가 올바르지 않습니다.' }, 401);
@@ -114,12 +114,14 @@ auth.post('/login', async (c) => {
       return c.json({ error: '이메일 또는 비밀번호가 올바르지 않습니다.' }, 401);
     }
 
-    // JWT 토큰 생성
+    // JWT 토큰 생성 (role 포함)
     const jwtSecret = c.env.JWT_SECRET || 'default-secret-key-change-in-production';
     const token = await sign(
       {
+        userId: user.id,
         sub: user.id,
         email: user.email,
+        role: user.role || 'user',
         exp: Math.floor(Date.now() / 1000) + 60 * 60 * 24 * 7, // 7일
       },
       jwtSecret
@@ -133,6 +135,7 @@ auth.post('/login', async (c) => {
         id: user.id,
         email: user.email,
         name: user.name,
+        role: user.role || 'user',
       },
     });
   } catch (error) {

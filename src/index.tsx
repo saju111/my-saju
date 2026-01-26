@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import api from './routes/api';
 import auth from './routes/auth';
 import sajuStorage from './routes/saju-storage';
+import admin from './routes/admin';
 
 const app = new Hono();
 
@@ -9,6 +10,7 @@ const app = new Hono();
 app.route('/api', api);
 app.route('/api/auth', auth);
 app.route('/api/saju', sajuStorage);
+app.route('/api/admin', admin);
 
 // 회원가입 테스트 페이지
 app.get('/test_register', (c) => {
@@ -88,6 +90,113 @@ app.get('/test_register', (c) => {
                     \`;
                 }
             });
+        </script>
+    </body>
+    </html>
+  `);
+});
+
+// 관리자 로그인 페이지
+app.get('/admin/login', (c) => {
+  return c.html(`
+    <!DOCTYPE html>
+    <html lang="ko">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>관리자 로그인 - 사주 명리학</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+        <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
+    </head>
+    <body class="bg-gradient-to-br from-purple-600 to-blue-600 min-h-screen flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md">
+            <div class="text-center mb-8">
+                <i class="fas fa-user-shield text-6xl text-purple-600 mb-4"></i>
+                <h1 class="text-3xl font-bold text-gray-800">관리자 로그인</h1>
+                <p class="text-gray-600 mt-2">사주 명리학 관리 시스템</p>
+            </div>
+
+            <form id="loginForm" class="space-y-6">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-envelope mr-2"></i>이메일
+                    </label>
+                    <input type="email" id="email" required
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent"
+                           placeholder="admin@saju.com">
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-lock mr-2"></i>비밀번호
+                    </label>
+                    <input type="password" id="password" required
+                           class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-600 focus:border-transparent"
+                           placeholder="••••••••">
+                </div>
+
+                <div id="errorMessage" class="hidden p-4 bg-red-100 border border-red-400 text-red-700 rounded-lg">
+                </div>
+
+                <button type="submit" id="loginBtn"
+                        class="w-full bg-purple-600 text-white py-3 rounded-lg font-semibold hover:bg-purple-700 transition-colors flex items-center justify-center">
+                    <i class="fas fa-sign-in-alt mr-2"></i>
+                    <span>로그인</span>
+                </button>
+            </form>
+
+            <div class="mt-6 text-center">
+                <a href="/" class="text-purple-600 hover:text-purple-800 text-sm">
+                    <i class="fas fa-arrow-left mr-1"></i>메인 페이지로 돌아가기
+                </a>
+            </div>
+        </div>
+
+        <script>
+            document.getElementById('loginForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                const errorDiv = document.getElementById('errorMessage');
+                const loginBtn = document.getElementById('loginBtn');
+                
+                errorDiv.classList.add('hidden');
+                loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>로그인 중...';
+                loginBtn.disabled = true;
+                
+                try {
+                    const response = await axios.post('/api/auth/login', {
+                        email: email,
+                        password: password
+                    });
+                    
+                    if (response.data.success && response.data.user.role === 'admin') {
+                        localStorage.setItem('adminToken', response.data.token);
+                        localStorage.setItem('adminUser', JSON.stringify(response.data.user));
+                        window.location.href = '/admin';
+                    } else if (response.data.success) {
+                        errorDiv.textContent = '관리자 권한이 없습니다.';
+                        errorDiv.classList.remove('hidden');
+                        loginBtn.innerHTML = '<i class="fas fa-sign-in-alt mr-2"></i>로그인';
+                        loginBtn.disabled = false;
+                    }
+                } catch (error) {
+                    errorDiv.textContent = error.response?.data?.error || '로그인에 실패했습니다.';
+                    errorDiv.classList.remove('hidden');
+                    loginBtn.innerHTML = '<i class="fas fa-sign-in-alt mr-2"></i>로그인';
+                    loginBtn.disabled = false;
+                }
+            });
+
+            // 이미 로그인되어 있으면 대시보드로 이동
+            if (localStorage.getItem('adminToken')) {
+                const user = JSON.parse(localStorage.getItem('adminUser') || '{}');
+                if (user.role === 'admin') {
+                    window.location.href = '/admin';
+                }
+            }
         </script>
     </body>
     </html>
@@ -2634,6 +2743,564 @@ app.get('/', (c) => {
             }
             
             }); // DOMContentLoaded 끝
+        </script>
+    </body>
+    </html>
+  `);
+});
+
+// 관리자 대시보드
+app.get('/admin', (c) => {
+  return c.html(`
+    <!DOCTYPE html>
+    <html lang="ko">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>관리자 대시보드 - 사주 명리학</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
+        <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+        <style>
+            .sidebar { position: fixed; left: 0; top: 0; bottom: 0; width: 250px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); overflow-y: auto; }
+            .main-content { margin-left: 250px; min-height: 100vh; background: #f3f4f6; }
+            .sidebar-link { display: flex; align-items: center; padding: 12px 20px; color: white; transition: background 0.3s; }
+            .sidebar-link:hover, .sidebar-link.active { background: rgba(255,255,255,0.2); }
+            .card { background: white; border-radius: 8px; padding: 20px; box-shadow: 0 2px 4px rgba(0,0,0,0.1); }
+            .stat-card { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; }
+            .table-row:hover { background: #f9fafb; }
+        </style>
+    </head>
+    <body>
+        <!-- 사이드바 -->
+        <div class="sidebar text-white">
+            <div class="p-6 border-b border-white/20">
+                <h1 class="text-2xl font-bold">
+                    <i class="fas fa-user-shield mr-2"></i>관리자
+                </h1>
+                <p class="text-sm mt-2 opacity-80" id="adminName">로딩 중...</p>
+            </div>
+            
+            <nav class="py-4">
+                <a href="#" onclick="showSection('dashboard')" class="sidebar-link active" data-section="dashboard">
+                    <i class="fas fa-chart-line w-6"></i>
+                    <span>대시보드</span>
+                </a>
+                <a href="#" onclick="showSection('users')" class="sidebar-link" data-section="users">
+                    <i class="fas fa-users w-6"></i>
+                    <span>사용자 관리</span>
+                </a>
+                <a href="#" onclick="showSection('saju')" class="sidebar-link" data-section="saju">
+                    <i class="fas fa-book w-6"></i>
+                    <span>사주 기록 관리</span>
+                </a>
+                <a href="#" onclick="showSection('system')" class="sidebar-link" data-section="system">
+                    <i class="fas fa-cog w-6"></i>
+                    <span>시스템 관리</span>
+                </a>
+            </nav>
+            
+            <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-white/20">
+                <button onclick="logout()" class="w-full bg-white/20 hover:bg-white/30 py-2 px-4 rounded transition">
+                    <i class="fas fa-sign-out-alt mr-2"></i>로그아웃
+                </button>
+                <a href="/" class="block text-center mt-2 text-sm opacity-80 hover:opacity-100">
+                    <i class="fas fa-home mr-1"></i>메인 페이지
+                </a>
+            </div>
+        </div>
+
+        <!-- 메인 콘텐츠 -->
+        <div class="main-content">
+            <!-- 대시보드 섹션 -->
+            <div id="section-dashboard" class="section">
+                <div class="p-8">
+                    <h2 class="text-3xl font-bold mb-6">
+                        <i class="fas fa-chart-line mr-2"></i>대시보드
+                    </h2>
+
+                    <!-- 통계 카드 -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="card stat-card">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm opacity-80">총 사용자</p>
+                                    <p class="text-3xl font-bold mt-2" id="totalUsers">-</p>
+                                </div>
+                                <i class="fas fa-users text-4xl opacity-50"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="card stat-card">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm opacity-80">총 사주 기록</p>
+                                    <p class="text-3xl font-bold mt-2" id="totalSaju">-</p>
+                                </div>
+                                <i class="fas fa-book text-4xl opacity-50"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="card stat-card">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm opacity-80">최근 가입자 (7일)</p>
+                                    <p class="text-3xl font-bold mt-2" id="recentUsers">-</p>
+                                </div>
+                                <i class="fas fa-user-plus text-4xl opacity-50"></i>
+                            </div>
+                        </div>
+                        
+                        <div class="card stat-card">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-sm opacity-80">최근 사주 (7일)</p>
+                                    <p class="text-3xl font-bold mt-2" id="recentSaju">-</p>
+                                </div>
+                                <i class="fas fa-calendar-plus text-4xl opacity-50"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 차트 -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div class="card">
+                            <h3 class="text-lg font-semibold mb-4">일별 가입자 추이 (최근 30일)</h3>
+                            <canvas id="usersChart"></canvas>
+                        </div>
+                        
+                        <div class="card">
+                            <h3 class="text-lg font-semibold mb-4">일별 사주 기록 추이 (최근 30일)</h3>
+                            <canvas id="sajuChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 사용자 관리 섹션 -->
+            <div id="section-users" class="section hidden">
+                <div class="p-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-3xl font-bold">
+                            <i class="fas fa-users mr-2"></i>사용자 관리
+                        </h2>
+                        <button onclick="loadUsers()" class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700">
+                            <i class="fas fa-sync-alt mr-2"></i>새로고침
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="border-b">
+                                        <th class="text-left p-3">ID</th>
+                                        <th class="text-left p-3">이메일</th>
+                                        <th class="text-left p-3">이름</th>
+                                        <th class="text-left p-3">역할</th>
+                                        <th class="text-left p-3">사주 기록</th>
+                                        <th class="text-left p-3">가입일</th>
+                                        <th class="text-left p-3">작업</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="usersTableBody">
+                                    <tr><td colspan="7" class="text-center p-4">로딩 중...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div id="usersPagination" class="flex justify-center mt-6 gap-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 사주 기록 관리 섹션 -->
+            <div id="section-saju" class="section hidden">
+                <div class="p-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <h2 class="text-3xl font-bold">
+                            <i class="fas fa-book mr-2"></i>사주 기록 관리
+                        </h2>
+                        <button onclick="loadSajuRecords()" class="bg-purple-600 text-white px-4 py-2 rounded hover:bg-purple-700">
+                            <i class="fas fa-sync-alt mr-2"></i>새로고침
+                        </button>
+                    </div>
+
+                    <div class="card">
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead>
+                                    <tr class="border-b">
+                                        <th class="text-left p-3">ID</th>
+                                        <th class="text-left p-3">이름</th>
+                                        <th class="text-left p-3">성별</th>
+                                        <th class="text-left p-3">생년월일</th>
+                                        <th class="text-left p-3">사용자</th>
+                                        <th class="text-left p-3">생성일</th>
+                                        <th class="text-left p-3">작업</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sajuTableBody">
+                                    <tr><td colspan="7" class="text-center p-4">로딩 중...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div id="sajuPagination" class="flex justify-center mt-6 gap-2"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 시스템 관리 섹션 -->
+            <div id="section-system" class="section hidden">
+                <div class="p-8">
+                    <h2 class="text-3xl font-bold mb-6">
+                        <i class="fas fa-cog mr-2"></i>시스템 관리
+                    </h2>
+
+                    <div class="card mb-6">
+                        <h3 class="text-xl font-semibold mb-4">데이터베이스 정보</h3>
+                        <div id="dbInfo" class="text-sm">
+                            <p>로딩 중...</p>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <h3 class="text-xl font-semibold mb-4">테이블 목록</h3>
+                        <div id="tablesInfo" class="overflow-x-auto">
+                            <p>로딩 중...</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            const API_BASE = '/api/admin';
+            let token = localStorage.getItem('adminToken');
+            let currentUsersPage = 1;
+            let currentSajuPage = 1;
+
+            // 권한 확인
+            function checkAuth() {
+                if (!token) {
+                    window.location.href = '/admin/login';
+                    return false;
+                }
+                const user = JSON.parse(localStorage.getItem('adminUser') || '{}');
+                if (user.role !== 'admin') {
+                    alert('관리자 권한이 필요합니다.');
+                    window.location.href = '/admin/login';
+                    return false;
+                }
+                document.getElementById('adminName').textContent = user.name || user.email;
+                return true;
+            }
+
+            // API 호출 헬퍼
+            async function apiCall(endpoint, options = {}) {
+                try {
+                    const response = await axios({
+                        url: API_BASE + endpoint,
+                        headers: {
+                            'Authorization': 'Bearer ' + token,
+                            'Content-Type': 'application/json'
+                        },
+                        ...options
+                    });
+                    return response.data;
+                } catch (error) {
+                    if (error.response?.status === 401 || error.response?.status === 403) {
+                        alert('인증이 만료되었습니다. 다시 로그인해주세요.');
+                        logout();
+                    }
+                    throw error;
+                }
+            }
+
+            // 섹션 전환
+            function showSection(section) {
+                document.querySelectorAll('.section').forEach(s => s.classList.add('hidden'));
+                document.getElementById('section-' + section).classList.remove('hidden');
+                
+                document.querySelectorAll('.sidebar-link').forEach(link => {
+                    link.classList.remove('active');
+                });
+                document.querySelector('[data-section="' + section + '"]').classList.add('active');
+
+                if (section === 'dashboard') loadDashboard();
+                else if (section === 'users') loadUsers();
+                else if (section === 'saju') loadSajuRecords();
+                else if (section === 'system') loadSystem();
+            }
+
+            // 대시보드 로드
+            async function loadDashboard() {
+                try {
+                    const data = await apiCall('/dashboard');
+                    
+                    document.getElementById('totalUsers').textContent = data.data.totalUsers;
+                    document.getElementById('totalSaju').textContent = data.data.totalSaju;
+                    document.getElementById('recentUsers').textContent = data.data.recentUsers;
+                    document.getElementById('recentSaju').textContent = data.data.recentSaju;
+
+                    // 차트 그리기
+                    renderUsersChart(data.data.dailyUsers);
+                    renderSajuChart(data.data.dailySaju);
+                } catch (error) {
+                    console.error('Dashboard load error:', error);
+                }
+            }
+
+            // 사용자 차트
+            let usersChart;
+            function renderUsersChart(data) {
+                const ctx = document.getElementById('usersChart');
+                if (usersChart) usersChart.destroy();
+                
+                const dates = data.map(d => d.date).reverse();
+                const counts = data.map(d => d.count).reverse();
+                
+                usersChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: dates,
+                        datasets: [{
+                            label: '가입자 수',
+                            data: counts,
+                            borderColor: '#667eea',
+                            backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true
+                    }
+                });
+            }
+
+            // 사주 차트
+            let sajuChart;
+            function renderSajuChart(data) {
+                const ctx = document.getElementById('sajuChart');
+                if (sajuChart) sajuChart.destroy();
+                
+                const dates = data.map(d => d.date).reverse();
+                const counts = data.map(d => d.count).reverse();
+                
+                sajuChart = new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: dates,
+                        datasets: [{
+                            label: '사주 기록 수',
+                            data: counts,
+                            borderColor: '#764ba2',
+                            backgroundColor: 'rgba(118, 75, 162, 0.1)',
+                            tension: 0.4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: true
+                    }
+                });
+            }
+
+            // 사용자 목록 로드
+            async function loadUsers(page = 1) {
+                currentUsersPage = page;
+                try {
+                    const data = await apiCall('/users?page=' + page + '&limit=20');
+                    const tbody = document.getElementById('usersTableBody');
+                    
+                    if (data.data.users.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="7" class="text-center p-4">데이터가 없습니다.</td></tr>';
+                        return;
+                    }
+                    
+                    tbody.innerHTML = data.data.users.map(user => \`
+                        <tr class="table-row border-b">
+                            <td class="p-3">\${user.id}</td>
+                            <td class="p-3">\${user.email}</td>
+                            <td class="p-3">\${user.name || '-'}</td>
+                            <td class="p-3">
+                                <span class="px-2 py-1 rounded text-xs \${user.role === 'admin' ? 'bg-purple-100 text-purple-800' : 'bg-gray-100 text-gray-800'}">
+                                    \${user.role === 'admin' ? '관리자' : '사용자'}
+                                </span>
+                            </td>
+                            <td class="p-3">\${user.saju_count || 0}개</td>
+                            <td class="p-3">\${new Date(user.created_at).toLocaleDateString()}</td>
+                            <td class="p-3">
+                                <button onclick="viewUser(\${user.id})" class="text-blue-600 hover:text-blue-800 mr-2">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button onclick="deleteUser(\${user.id})" class="text-red-600 hover:text-red-800">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    \`).join('');
+
+                    // 페이지네이션
+                    renderPagination('usersPagination', data.data.pagination, loadUsers);
+                } catch (error) {
+                    console.error('Load users error:', error);
+                }
+            }
+
+            // 사주 기록 로드
+            async function loadSajuRecords(page = 1) {
+                currentSajuPage = page;
+                try {
+                    const data = await apiCall('/saju-records?page=' + page + '&limit=20');
+                    const tbody = document.getElementById('sajuTableBody');
+                    
+                    if (data.data.records.length === 0) {
+                        tbody.innerHTML = '<tr><td colspan="7" class="text-center p-4">데이터가 없습니다.</td></tr>';
+                        return;
+                    }
+                    
+                    tbody.innerHTML = data.data.records.map(record => \`
+                        <tr class="table-row border-b">
+                            <td class="p-3">\${record.id}</td>
+                            <td class="p-3">\${record.name}</td>
+                            <td class="p-3">\${record.gender === 'male' ? '남자' : '여자'}</td>
+                            <td class="p-3">\${record.birth_year}-\${String(record.birth_month).padStart(2,'0')}-\${String(record.birth_day).padStart(2,'0')}</td>
+                            <td class="p-3">\${record.user_email || '-'}</td>
+                            <td class="p-3">\${new Date(record.created_at).toLocaleDateString()}</td>
+                            <td class="p-3">
+                                <button onclick="viewSajuRecord(\${record.id})" class="text-blue-600 hover:text-blue-800 mr-2">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                <button onclick="deleteSajuRecord(\${record.id})" class="text-red-600 hover:text-red-800">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    \`).join('');
+
+                    // 페이지네이션
+                    renderPagination('sajuPagination', data.data.pagination, loadSajuRecords);
+                } catch (error) {
+                    console.error('Load saju records error:', error);
+                }
+            }
+
+            // 시스템 정보 로드
+            async function loadSystem() {
+                try {
+                    const data = await apiCall('/system');
+                    
+                    document.getElementById('dbInfo').innerHTML = \`
+                        <p><strong>타임스탬프:</strong> \${new Date(data.data.timestamp).toLocaleString()}</p>
+                    \`;
+
+                    const tables = data.data.tables;
+                    document.getElementById('tablesInfo').innerHTML = \`
+                        <table class="w-full text-sm">
+                            <thead>
+                                <tr class="border-b">
+                                    <th class="text-left p-2">테이블 이름</th>
+                                    <th class="text-left p-2">스키마</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                \${tables.map(t => \`
+                                    <tr class="border-b">
+                                        <td class="p-2 font-semibold">\${t.name}</td>
+                                        <td class="p-2"><code class="text-xs">\${t.sql}</code></td>
+                                    </tr>
+                                \`).join('')}
+                            </tbody>
+                        </table>
+                    \`;
+                } catch (error) {
+                    console.error('Load system error:', error);
+                }
+            }
+
+            // 페이지네이션 렌더링
+            function renderPagination(elementId, pagination, callback) {
+                const container = document.getElementById(elementId);
+                const pages = [];
+                
+                for (let i = 1; i <= pagination.totalPages; i++) {
+                    pages.push(\`
+                        <button onclick="\${callback.name}(\${i})" 
+                                class="px-3 py-1 rounded \${i === pagination.page ? 'bg-purple-600 text-white' : 'bg-gray-200 hover:bg-gray-300'}">
+                            \${i}
+                        </button>
+                    \`);
+                }
+                
+                container.innerHTML = pages.join('');
+            }
+
+            // 사용자 삭제
+            async function deleteUser(id) {
+                if (!confirm('정말로 이 사용자를 삭제하시겠습니까? 모든 사주 기록도 함께 삭제됩니다.')) return;
+                
+                try {
+                    await apiCall('/users/' + id, { method: 'DELETE' });
+                    alert('사용자가 삭제되었습니다.');
+                    loadUsers(currentUsersPage);
+                } catch (error) {
+                    alert('삭제에 실패했습니다: ' + (error.response?.data?.error || error.message));
+                }
+            }
+
+            // 사주 기록 삭제
+            async function deleteSajuRecord(id) {
+                if (!confirm('정말로 이 사주 기록을 삭제하시겠습니까?')) return;
+                
+                try {
+                    await apiCall('/saju-records/' + id, { method: 'DELETE' });
+                    alert('사주 기록이 삭제되었습니다.');
+                    loadSajuRecords(currentSajuPage);
+                } catch (error) {
+                    alert('삭제에 실패했습니다: ' + (error.response?.data?.error || error.message));
+                }
+            }
+
+            // 사용자 상세 보기
+            async function viewUser(id) {
+                try {
+                    const data = await apiCall('/users/' + id);
+                    const user = data.data.user;
+                    const records = data.data.sajuRecords;
+                    
+                    alert(\`사용자 정보:\\n\\nID: \${user.id}\\n이메일: \${user.email}\\n이름: \${user.name || '-'}\\n역할: \${user.role}\\n가입일: \${new Date(user.created_at).toLocaleString()}\\n\\n사주 기록: \${records.length}개\`);
+                } catch (error) {
+                    alert('조회에 실패했습니다.');
+                }
+            }
+
+            // 사주 기록 상세 보기
+            async function viewSajuRecord(id) {
+                try {
+                    const data = await apiCall('/saju-records/' + id);
+                    const record = data.data;
+                    
+                    alert(\`사주 기록 정보:\\n\\nID: \${record.id}\\n이름: \${record.name}\\n성별: \${record.gender === 'male' ? '남자' : '여자'}\\n생년월일: \${record.birth_year}-\${record.birth_month}-\${record.birth_day}\\n생성일: \${new Date(record.created_at).toLocaleString()}\`);
+                } catch (error) {
+                    alert('조회에 실패했습니다.');
+                }
+            }
+
+            // 로그아웃
+            function logout() {
+                localStorage.removeItem('adminToken');
+                localStorage.removeItem('adminUser');
+                window.location.href = '/admin/login';
+            }
+
+            // 초기화
+            if (checkAuth()) {
+                loadDashboard();
+            }
         </script>
     </body>
     </html>
