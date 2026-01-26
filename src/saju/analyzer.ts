@@ -725,7 +725,7 @@ export interface DaeunInfo {
 }
 
 /**
- * 대운 계산 (lunar-javascript 기반)
+ * 대운 계산 (한국 전통 명리학 방식 - 절기 기반)
  * @param saju 사주 데이터
  * @param gender 성별 ('male' 또는 'female')
  * @param birthYear 출생년도
@@ -742,7 +742,7 @@ export function calculateDaeun(
   birthHour: number
 ): DaeunInfo {
   try {
-    // lunar-javascript 사용하여 대운 계산
+    // lunar-javascript 사용하여 절기 정보 가져오기
     const { Solar } = require('lunar-javascript');
     
     // 시간이 있으면 포함, 없으면 0시로 가정
@@ -751,41 +751,114 @@ export function calculateDaeun(
     const lunar = solar.getLunar();
     const eightChar = lunar.getEightChar();
     
-    // 대운 계산 (gender: 1=남, 0=여)
-    const genderNum = gender === 'male' ? 1 : 0;
-    const yun = eightChar.getYun(genderNum);
-    
-    // 방향 확인
-    const isForward = yun.isForward();
+    // 1. 대운 방향 결정 (순행/역행)
+    const yearStemYinYang = YIN_YANG[saju.yearStem as keyof typeof YIN_YANG];
+    const isMale = gender === 'male';
+    const isForward = (isMale && yearStemYinYang === '양') || (!isMale && yearStemYinYang === '음');
     const direction = isForward ? '순행(順行)' : '역행(逆行)';
     
-    // 대운 배열 가져오기
-    const daYunArray = yun.getDaYun();
+    // 2. 한국식 대운수 계산 (절기 기준)
+    let startAge = 1; // 기본값
     
-    // 시작 나이 계산 (대운[1]의 시작 나이)
-    // 대운[0]은 비어있거나 출생부터 첫 대운까지의 기간
-    const startAge = daYunArray.length > 1 ? daYunArray[1].getStartAge() : 1;
-    
-    // 대운 기둥 생성 (대운[1]부터 8개)
-    const pillars: DaeunPillar[] = [];
-    for (let i = 1; i < Math.min(9, daYunArray.length); i++) {
-      const daYun = daYunArray[i];
-      const ganZhi = daYun.getGanZhi();
-      const age = daYun.getStartAge();
+    try {
+      // 절기 테이블 가져오기
+      const jieQiTable = solar.getJieQiTable();
+      const jieQiList = Object.keys(jieQiTable).map(name => ({
+        name,
+        solar: jieQiTable[name]
+      }));
       
-      pillars.push({
-        age,
-        stem: ganZhi[0],
-        branch: ganZhi[1],
-        pillar: ganZhi
-      });
+      // 생일을 Date 객체로
+      const birthDate = new Date(birthYear, birthMonth - 1, birthDay, hour, 0, 0);
+      const birthTime = birthDate.getTime();
+      
+      // 가장 가까운 절기 찾기
+      let nearestJieQi = null;
+      let minDiff = Infinity;
+      
+      for (const jieQi of jieQiList) {
+        const jieQiDate = new Date(
+          jieQi.solar.getYear(),
+          jieQi.solar.getMonth() - 1,
+          jieQi.solar.getDay(),
+          jieQi.solar.getHour(),
+          jieQi.solar.getMinute(),
+          jieQi.solar.getSecond()
+        );
+        const jieQiTime = jieQiDate.getTime();
+        const diff = birthTime - jieQiTime;
+        
+        // 순행: 이전 절기, 역행: 이전 절기
+        // (명리학에서는 둘 다 이전 절기를 기준으로 함)
+        if (diff > 0 && diff < minDiff) {
+          minDiff = diff;
+          nearestJieQi = jieQiDate;
+        }
+      }
+      
+      if (nearestJieQi) {
+        // 절기부터 생일까지의 일수 계산
+        const daysDiff = Math.floor(minDiff / (1000 * 60 * 60 * 24));
+        
+        // 한국 전통 명리학 방식: 일수 ÷ 3
+        // 나머지 처리: 0일 때 그대로, 1일 때 버림, 2일 때 올림
+        const quotient = Math.floor(daysDiff / 3);
+        const remainder = daysDiff % 3;
+        
+        if (remainder === 0) {
+          startAge = quotient;
+        } else if (remainder === 1) {
+          startAge = quotient; // 버림
+        } else if (remainder === 2) {
+          startAge = quotient + 1; // 올림
+        }
+        
+        // 최소 1세, 최대 10세
+        startAge = Math.max(1, Math.min(10, startAge));
+      }
+    } catch (jieQiError) {
+      console.error('[calculateDaeun] JieQi calculation error:', jieQiError);
+      // 절기 계산 실패 시 기본값 1세 사용
+      startAge = 1;
     }
     
-    return {
-      startAge,
-      direction,
-      pillars
-    };
+    // 3. 대운 기둥 생성
+    const monthPillar = saju.month; // 예: "己卯" (한자)
+    
+    // 한자를 한글로 변환
+    const monthStemHangul = STEM_HANJA_TO_HANGUL[monthPillar[0]] || monthPillar[0];
+    const monthBranchHangul = BRANCH_HANJA_TO_HANGUL[monthPillar[1]] || monthPillar[1];
+    const monthPillarHangul = monthStemHangul + monthBranchHangul;
+    
+    const monthPillarIndex = SIXTY_JIAZI.indexOf(monthPillarHangul);
+    
+    if (monthPillarIndex === -1) {
+      return { startAge, direction, pillars: [] };
+    }
+    
+    const pillars: DaeunPillar[] = [];
+    for (let i = 0; i < 8; i++) {
+      let pillarIndex: number;
+      if (isForward) {
+        pillarIndex = (monthPillarIndex + i + 1) % 60;
+      } else {
+        pillarIndex = (monthPillarIndex - i - 1 + 60) % 60;
+      }
+      
+      const pillarHangul = SIXTY_JIAZI[pillarIndex];
+      const stemHangul = pillarHangul[0];
+      const branchHangul = pillarHangul[1];
+      
+      const stem = STEM_HANGUL_TO_HANJA[stemHangul] || stemHangul;
+      const branch = BRANCH_HANGUL_TO_HANJA[branchHangul] || branchHangul;
+      const pillar = stem + branch;
+      
+      const age = startAge + i * 10;
+      
+      pillars.push({ age, stem, branch, pillar });
+    }
+    
+    return { startAge, direction, pillars };
   } catch (error) {
     console.error('[calculateDaeun] Error:', error);
     
