@@ -6,6 +6,20 @@ export const HEAVENLY_STEMS = ['갑', '을', '병', '정', '무', '기', '경', 
 // 지지 (地支) - 12개
 export const EARTHLY_BRANCHES = ['자', '축', '인', '묘', '진', '사', '오', '미', '신', '유', '술', '해'];
 
+// 한자 지지 → 한글 지지 변환
+export const BRANCH_HANJA_TO_HANGUL: { [key: string]: string } = {
+  '子': '자', '丑': '축', '寅': '인', '卯': '묘',
+  '辰': '진', '巳': '사', '午': '오', '未': '미',
+  '申': '신', '酉': '유', '戌': '술', '亥': '해'
+};
+
+// 한자 천간 → 한글 천간 변환
+export const STEM_HANJA_TO_HANGUL: { [key: string]: string } = {
+  '甲': '갑', '乙': '을', '丙': '병', '丁': '정', '戊': '무',
+  '己': '기', '庚': '경', '辛': '신', '壬': '임', '癸': '계'
+};
+
+
 // 육십갑자 (60개 조합)
 export const SIXTY_JIAZI: string[] = [];
 for (let i = 0; i < 60; i++) {

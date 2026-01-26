@@ -13,7 +13,9 @@ import {
   TWELVE_FORTUNES_TABLE,
   ELEMENT_COLORS,
   SIXTY_JIAZI,
-  TWELVE_SPIRITS
+  TWELVE_SPIRITS,
+  BRANCH_HANJA_TO_HANGUL,
+  STEM_HANJA_TO_HANGUL
 } from './constants';
 import { getPreviousSolarTerm, getDaysBetween } from './solar-terms';
 import { 
@@ -56,6 +58,17 @@ export interface HiddenStemsResult {
 }
 
 export function getHiddenStems(saju: SajuData): HiddenStemsResult {
+  // eightCharData가 있으면 lunar-javascript 데이터 사용
+  if (saju.eightCharData) {
+    return {
+      year: saju.eightCharData.yearHideGan || [],
+      month: saju.eightCharData.monthHideGan || [],
+      day: saju.eightCharData.dayHideGan || [],
+      hour: saju.eightCharData.timeHideGan || []
+    };
+  }
+  
+  // fallback: 기존 로직
   return {
     year: HIDDEN_STEMS[saju.yearBranch as keyof typeof HIDDEN_STEMS] || [],
     month: HIDDEN_STEMS[saju.monthBranch as keyof typeof HIDDEN_STEMS] || [],
@@ -75,6 +88,17 @@ export interface TwelveFortunes {
 }
 
 export function calculateTwelveFortunes(saju: SajuData): TwelveFortunes {
+  // eightCharData가 있으면 lunar-javascript 데이터 사용
+  if (saju.eightCharData) {
+    return {
+      year: saju.eightCharData.yearDiShi || '-',
+      month: saju.eightCharData.monthDiShi || '-',
+      day: saju.eightCharData.dayDiShi || '-',
+      hour: saju.eightCharData.timeDiShi || '-'
+    };
+  }
+  
+  // fallback: 기존 로직
   const dayStem = saju.dayStem;
   const fortuneTable = TWELVE_FORTUNES_TABLE[dayStem as keyof typeof TWELVE_FORTUNES_TABLE];
   
@@ -97,18 +121,23 @@ export interface TwelveSpirits {
 }
 
 export function calculateTwelveSpirits(saju: SajuData): TwelveSpirits {
-  const dayBranch = saju.dayBranch;
-  const spiritTable = TWELVE_SPIRITS[dayBranch as keyof typeof TWELVE_SPIRITS];
+  // 한자를 한글로 변환
+  const dayBranchHangul = BRANCH_HANJA_TO_HANGUL[saju.dayBranch] || saju.dayBranch;
+  const yearBranchHangul = BRANCH_HANJA_TO_HANGUL[saju.yearBranch] || saju.yearBranch;
+  const monthBranchHangul = BRANCH_HANJA_TO_HANGUL[saju.monthBranch] || saju.monthBranch;
+  const hourBranchHangul = BRANCH_HANJA_TO_HANGUL[saju.hourBranch] || saju.hourBranch;
+  
+  const spiritTable = TWELVE_SPIRITS[dayBranchHangul];
   
   if (!spiritTable) {
     return { year: '-', month: '-', day: '-', hour: '-' };
   }
   
   return {
-    year: spiritTable[saju.yearBranch as keyof typeof spiritTable] || '-',
-    month: spiritTable[saju.monthBranch as keyof typeof spiritTable] || '-',
-    day: spiritTable[saju.dayBranch as keyof typeof spiritTable] || '-',
-    hour: spiritTable[saju.hourBranch as keyof typeof spiritTable] || '-'
+    year: spiritTable[yearBranchHangul] || '-',
+    month: spiritTable[monthBranchHangul] || '-',
+    day: spiritTable[dayBranchHangul] || '-',
+    hour: spiritTable[hourBranchHangul] || '-'
   };
 }
 

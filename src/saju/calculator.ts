@@ -161,6 +161,24 @@ export interface SajuData {
     isLeapMonth: boolean;
   };
   isBeforeIpchun?: boolean;
+  eightCharData?: {
+    yearHideGan: string[];
+    monthHideGan: string[];
+    dayHideGan: string[];
+    timeHideGan: string[];
+    yearDiShi: string;
+    monthDiShi: string;
+    dayDiShi: string;
+    timeDiShi: string;
+    yearShiShenGan: string;
+    monthShiShenGan: string;
+    dayShiShenGan: string;
+    timeShiShenGan: string;
+    yearShiShenZhi: string;
+    monthShiShenZhi: string;
+    dayShiShenZhi: string;
+    timeShiShenZhi: string;
+  };
 }
 
 export function calculateSaju(
@@ -192,6 +210,26 @@ export function calculateSaju(
   // 시간 모름인 경우
   const isTimeUnknown = hour < 0 || hourPillar === '??';
   
+  // eightChar에서 필요한 데이터만 추출 (순환 참조 방지)
+  const eightCharData = {
+    yearHideGan: eightChar.getYearHideGan(),
+    monthHideGan: eightChar.getMonthHideGan(),
+    dayHideGan: eightChar.getDayHideGan(),
+    timeHideGan: eightChar.getTimeHideGan(),
+    yearDiShi: eightChar.getYearDiShi(),
+    monthDiShi: eightChar.getMonthDiShi(),
+    dayDiShi: eightChar.getDayDiShi(),
+    timeDiShi: eightChar.getTimeDiShi(),
+    yearShiShenGan: eightChar.getYearShiShenGan(),
+    monthShiShenGan: eightChar.getMonthShiShenGan(),
+    dayShiShenGan: eightChar.getDayShiShenGan(),
+    timeShiShenGan: eightChar.getTimeShiShenGan(),
+    yearShiShenZhi: eightChar.getYearShiShenZhi(),
+    monthShiShenZhi: eightChar.getMonthShiShenZhi(),
+    dayShiShenZhi: eightChar.getDayShiShenZhi(),
+    timeShiShenZhi: eightChar.getTimeShiShenZhi()
+  };
+  
   return {
     year: yearPillar,
     month: monthPillar,
@@ -206,6 +244,7 @@ export function calculateSaju(
     hourStem: isTimeUnknown ? '?' : hourPillar[0],
     hourBranch: isTimeUnknown ? '?' : hourPillar[1],
     lunarInfo,
-    isBeforeIpchun: month < 2 || (month === 2 && day < 4)
+    isBeforeIpchun: month < 2 || (month === 2 && day < 4),
+    eightCharData: eightCharData // 순환 참조 방지: 필요한 데이터만 포함
   };
 }
