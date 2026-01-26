@@ -1361,6 +1361,36 @@ app.get('/', (c) => {
                 return hanja + '<br><span style="font-size: 14px; color: #6b7280;">(' + hangul + ')</span>';
             }
             
+            // 지장간 표시 (한자 + 한글)
+            function formatHiddenStems(stems) {
+                if (!stems || stems.length === 0) return '-';
+                const formatted = stems.map(stem => {
+                    const hangul = toHangul(stem);
+                    return stem + '<span style="font-size: 11px; color: #9ca3af;">(' + hangul + ')</span>';
+                }).join(' ');
+                return formatted;
+            }
+            
+            // 12운성 표시 (한자 + 한글)
+            function formatTwelveFortune(fortune) {
+                if (!fortune || fortune === '-') return '-';
+                
+                const fortuneMap = {
+                    '长生': '장생', '沐浴': '목욕', '冠带': '관대', '临官': '임관',
+                    '帝旺': '제왕', '衰': '쇠', '病': '병', '死': '사',
+                    '墓': '묘', '绝': '절', '胎': '태', '养': '양'
+                };
+                
+                const hangul = fortuneMap[fortune] || fortune;
+                if (fortune === hangul) return fortune; // 이미 한글인 경우
+                return fortune + '<br><span style="font-size: 11px; color: #9ca3af;">(' + hangul + ')</span>';
+            }
+            
+            // 12신살 표시 (한자 없이 한글만)
+            function formatTwelveSpirit(spirit) {
+                return spirit || '-';
+            }
+            
             // 십성 색상 가져오기
             function getTenGodColor(tenGod) {
                 const colors = {
@@ -1706,26 +1736,26 @@ app.get('/', (c) => {
                                         <!-- 지장간 행 -->
                                         <tr>
                                             <th style="padding: 8px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 13px;">지장간</th>
-                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">\${analysisData.hiddenStems.hour.join('')}</td>
-                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px; background: #fef3c7;">\${analysisData.hiddenStems.day.join('')}</td>
-                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">\${analysisData.hiddenStems.month.join('')}</td>
-                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">\${analysisData.hiddenStems.year.join('')}</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px; line-height: 1.4;">\${formatHiddenStems(analysisData.hiddenStems.hour)}</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px; background: #fef3c7; line-height: 1.4;">\${formatHiddenStems(analysisData.hiddenStems.day)}</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px; line-height: 1.4;">\${formatHiddenStems(analysisData.hiddenStems.month)}</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px; line-height: 1.4;">\${formatHiddenStems(analysisData.hiddenStems.year)}</td>
                                         </tr>
                                         <!-- 12운성 행 -->
                                         <tr>
                                             <th style="padding: 8px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 13px;">12운성</th>
-                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">\${analysisData.twelveFortunes.hour}</td>
-                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px; background: #fef3c7;">\${analysisData.twelveFortunes.day}</td>
-                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">\${analysisData.twelveFortunes.month}</td>
-                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">\${analysisData.twelveFortunes.year}</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px; line-height: 1.4;">\${formatTwelveFortune(analysisData.twelveFortunes.hour)}</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px; background: #fef3c7; line-height: 1.4;">\${formatTwelveFortune(analysisData.twelveFortunes.day)}</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px; line-height: 1.4;">\${formatTwelveFortune(analysisData.twelveFortunes.month)}</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px; line-height: 1.4;">\${formatTwelveFortune(analysisData.twelveFortunes.year)}</td>
                                         </tr>
                                         <!-- 12신살 행 -->
                                         <tr>
                                             <th style="padding: 8px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 13px;">12신살</th>
-                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">\${analysisData.twelveSpirits.hour}</td>
-                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px; background: #fef3c7;">\${analysisData.twelveSpirits.day}</td>
-                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">\${analysisData.twelveSpirits.month}</td>
-                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">\${analysisData.twelveSpirits.year}</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">\${formatTwelveSpirit(analysisData.twelveSpirits.hour)}</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px; background: #fef3c7;">\${formatTwelveSpirit(analysisData.twelveSpirits.day)}</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">\${formatTwelveSpirit(analysisData.twelveSpirits.month)}</td>
+                                            <td style="padding: 8px; border: 1px solid #d1d5db; text-align: center; font-size: 13px;">\${formatTwelveSpirit(analysisData.twelveSpirits.year)}</td>
                                         </tr>
                                     </tbody>
                                 </table>
