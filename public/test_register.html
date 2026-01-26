@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>회원가입 테스트</title>
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
+    <style>
+        body { font-family: sans-serif; padding: 20px; background: #f3f4f6; }
+        .container { max-width: 400px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h1 { color: #7c3aed; margin-bottom: 20px; }
+        input { width: 100%; padding: 12px; margin-bottom: 15px; border: 2px solid #e5e7eb; border-radius: 8px; box-sizing: border-box; }
+        button { width: 100%; padding: 12px; background: #7c3aed; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 16px; }
+        button:hover { background: #6d28d9; }
+        .result { margin-top: 20px; padding: 15px; border-radius: 8px; }
+        .success { background: #d1fae5; color: #065f46; }
+        .error { background: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔮 회원가입 테스트</h1>
+        <form id="testForm">
+            <input type="text" id="name" placeholder="이름" value="테스트사용자" required>
+            <input type="email" id="email" placeholder="이메일" value="test@example.com" required>
+            <input type="password" id="password" placeholder="비밀번호" value="test1234" required>
+            <button type="submit">회원가입</button>
+        </form>
+        <div id="result"></div>
+    </div>
+    
+    <script>
+        document.getElementById('testForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value;
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            const resultDiv = document.getElementById('result');
+            
+            resultDiv.innerHTML = '<p>처리 중...</p>';
+            
+            try {
+                const response = await axios.post('/api/auth/register', {
+                    name: name,
+                    email: email,
+                    password: password
+                });
+                
+                if (response.data.success) {
+                    resultDiv.className = 'result success';
+                    resultDiv.innerHTML = `
+                        <h3>✅ 회원가입 성공!</h3>
+                        <p><strong>이름:</strong> ${response.data.user.name}</p>
+                        <p><strong>이메일:</strong> ${response.data.user.email}</p>
+                        <p><strong>ID:</strong> ${response.data.user.id}</p>
+                        <p style="font-size: 12px; margin-top: 10px;">JWT 토큰이 발급되었습니다.</p>
+                    `;
+                    // 폼 초기화 및 이메일 자동 변경
+                    document.getElementById('email').value = 'test' + Date.now() + '@example.com';
+                } else {
+                    throw new Error('응답에 success가 없습니다');
+                }
+            } catch (error) {
+                resultDiv.className = 'result error';
+                const errorMessage = error.response?.data?.error || error.message;
+                resultDiv.innerHTML = `
+                    <h3>❌ 회원가입 실패</h3>
+                    <p>${errorMessage}</p>
+                    ${errorMessage.includes('이미 등록된') ? '<p style="font-size: 12px; margin-top: 10px;">위의 이메일 주소를 변경하고 다시 시도하세요.</p>' : ''}
+                `;
+            }
+        });
+    </script>
+</body>
+</html>

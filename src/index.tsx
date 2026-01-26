@@ -10,6 +10,90 @@ app.route('/api', api);
 app.route('/api/auth', auth);
 app.route('/api/saju', sajuStorage);
 
+// 회원가입 테스트 페이지
+app.get('/test_register', (c) => {
+  return c.html(`
+    <!DOCTYPE html>
+    <html>
+    <head>
+        <meta charset="UTF-8">
+        <title>회원가입 테스트</title>
+        <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
+        <style>
+            body { font-family: sans-serif; padding: 20px; background: #f3f4f6; }
+            .container { max-width: 400px; margin: 0 auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+            h1 { color: #7c3aed; margin-bottom: 20px; }
+            input { width: 100%; padding: 12px; margin-bottom: 15px; border: 2px solid #e5e7eb; border-radius: 8px; box-sizing: border-box; }
+            button { width: 100%; padding: 12px; background: #7c3aed; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 16px; }
+            button:hover { background: #6d28d9; }
+            .result { margin-top: 20px; padding: 15px; border-radius: 8px; }
+            .success { background: #d1fae5; color: #065f46; }
+            .error { background: #fee2e2; color: #991b1b; }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <h1>🔮 회원가입 테스트</h1>
+            <form id="testForm">
+                <input type="text" id="name" placeholder="이름" value="테스트사용자" required>
+                <input type="email" id="email" placeholder="이메일" value="test@example.com" required>
+                <input type="password" id="password" placeholder="비밀번호" value="test1234" required>
+                <button type="submit">회원가입</button>
+            </form>
+            <div id="result"></div>
+            <div style="margin-top: 20px; text-align: center;">
+                <a href="/" style="color: #7c3aed; text-decoration: none;">← 메인 페이지로 돌아가기</a>
+            </div>
+        </div>
+        
+        <script>
+            document.getElementById('testForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                
+                const name = document.getElementById('name').value;
+                const email = document.getElementById('email').value;
+                const password = document.getElementById('password').value;
+                const resultDiv = document.getElementById('result');
+                
+                resultDiv.innerHTML = '<p>처리 중...</p>';
+                
+                try {
+                    const response = await axios.post('/api/auth/register', {
+                        name: name,
+                        email: email,
+                        password: password
+                    });
+                    
+                    if (response.data.success) {
+                        resultDiv.className = 'result success';
+                        resultDiv.innerHTML = \`
+                            <h3>✅ 회원가입 성공!</h3>
+                            <p><strong>이름:</strong> \${response.data.user.name}</p>
+                            <p><strong>이메일:</strong> \${response.data.user.email}</p>
+                            <p><strong>ID:</strong> \${response.data.user.id}</p>
+                            <p style="font-size: 12px; margin-top: 10px;">JWT 토큰이 발급되었습니다.</p>
+                        \`;
+                        // 폼 초기화 및 이메일 자동 변경
+                        document.getElementById('email').value = 'test' + Date.now() + '@example.com';
+                    } else {
+                        throw new Error('응답에 success가 없습니다');
+                    }
+                } catch (error) {
+                    resultDiv.className = 'result error';
+                    const errorMessage = error.response?.data?.error || error.message;
+                    resultDiv.innerHTML = \`
+                        <h3>❌ 회원가입 실패</h3>
+                        <p>\${errorMessage}</p>
+                        \${errorMessage.includes('이미 등록된') ? '<p style="font-size: 12px; margin-top: 10px;">위의 이메일 주소를 변경하고 다시 시도하세요.</p>' : ''}
+                    \`;
+                }
+            });
+        </script>
+    </body>
+    </html>
+  `);
+});
+
 // 메인 페이지
 app.get('/', (c) => {
   return c.html(`
@@ -843,16 +927,14 @@ app.get('/', (c) => {
                     if (records.length === 0) {
                         container.innerHTML = '<p style="text-align: center; color: #6b7280; padding: 40px;">저장된 사주가 없습니다.</p>';
                     } else {
-                        container.innerHTML = records.map(record => 
-                            '<div style="border: 2px solid #e5e7eb; border-radius: 12px; padding: 16px; transition: all 0.2s; cursor: pointer;"' +
-                                 ' onmouseover="this.style.borderColor=\'#7c3aed\'; this.style.boxShadow=\'0 4px 6px rgba(124,58,237,0.1)\'"' +
-                                 ' onmouseout="this.style.borderColor=\'#e5e7eb\'; this.style.boxShadow=\'none\'"' +
-                                 ' onclick="loadSajuRecord(' + record.id + ')">' +
+                        container.innerHTML = records.map(record => {
+                            const recordId = record.id;
+                            return '<div class="saju-record-card" data-id="' + recordId + '" style="border: 2px solid #e5e7eb; border-radius: 12px; padding: 16px; transition: all 0.2s; cursor: pointer;">' +
                                 '<div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 8px;">' +
                                     '<h3 style="font-size: 18px; font-weight: bold; color: #1f2937;">' +
                                         '<i class="fas fa-user mr-2 text-purple-600"></i>' + record.name +
                                     '</h3>' +
-                                    '<button onclick="event.stopPropagation(); deleteSajuRecord(' + record.id + ')"' + 
+                                    '<button class="delete-saju-btn" data-id="' + recordId + '"' + 
                                             ' style="background: #ef4444; color: white; padding: 4px 12px; border-radius: 6px; border: none; cursor: pointer; font-size: 12px;">' +
                                         '<i class="fas fa-trash mr-1"></i>삭제' +
                                     '</button>' +
@@ -862,8 +944,37 @@ app.get('/', (c) => {
                                     '<div><i class="fas fa-venus-mars mr-1"></i>' + (record.gender === 'male' ? '남성' : '여성') + ' | ' +
                                          '<i class="fas fa-clock mr-1"></i>' + new Date(record.created_at).toLocaleDateString('ko-KR') + '</div>' +
                                 '</div>' +
-                            '</div>'
-                        ).join('');
+                            '</div>';
+                        }).join('');
+                        
+                        // 이벤트 리스너를 동적으로 추가
+                        setTimeout(() => {
+                            document.querySelectorAll('.saju-record-card').forEach(card => {
+                                const id = parseInt(card.getAttribute('data-id'));
+                                
+                                // 카드 클릭 이벤트
+                                card.addEventListener('click', () => window.loadSajuRecord(id));
+                                
+                                // 호버 효과
+                                card.addEventListener('mouseenter', function() {
+                                    this.style.borderColor = '#7c3aed';
+                                    this.style.boxShadow = '0 4px 6px rgba(124, 58, 237, 0.1)';
+                                });
+                                card.addEventListener('mouseleave', function() {
+                                    this.style.borderColor = '#e5e7eb';
+                                    this.style.boxShadow = 'none';
+                                });
+                                
+                                // 삭제 버튼 클릭 이벤트
+                                const deleteBtn = card.querySelector('.delete-saju-btn');
+                                if (deleteBtn) {
+                                    deleteBtn.addEventListener('click', (e) => {
+                                        e.stopPropagation();
+                                        window.deleteSajuRecord(id);
+                                    });
+                                }
+                            });
+                        }, 0);
                     }
 
                     document.getElementById('mySajuModal').style.display = 'flex';
@@ -873,8 +984,8 @@ app.get('/', (c) => {
                 }
             });
 
-            // 사주 기록 불러오기
-            async function loadSajuRecord(id) {
+            // 사주 기록 불러오기 (전역 함수로 등록)
+            window.loadSajuRecord = async function(id) {
                 try {
                     const response = await axios.get('/api/saju/' + id, {
                         headers: { 'Authorization': 'Bearer ' + authToken }
@@ -894,10 +1005,10 @@ app.get('/', (c) => {
                     console.error('Error loading saju record:', error);
                     alert('사주 기록을 불러오는데 실패했습니다.');
                 }
-            }
+            };
 
-            // 사주 기록 삭제
-            async function deleteSajuRecord(id) {
+            // 사주 기록 삭제 (전역 함수로 등록)
+            window.deleteSajuRecord = async function(id) {
                 if (!confirm('이 사주 기록을 삭제하시겠습니까?')) {
                     return;
                 }
@@ -913,7 +1024,7 @@ app.get('/', (c) => {
                     console.error('Error deleting saju record:', error);
                     alert('삭제에 실패했습니다.');
                 }
-            }
+            };
 
             // 페이지 로드 시 인증 상태 확인
             loadAuthState();
@@ -937,10 +1048,20 @@ app.get('/', (c) => {
                 document.getElementById('inputForm').style.display = 'none';
                 
                 try {
+                    console.log('[사주 계산] API 요청 시작', formData);
                     const response = await axios.post('/api/calculate', formData);
-                    analysisData = response.data.data;
+                    console.log('[사주 계산] API 응답 받음', response.data.success);
                     
+                    analysisData = response.data.data;
+                    console.log('[사주 계산] analysisData 설정 완료', analysisData ? '데이터 있음' : '데이터 없음');
+                    
+                    if (!analysisData) {
+                        throw new Error('응답에 데이터가 없습니다');
+                    }
+                    
+                    console.log('[사주 계산] renderResults 호출');
                     renderResults();
+                    console.log('[사주 계산] renderResults 완료');
                     
                     document.getElementById('loading').style.display = 'none';
                     document.getElementById('resultArea').style.display = 'block';
@@ -951,11 +1072,13 @@ app.get('/', (c) => {
                         document.getElementById('saveSajuBtn').style.display = 'block';
                     }
                     
+                    console.log('[사주 계산] 결과 화면 표시 완료');
+                    
                     // 스크롤
                     document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth' });
                 } catch (error) {
-                    console.error('Error:', error);
-                    alert('사주 계산 중 오류가 발생했습니다.');
+                    console.error('[사주 계산] 에러 발생:', error);
+                    alert('사주 계산 중 오류가 발생했습니다: ' + (error.message || error));
                     document.getElementById('loading').style.display = 'none';
                     document.getElementById('inputForm').style.display = 'block';
                 }
@@ -1055,35 +1178,110 @@ app.get('/', (c) => {
 
             // 결과 렌더링
             function renderResults() {
-                // 제목 업데이트
-                updateSajuTitle();
+                console.log('[renderResults] 렌더링 시작');
+                console.log('[renderResults] analysisData:', analysisData ? '존재' : '없음');
                 
-                const container = document.getElementById('tabContents');
-                container.innerHTML = '';
-                
-                // 제1장: 사주원국
-                container.innerHTML += renderTab1();
-                
-                // 제2장: 일주분석
-                container.innerHTML += renderTab2();
-                
-                // 제3장: 십성
-                container.innerHTML += renderTab3();
-                
-                // 제4장: 재물운
-                container.innerHTML += renderTab4();
-                
-                // 제5장: 애정운
-                container.innerHTML += renderTab5();
-                
-                // 제6장: 직업운
-                container.innerHTML += renderTab6();
-                
-                // 제7장: 건강운
-                container.innerHTML += renderTab7();
-                
-                // 제8장: 대운
-                container.innerHTML += renderTab8();
+                try {
+                    // 제목 업데이트
+                    console.log('[renderResults] 제목 업데이트 시작');
+                    updateSajuTitle();
+                    console.log('[renderResults] 제목 업데이트 완료');
+                    
+                    const container = document.getElementById('tabContents');
+                    if (!container) {
+                        console.error('[renderResults] ERROR: tabContents 엘리먼트를 찾을 수 없습니다!');
+                        return;
+                    }
+                    console.log('[renderResults] 컨테이너 찾음:', container);
+                    container.innerHTML = '';
+                    
+                    // 각 탭을 개별적으로 try-catch로 감싸서 에러 위치 파악
+                    try {
+                        console.log('[renderResults] Tab1 렌더링 시작');
+                        container.innerHTML += renderTab1();
+                        console.log('[renderResults] Tab1 완료');
+                    } catch (e1) {
+                        console.error('[renderResults] Tab1 에러:', e1);
+                        container.innerHTML += '<div class="tab-content"><p style="color: red;">Tab1 렌더링 실패</p></div>';
+                    }
+                    
+                    try {
+                        console.log('[renderResults] Tab2 렌더링 시작');
+                        container.innerHTML += renderTab2();
+                        console.log('[renderResults] Tab2 완료');
+                    } catch (e2) {
+                        console.error('[renderResults] Tab2 에러:', e2);
+                        container.innerHTML += '<div class="tab-content"><p style="color: red;">Tab2 렌더링 실패</p></div>';
+                    }
+                    
+                    try {
+                        console.log('[renderResults] Tab3 렌더링 시작');
+                        container.innerHTML += renderTab3();
+                        console.log('[renderResults] Tab3 완료');
+                    } catch (e3) {
+                        console.error('[renderResults] Tab3 에러:', e3);
+                        container.innerHTML += '<div class="tab-content"><p style="color: red;">Tab3 렌더링 실패</p></div>';
+                    }
+                    
+                    try {
+                        console.log('[renderResults] Tab4 렌더링 시작');
+                        container.innerHTML += renderTab4();
+                        console.log('[renderResults] Tab4 완료');
+                    } catch (e4) {
+                        console.error('[renderResults] Tab4 에러:', e4);
+                        container.innerHTML += '<div class="tab-content"><p style="color: red;">Tab4 렌더링 실패</p></div>';
+                    }
+                    
+                    try {
+                        console.log('[renderResults] Tab5 렌더링 시작');
+                        container.innerHTML += renderTab5();
+                        console.log('[renderResults] Tab5 완료');
+                    } catch (e5) {
+                        console.error('[renderResults] Tab5 에러:', e5);
+                        container.innerHTML += '<div class="tab-content"><p style="color: red;">Tab5 렌더링 실패</p></div>';
+                    }
+                    
+                    try {
+                        console.log('[renderResults] Tab6 렌더링 시작');
+                        container.innerHTML += renderTab6();
+                        console.log('[renderResults] Tab6 완료');
+                    } catch (e6) {
+                        console.error('[renderResults] Tab6 에러:', e6);
+                        container.innerHTML += '<div class="tab-content"><p style="color: red;">Tab6 렌더링 실패</p></div>';
+                    }
+                    
+                    try {
+                        console.log('[renderResults] Tab7 렌더링 시작');
+                        container.innerHTML += renderTab7();
+                        console.log('[renderResults] Tab7 완료');
+                    } catch (e7) {
+                        console.error('[renderResults] Tab7 에러:', e7);
+                        container.innerHTML += '<div class="tab-content"><p style="color: red;">Tab7 렌더링 실패</p></div>';
+                    }
+                    
+                    try {
+                        console.log('[renderResults] Tab8 렌더링 시작');
+                        container.innerHTML += renderTab8();
+                        console.log('[renderResults] Tab8 완료');
+                    } catch (e8) {
+                        console.error('[renderResults] Tab8 에러:', e8);
+                        container.innerHTML += '<div class="tab-content"><p style="color: red;">Tab8 렌더링 실패</p></div>';
+                    }
+                    
+                    console.log('[renderResults] 모든 탭 렌더링 완료!');
+                } catch (error) {
+                    console.error('[renderResults] 렌더링 중 치명적 에러 발생:', error);
+                    console.error('[renderResults] 에러 스택:', error.stack);
+                    throw error;
+                }
+            }
+
+            // HTML 이스케이프 함수 (템플릿 리터럴 내부에서 안전하게 텍스트 사용)
+            function escapeHtml(text) {
+                if (!text) return '';
+                const div = document.createElement('div');
+                div.textContent = text;
+                return div.innerHTML;
             }
 
             // 오행 색상 클래스 가져오기
