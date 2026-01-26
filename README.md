@@ -1,10 +1,10 @@
-# 사주 명리학 v5.0 - 이메일 회원가입 & 사주 저장 기능
+# 사주 명리학 v5.0 - 완전한 이메일 회원가입 & 사주 저장 시스템
 
 ## 프로젝트 개요
 - **이름**: 사주 명리학 (Comprehensive Saju Fortune Telling)
 - **목표**: 전통 사주 명리학 기반 종합 운세 분석 시스템
 - **주요 기능**: 
-  - **✨ v5.0 이메일 회원가입 & 사주 저장 기능 (신규)**
+  - **✨ v5.0 완전한 이메일 회원가입 & 사주 저장 시스템 (프론트+백엔드)**
   - **✨ v4.7 일간(日干) 기반 성격 분석 30줄 이상 확장**
   - **✨ v4.6 십성 meaning 10줄 이상 확장**
   - **✨ v4.5 AI 실시간 일주 분석**
@@ -28,36 +28,60 @@
   - **🆕 `GET /api/saju/:id`** - 사주 상세
   - **🆕 `DELETE /api/saju/:id`** - 사주 삭제
 
-## v5.0 이메일 회원가입 & 사주 저장 기능 ✨
+## v5.0 완전한 회원가입 & 사주 저장 시스템 ✨
 
-### 🔐 이메일 인증 시스템
+### 🎨 프론트엔드 UI (신규)
 
-**Cloudflare D1 데이터베이스**를 사용한 완전한 회원 인증 시스템이 추가되었습니다!
+**완전한 사용자 인터페이스가 추가되었습니다!**
 
-#### 주요 기능:
-1. **이메일 회원가입**
-   - 이메일 형식 검증
-   - 비밀번호 길이 검증 (최소 6자)
-   - 중복 이메일 체크
-   - SHA-256 비밀번호 해싱
+#### 1. **회원가입/로그인 모달**
+- 모던한 모달 디자인
+- 이메일 형식 검증
+- 실시간 에러 메시지 표시
+- 회원가입 성공 시 자동 로그인 안내
 
-2. **로그인 & JWT 토큰**
-   - JWT 토큰 발급 (유효기간: 7일)
-   - Bearer Token 인증 방식
-   - HS256 알고리즘 사용
+#### 2. **헤더 인증 UI**
+- **로그인 전**: 로그인/회원가입 버튼 표시
+- **로그인 후**: 사용자 이름, 내 사주, 로그아웃 버튼 표시
+- 실시간 상태 업데이트
 
-3. **사주 저장 기능**
-   - 로그인한 사용자만 사주 저장 가능
-   - 사주 목록 조회 (본인 것만)
-   - 사주 상세 조회 (본인 것만)
-   - 사주 삭제 (본인 것만)
+#### 3. **사주 저장 기능**
+- 사주 계산 후 "저장하기" 버튼 표시 (로그인 시에만)
+- 원클릭 저장
+- 저장 성공 알림
 
-#### 데이터베이스 스키마:
+#### 4. **내 사주 목록 모달**
+- 저장된 사주 목록 카드 형태로 표시
+- 각 사주 카드에서:
+  - 이름, 성별, 생년월일
+  - 저장 날짜
+  - 불러오기 (클릭)
+  - 삭제 버튼
+- 빈 목록 안내 메시지
+
+#### 5. **로그인 상태 관리**
+- localStorage에 JWT 토큰 저장
+- 페이지 새로고침 후에도 로그인 유지
+- 자동 인증 상태 확인
+
+### 🔐 백엔드 보안 강화
+
+#### **bcrypt 비밀번호 해싱**
+- SHA-256에서 **bcrypt**로 업그레이드
+- 10 라운드 솔트 사용
+- 산업 표준 보안 수준
+
+#### **JWT 인증**
+- HS256 알고리즘
+- 7일 유효기간
+- Bearer Token 방식
+
+### 📊 데이터베이스 (Cloudflare D1)
 
 **users 테이블**
 - id (자동 증가)
 - email (고유, 필수)
-- password_hash (SHA-256)
+- password_hash (bcrypt)
 - name (선택)
 - created_at, updated_at
 
@@ -72,40 +96,53 @@
 - saju_data (JSON 문자열)
 - created_at, updated_at
 
-#### API 사용 예시:
+### 🎯 사용자 흐름
 
-```bash
-# 1. 회원가입
-curl -X POST http://localhost:3000/api/auth/register \
-  -H "Content-Type: application/json" \
-  -d '{"email":"user@example.com","password":"password123","name":"홍길동"}'
-
-# 2. 로그인
-TOKEN=$(curl -s -X POST http://localhost:3000/api/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"user@example.com","password":"password123"}' | jq -r '.token')
-
-# 3. 사주 저장
-curl -X POST http://localhost:3000/api/saju/save \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer $TOKEN" \
-  -d '{
-    "name": "홍길동",
-    "gender": "male",
-    "birth_year": 1990,
-    "birth_month": 5,
-    "birth_day": 15,
-    "birth_hour": 10,
-    "calendar_type": "solar",
-    "saju_data": {...}
-  }'
-
-# 4. 사주 목록 조회
-curl http://localhost:3000/api/saju/list \
-  -H "Authorization: Bearer $TOKEN"
+```
+1. 사용자가 웹사이트 방문
+   ↓
+2. 헤더에서 "회원가입" 클릭
+   ↓
+3. 이메일/비밀번호/이름 입력
+   ↓
+4. 회원가입 완료 → 자동으로 로그인 모달 열림
+   ↓
+5. 로그인 → JWT 토큰 받아서 localStorage 저장
+   ↓
+6. 헤더에 사용자 이름 표시
+   ↓
+7. 사주 계산 수행
+   ↓
+8. "저장하기" 버튼 표시 (로그인 상태이므로)
+   ↓
+9. 클릭하여 사주 저장
+   ↓
+10. "내 사주" 버튼 클릭하여 목록 확인
+    ↓
+11. 이전에 저장한 사주 불러오기 가능
+    ↓
+12. 원하는 사주 삭제 가능
 ```
 
-**상세 API 가이드**: [AUTH_API_GUIDE.md](./AUTH_API_GUIDE.md)
+### 💻 기술 스택
+
+**프론트엔드**
+- HTML5 + Tailwind CSS
+- Vanilla JavaScript (모듈 없음)
+- Font Awesome Icons
+- Axios (HTTP 클라이언트)
+- localStorage (상태 관리)
+
+**백엔드**
+- Hono (Edge 프레임워크)
+- Cloudflare D1 (SQLite)
+- bcryptjs (비밀번호 해싱)
+- JWT (hono/jwt)
+
+**인프라**
+- Cloudflare Pages/Workers
+- PM2 (프로세스 관리)
+- Git (버전 관리)
 
 ---
 
