@@ -132,7 +132,7 @@ api.post('/calculate', async (c) => {
       solarYear, 
       solarMonth, 
       solarDay, 
-      hourNum === -1 ? 0 : hourNum,
+      hourNum,  // -1도 그대로 전달하여 대운 계산 시 처리
       true,  // detailed
       {
         OPENAI_API_KEY: c.env?.OPENAI_API_KEY,

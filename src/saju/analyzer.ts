@@ -691,8 +691,14 @@ export function calculateDaeun(
   }
   
   // 6. 월주(기묘)부터 역방향(또는 순방향)으로 육십갑자 리스트 생성
-  const monthPillar = saju.month; // 예: "기묘"
-  const monthPillarIndex = SIXTY_JIAZI.indexOf(monthPillar);
+  const monthPillar = saju.month; // 예: "辛巳" (한자)
+  
+  // 한자를 한글로 변환
+  const monthStemHangul = STEM_HANJA_TO_HANGUL[monthPillar[0]] || monthPillar[0];
+  const monthBranchHangul = BRANCH_HANJA_TO_HANGUL[monthPillar[1]] || monthPillar[1];
+  const monthPillarHangul = monthStemHangul + monthBranchHangul;
+  
+  const monthPillarIndex = SIXTY_JIAZI.indexOf(monthPillarHangul);
   
   if (monthPillarIndex === -1) {
     // 월주를 찾을 수 없는 경우 기본값
@@ -785,9 +791,11 @@ export async function analyzeSaju(
     seasonal: getSeasonalInfo(saju)
   };
   
-  // 대운 계산 (성별과 출생년월일시가 제공된 경우)
-  if (gender && birthYear && birthMonth && birthDay && birthHour !== undefined) {
-    analysis.daeun = calculateDaeun(saju, gender, birthYear, birthMonth, birthDay, birthHour);
+  // 대운 계산 (성별과 출생년월일이 제공된 경우)
+  // birthHour가 -1(시간 모름)이어도 대운 계산 가능
+  if (gender && birthYear && birthMonth && birthDay) {
+    const effectiveHour = birthHour !== undefined && birthHour >= 0 ? birthHour : 0;
+    analysis.daeun = calculateDaeun(saju, gender, birthYear, birthMonth, birthDay, effectiveHour);
   }
   
   // 상세 분석 (v4.0)
