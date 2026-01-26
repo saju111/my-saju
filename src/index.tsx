@@ -18,7 +18,7 @@ app.get('/', (c) => {
     <head>
         <meta charset="UTF-8">
         <meta name="viewport" content="width=device-width, initial-scale=1.0">
-        <title>사주 명리학 v4.3 - 종합 사주 풀이</title>
+        <title>사주 명리학 v5.0 - AI 기반 종합 사주 풀이</title>
         <script src="https://cdn.jsdelivr.net/npm/axios@1.6.0/dist/axios.min.js"></script>
         <script src="https://cdn.tailwindcss.com"></script>
         <link href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" rel="stylesheet">
@@ -397,24 +397,31 @@ app.get('/', (c) => {
 
         <div class="container-wrapper">
             <!-- 헤더 -->
-            <div class="card" style="text-align: center; margin-bottom: 30px;">
+            <div class="card" style="margin-bottom: 20px; background: linear-gradient(135deg, rgba(124, 58, 237, 0.05) 0%, rgba(168, 85, 247, 0.05) 100%);">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
-                    <div style="flex: 1;"></div>
-                    <div style="flex: 2; text-align: center;">
-                        <h1 class="text-3xl font-bold text-gray-800 mb-2">
-                            <i class="fas fa-yin-yang text-purple-600 mr-2"></i>
-                            사주 명리학 v4.2
-                        </h1>
-                        <p class="text-gray-600">종합 사주 풀이 시스템</p>
+                    <div style="flex: 1;">
+                        <div style="display: flex; align-items: center; gap: 12px;">
+                            <div style="width: 48px; height: 48px; background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 6px rgba(124, 58, 237, 0.3);">
+                                <i class="fas fa-yin-yang" style="color: white; font-size: 24px;"></i>
+                            </div>
+                            <div>
+                                <h1 style="font-size: 24px; font-weight: 800; color: #1f2937; margin: 0; letter-spacing: -0.5px;">
+                                    사주 명리학 v5.0
+                                </h1>
+                                <p style="color: #6b7280; font-size: 13px; margin: 0; font-weight: 500;">
+                                    <i class="fas fa-sparkles mr-1" style="color: #a855f7;"></i>AI 기반 종합 사주 풀이
+                                </p>
+                            </div>
+                        </div>
                     </div>
                     <div style="flex: 1; text-align: right;">
                         <!-- 로그인 전 -->
                         <div id="authButtons" style="display: flex; gap: 8px; justify-content: flex-end;">
-                            <button id="loginBtn" style="background: white; color: #7c3aed; padding: 8px 16px; border-radius: 8px; border: 2px solid #7c3aed; cursor: pointer; font-weight: 600; transition: all 0.2s;">
+                            <button id="loginBtn" style="background: white; color: #7c3aed; padding: 10px 20px; border-radius: 8px; border: 2px solid #7c3aed; cursor: pointer; font-weight: 600; transition: all 0.2s; font-size: 14px;">
                                 <i class="fas fa-sign-in-alt mr-1"></i>
                                 로그인
                             </button>
-                            <button id="registerBtn" style="background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); color: white; padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; transition: all 0.2s;">
+                            <button id="registerBtn" style="background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); color: white; padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; transition: all 0.2s; box-shadow: 0 2px 4px rgba(124, 58, 237, 0.3); font-size: 14px;">
                                 <i class="fas fa-user-plus mr-1"></i>
                                 회원가입
                             </button>
@@ -422,22 +429,22 @@ app.get('/', (c) => {
                         <!-- 로그인 후 -->
                         <div id="userInfo" style="display: none; flex-direction: column; align-items: flex-end; gap: 8px;">
                             <div style="color: #374151; font-weight: 600; font-size: 14px;">
-                                <i class="fas fa-user-circle mr-1"></i>
+                                <i class="fas fa-user-circle mr-1" style="color: #7c3aed;"></i>
                                 <span id="userName"></span>님
                             </div>
                             <div style="display: flex; gap: 8px;">
-                                <button id="mySajuBtn" style="background: white; color: #7c3aed; padding: 6px 12px; border-radius: 6px; border: 2px solid #7c3aed; cursor: pointer; font-size: 13px; font-weight: 600;">
+                                <button id="mySajuBtn" style="background: white; color: #7c3aed; padding: 8px 16px; border-radius: 8px; border: 2px solid #7c3aed; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.2s;">
                                     <i class="fas fa-list mr-1"></i>
                                     내 사주
                                 </button>
-                                <button id="logoutBtn" style="background: #6b7280; color: white; padding: 6px 12px; border-radius: 6px; border: none; cursor: pointer; font-size: 13px; font-weight: 600;">
+                                <button id="logoutBtn" style="background: #6b7280; color: white; padding: 8px 16px; border-radius: 8px; border: none; cursor: pointer; font-size: 13px; font-weight: 600; transition: all 0.2s;">
                                     <i class="fas fa-sign-out-alt mr-1"></i>
                                     로그아웃
                                 </button>
                             </div>
                         </div>
                         <!-- 다시 사주보기 버튼 -->
-                        <button id="showInputBtn" style="display: none; background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); color: white; padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: transform 0.2s; margin-top: 8px;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                        <button id="showInputBtn" style="display: none; background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); color: white; padding: 12px 24px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; box-shadow: 0 4px 6px rgba(124, 58, 237, 0.3); transition: transform 0.2s; margin-top: 8px;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
                             <i class="fas fa-edit mr-2"></i>
                             다시 사주보기
                         </button>
@@ -445,13 +452,75 @@ app.get('/', (c) => {
                 </div>
             </div>
 
+            <!-- 히어로 섹션 -->
+            <div class="card" style="background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); color: white; text-align: center; padding: 48px 24px; margin-bottom: 24px;">
+                <div style="max-width: 800px; margin: 0 auto;">
+                    <h2 style="font-size: 32px; font-weight: 800; margin-bottom: 16px; letter-spacing: -1px;">
+                        🔮 AI 기반 정밀 사주 분석
+                    </h2>
+                    <p style="font-size: 18px; opacity: 0.95; margin-bottom: 24px; line-height: 1.6;">
+                        전통 명리학과 현대 AI 기술의 만남<br>
+                        당신의 운명을 8개의 심층 분석으로 풀어드립니다
+                    </p>
+                    <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; margin-top: 32px;">
+                        <div style="background: rgba(255,255,255,0.2); padding: 12px 20px; border-radius: 8px; backdrop-filter: blur(10px);">
+                            <i class="fas fa-user-check mr-2"></i>
+                            <strong>1,000+</strong> 사용자
+                        </div>
+                        <div style="background: rgba(255,255,255,0.2); padding: 12px 20px; border-radius: 8px; backdrop-filter: blur(10px);">
+                            <i class="fas fa-chart-line mr-2"></i>
+                            <strong>8개</strong> 분석 탭
+                        </div>
+                        <div style="background: rgba(255,255,255,0.2); padding: 12px 20px; border-radius: 8px; backdrop-filter: blur(10px);">
+                            <i class="fas fa-star mr-2"></i>
+                            <strong>100%</strong> 무료
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 특징 섹션 -->
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-bottom: 24px;">
+                <div class="card" style="text-align: center; padding: 24px; border: 2px solid #e5e7eb; transition: all 0.3s;" onmouseover="this.style.borderColor='#7c3aed'; this.style.transform='translateY(-4px)'" onmouseout="this.style.borderColor='#e5e7eb'; this.style.transform='translateY(0)'">
+                    <div style="width: 56px; height: 56px; background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; box-shadow: 0 4px 6px rgba(124, 58, 237, 0.3);">
+                        <i class="fas fa-yin-yang" style="color: white; font-size: 28px;"></i>
+                    </div>
+                    <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px; color: #1f2937;">사주 팔자</h3>
+                    <p style="color: #6b7280; font-size: 14px; line-height: 1.5;">천간지지 기반<br>정밀 분석</p>
+                </div>
+                <div class="card" style="text-align: center; padding: 24px; border: 2px solid #e5e7eb; transition: all 0.3s;" onmouseover="this.style.borderColor='#7c3aed'; this.style.transform='translateY(-4px)'" onmouseout="this.style.borderColor='#e5e7eb'; this.style.transform='translateY(0)'">
+                    <div style="width: 56px; height: 56px; background: linear-gradient(135deg, #10b981 0%, #34d399 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.3);">
+                        <i class="fas fa-chart-pie" style="color: white; font-size: 28px;"></i>
+                    </div>
+                    <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px; color: #1f2937;">오행 분석</h3>
+                    <p style="color: #6b7280; font-size: 14px; line-height: 1.5;">목화토금수<br>균형 분석</p>
+                </div>
+                <div class="card" style="text-align: center; padding: 24px; border: 2px solid #e5e7eb; transition: all 0.3s;" onmouseover="this.style.borderColor='#7c3aed'; this.style.transform='translateY(-4px)'" onmouseout="this.style.borderColor='#e5e7eb'; this.style.transform='translateY(0)'">
+                    <div style="width: 56px; height: 56px; background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; box-shadow: 0 4px 6px rgba(245, 158, 11, 0.3);">
+                        <i class="fas fa-heart" style="color: white; font-size: 28px;"></i>
+                    </div>
+                    <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px; color: #1f2937;">재물·애정·건강운</h3>
+                    <p style="color: #6b7280; font-size: 14px; line-height: 1.5;">시기별 상세<br>운세 풀이</p>
+                </div>
+                <div class="card" style="text-align: center; padding: 24px; border: 2px solid #e5e7eb; transition: all 0.3s;" onmouseover="this.style.borderColor='#7c3aed'; this.style.transform='translateY(-4px)'" onmouseout="this.style.borderColor='#e5e7eb'; this.style.transform='translateY(0)'">
+                    <div style="width: 56px; height: 56px; background: linear-gradient(135deg, #ef4444 0%, #f87171 100%); border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; box-shadow: 0 4px 6px rgba(239, 68, 68, 0.3);">
+                        <i class="fas fa-clock" style="color: white; font-size: 28px;"></i>
+                    </div>
+                    <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 8px; color: #1f2937;">대운 분석</h3>
+                    <p style="color: #6b7280; font-size: 14px; line-height: 1.5;">10년 단위<br>운세 변화</p>
+                </div>
+            </div>
+
             <!-- 입력 폼 -->
-            <div class="card" id="inputForm">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
-                    <h2 class="text-xl font-bold text-gray-800">
-                        <i class="fas fa-user mr-2"></i>
+            <div class="card" id="inputForm" style="border: 2px solid #7c3aed;">
+                <div style="background: linear-gradient(135deg, rgba(124, 58, 237, 0.1) 0%, rgba(168, 85, 247, 0.1) 100%); padding: 20px; margin: -24px -24px 24px -24px; border-radius: 12px 12px 0 0; border-bottom: 2px solid #e5e7eb;">
+                    <h2 style="font-size: 24px; font-weight: 800; color: #1f2937; margin: 0;">
+                        <i class="fas fa-user-edit mr-2" style="color: #7c3aed;"></i>
                         생년월일 정보 입력
                     </h2>
+                    <p style="color: #6b7280; font-size: 14px; margin: 8px 0 0 0;">
+                        정확한 정보를 입력하실수록 더 정밀한 분석 결과를 받으실 수 있습니다
+                    </p>
                 </div>
                 
                 <form id="sajuForm" class="space-y-4">
@@ -541,9 +610,12 @@ app.get('/', (c) => {
                     
                     <!-- 제출 버튼 -->
                     <button type="submit" 
-                            class="w-full bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-6 rounded-lg transition duration-300">
-                        <i class="fas fa-search mr-2"></i>
-                        종합 사주 풀이 보기
+                            style="width: 100%; background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); color: white; font-size: 18px; font-weight: 700; padding: 16px; border-radius: 12px; border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4); transition: all 0.3s; position: relative; overflow: hidden;"
+                            onmouseover="this.style.transform='scale(1.02)'; this.style.boxShadow='0 6px 16px rgba(124, 58, 237, 0.5)'" 
+                            onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(124, 58, 237, 0.4)'">
+                        <i class="fas fa-sparkles mr-2"></i>
+                        AI 종합 사주 풀이 보기
+                        <i class="fas fa-arrow-right ml-2"></i>
                     </button>
                 </form>
             </div>
