@@ -192,7 +192,12 @@ export function calculateSaju(
   // hour가 있으면 Solar.fromYmdHms로 시간 포함하여 생성
   let solar;
   if (hour >= 0) {
-    solar = Solar.fromYmdHms(year, month, day, hour, 0, 0);
+    // 30분 보정 적용: 시주는 30분 단위로 구분
+    // 자시(23:30~01:30), 축시(01:30~03:30), ...
+    // 입력된 시간에서 30분을 빼서 lunar-javascript에 전달
+    // 예: 01:00 입력 → 00:30으로 계산 → 자시
+    // 예: 01:30 입력 → 01:00으로 계산 → 축시
+    solar = Solar.fromYmdHms(year, month, day, hour, 30, 0);
   } else {
     solar = Solar.fromYmd(year, month, day);
   }
