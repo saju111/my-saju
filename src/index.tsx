@@ -2349,17 +2349,26 @@ app.get('/', (c) => {
                 }
                 
                 if (!dayMaster) {
-                    console.warn('[renderTab2] ⚠️ dayMaster가 없습니다!');
-                    return \`<div id="tab2" class="tab-content">
+                    console.error('[renderTab2] ❌ CRITICAL: dayMaster가 없습니다!');
+                    console.error('[renderTab2] analysisData:', JSON.stringify(analysisData, null, 2));
+                    return \`<div id="tab2" class="tab-content" style="min-height: 400px; background: #fff3cd; padding: 20px;">
                         <div class="section">
-                            <h2 class="section-title" style="color: #ef4444;">
+                            <h2 class="section-title" style="color: #dc2626; font-size: 24px; font-weight: bold;">
                                 <i class="fas fa-exclamation-triangle mr-2"></i>
-                                일주 분석 데이터를 준비 중입니다
+                                ⚠️ 일주 분석 데이터가 없습니다
                             </h2>
-                            <div class="info-box" style="border-left: 4px solid #ef4444;">
-                                <p>일주 분석 데이터를 불러오는 중입니다. 잠시 후 다시 시도해주세요.</p>
-                                <p style="margin-top: 12px; color: #6b7280;">
-                                    만약 문제가 계속되면, 페이지를 새로고침하거나 사주를 다시 계산해주세요.
+                            <div class="info-box" style="border-left: 4px solid #dc2626; background: #fee2e2; padding: 20px; margin-top: 20px;">
+                                <p style="font-size: 16px; font-weight: bold; color: #991b1b;">일주 분석 데이터를 찾을 수 없습니다.</p>
+                                <p style="margin-top: 12px; color: #7f1d1d;">
+                                    이 문제를 해결하려면:
+                                </p>
+                                <ul style="margin-top: 12px; padding-left: 20px; color: #7f1d1d;">
+                                    <li>페이지를 새로고침하고 사주를 다시 계산해주세요</li>
+                                    <li>브라우저 콘솔(F12)을 열어 에러 메시지를 확인해주세요</li>
+                                    <li>문제가 계속되면 관리자에게 문의해주세요</li>
+                                </ul>
+                                <p style="margin-top: 16px; font-size: 14px; color: #991b1b;">
+                                    <strong>디버깅 정보:</strong> dayMasterAnalysis = null
                                 </p>
                             </div>
                         </div>
