@@ -2333,15 +2333,23 @@ app.get('/', (c) => {
 
             // 제2장: 일주분석 (계속)
             function renderTab2() {
-                const dayMaster = analysisData.dayMasterAnalysis;
-                const bodyStrength = analysisData.bodyStrength;
-                const elementsDetailed = analysisData.elementsDetailed;
+                console.log('[renderTab2] 시작');
+                console.log('[renderTab2] analysisData:', analysisData);
                 
-                console.log('[renderTab2] dayMaster:', dayMaster ? '있음' : '없음');
-                console.log('[renderTab2] analysisData:', analysisData ? '있음' : '없음');
+                const dayMaster = analysisData?.dayMasterAnalysis;
+                const bodyStrength = analysisData?.bodyStrength;
+                const elementsDetailed = analysisData?.elementsDetailed;
+                
+                console.log('[renderTab2] dayMaster:', dayMaster);
+                console.log('[renderTab2] dayMaster 존재:', !!dayMaster);
+                
+                if (dayMaster) {
+                    console.log('[renderTab2] dayMaster.character:', dayMaster.character);
+                    console.log('[renderTab2] dayMaster.lifestyle:', dayMaster.lifestyle);
+                }
                 
                 if (!dayMaster) {
-                    console.warn('[renderTab2] dayMaster가 없습니다!');
+                    console.warn('[renderTab2] ⚠️ dayMaster가 없습니다!');
                     return \`<div id="tab2" class="tab-content">
                         <div class="section">
                             <h2 class="section-title" style="color: #ef4444;">
@@ -2357,6 +2365,8 @@ app.get('/', (c) => {
                         </div>
                     </div>\`;
                 }
+                
+                console.log('[renderTab2] ✅ dayMaster 있음, 렌더링 진행');
                 
                 return \`
                     <div id="tab2" class="tab-content">

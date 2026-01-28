@@ -764,60 +764,51 @@ export function calculateDaeun(
     let startAge = 1; // 기본값
     
     try {
-      // 절기 테이블 가져오기
-      const jieQiTable = solar.getJieQiTable();
-      const jieQiList = Object.keys(jieQiTable).map(name => ({
-        name,
-        solar: jieQiTable[name]
-      }));
+      // lunar-javascript API를 사용하여 현재 절기 가져오기
+      const currentJieQi = lunar.getCurrentJieQi();
       
-      // 생일을 Date 객체로
-      const birthDate = new Date(birthYear, birthMonth - 1, birthDay, hour, 0, 0);
-      const birthTime = birthDate.getTime();
-      
-      // 가장 가까운 절기 찾기
-      let nearestJieQi = null;
-      let minDiff = Infinity;
-      
-      for (const jieQi of jieQiList) {
+      if (currentJieQi) {
+        // 현재 절기의 Solar 날짜
+        const jieQiSolar = currentJieQi.getSolar();
+        
+        // 생일을 Date 객체로
+        const birthDate = new Date(birthYear, birthMonth - 1, birthDay, hour, 0, 0);
+        const birthTime = birthDate.getTime();
+        
+        // 절기 날짜를 Date 객체로
         const jieQiDate = new Date(
-          jieQi.solar.getYear(),
-          jieQi.solar.getMonth() - 1,
-          jieQi.solar.getDay(),
-          jieQi.solar.getHour(),
-          jieQi.solar.getMinute(),
-          jieQi.solar.getSecond()
+          jieQiSolar.getYear(),
+          jieQiSolar.getMonth() - 1,
+          jieQiSolar.getDay(),
+          jieQiSolar.getHour(),
+          jieQiSolar.getMinute(),
+          jieQiSolar.getSecond()
         );
         const jieQiTime = jieQiDate.getTime();
-        const diff = birthTime - jieQiTime;
         
-        // 순행: 이전 절기, 역행: 이전 절기
-        // (명리학에서는 둘 다 이전 절기를 기준으로 함)
-        if (diff > 0 && diff < minDiff) {
-          minDiff = diff;
-          nearestJieQi = jieQiDate;
+        // 절기부터 생일까지의 시간 차이 (밀리초)
+        const timeDiff = birthTime - jieQiTime;
+        
+        if (timeDiff > 0) {
+          // 절기부터 생일까지의 일수 계산
+          const daysDiff = Math.floor(timeDiff / (1000 * 60 * 60 * 24));
+          
+          // 한국 전통 명리학 방식: 일수 ÷ 3
+          // 나머지 처리: 0일 때 그대로, 1일 때 버림, 2일 때 올림
+          const quotient = Math.floor(daysDiff / 3);
+          const remainder = daysDiff % 3;
+          
+          if (remainder === 0) {
+            startAge = quotient;
+          } else if (remainder === 1) {
+            startAge = quotient; // 버림
+          } else if (remainder === 2) {
+            startAge = quotient + 1; // 올림
+          }
+          
+          // 최소 1세, 최대 10세
+          startAge = Math.max(1, Math.min(10, startAge));
         }
-      }
-      
-      if (nearestJieQi) {
-        // 절기부터 생일까지의 일수 계산
-        const daysDiff = Math.floor(minDiff / (1000 * 60 * 60 * 24));
-        
-        // 한국 전통 명리학 방식: 일수 ÷ 3
-        // 나머지 처리: 0일 때 그대로, 1일 때 버림, 2일 때 올림
-        const quotient = Math.floor(daysDiff / 3);
-        const remainder = daysDiff % 3;
-        
-        if (remainder === 0) {
-          startAge = quotient;
-        } else if (remainder === 1) {
-          startAge = quotient; // 버림
-        } else if (remainder === 2) {
-          startAge = quotient + 1; // 올림
-        }
-        
-        // 최소 1세, 최대 10세
-        startAge = Math.max(1, Math.min(10, startAge));
       }
     } catch (jieQiError) {
       console.error('[calculateDaeun] JieQi calculation error:', jieQiError);
