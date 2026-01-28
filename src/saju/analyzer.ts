@@ -772,13 +772,48 @@ export function calculateDaeun(
       let targetJieQi = null;
       
       if (isForward) {
-        // 순행: 다음 절기까지
-        targetJieQi = lunar.getNextJieQi();
-      } else {
-        // 역행: 이전 절기까지
-        // getCurrentJieQi가 null이면 이전 절기를 찾기 위해 절기 테이블 사용
+        // 순행: 다음 '절(節)' 기준
         const jieQiTable = lunar.getJieQiTable();
+        
+        // 절(節)만 필터링
+        const jieOnly = ['立春', '惊蛰', '清明', '立夏', '芒种', '小暑', '立秋', '白露', '寒露', '立冬', '大雪', '小寒'];
+        
         const jieQiEntries = Object.entries(jieQiTable)
+          .filter(([name]) => jieOnly.includes(name))
+          .map(([name, solar]) => ({
+            name,
+            solar,
+            time: new Date(
+              solar.getYear(),
+              solar.getMonth() - 1,
+              solar.getDay(),
+              solar.getHour(),
+              solar.getMinute(),
+              solar.getSecond()
+            ).getTime()
+          }))
+          .sort((a, b) => a.time - b.time);
+        
+        // 생일 이후의 가장 가까운 절(節) 찾기
+        for (let i = 0; i < jieQiEntries.length; i++) {
+          if (jieQiEntries[i].time > birthTime) {
+            targetJieQi = {
+              getName: () => jieQiEntries[i].name,
+              getSolar: () => jieQiEntries[i].solar
+            };
+            break;
+          }
+        }
+      } else {
+        // 역행: 이전 '절(節)' 기준
+        // 24절기 중 '절'만 사용 (입춘, 경칩, 청명, 입하, 망종, 소서, 입추, 백로, 한로, 입동, 대설, 소한)
+        const jieQiTable = lunar.getJieQiTable();
+        
+        // 절(節)만 필터링 (중기 제외)
+        const jieOnly = ['立春', '惊蛰', '清明', '立夏', '芒种', '小暑', '立秋', '白露', '寒露', '立冬', '大雪', '小寒'];
+        
+        const jieQiEntries = Object.entries(jieQiTable)
+          .filter(([name]) => jieOnly.includes(name))  // 절만 선택
           .map(([name, solar]) => ({
             name,
             solar,
@@ -801,7 +836,7 @@ export function calculateDaeun(
           }))
           .sort((a, b) => a.time - b.time);
         
-        // 생일 이전의 가장 가까운 절기 찾기
+        // 생일 이전의 가장 가까운 절(節) 찾기
         for (let i = jieQiEntries.length - 1; i >= 0; i--) {
           if (jieQiEntries[i].time < birthTime) {
             targetJieQi = {
