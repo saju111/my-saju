@@ -946,7 +946,124 @@ app.get('/', (c) => {
                         로그인
                     </button>
                 </form>
+                <div style="margin-top: 16px; text-align: center;">
+                    <button id="showForgotPasswordModal" style="background: none; border: none; color: #7c3aed; font-size: 14px; cursor: pointer; text-decoration: underline;">
+                        아이디/비밀번호 찾기
+                    </button>
+                </div>
                 <div id="loginError" style="display: none; margin-top: 16px; padding: 12px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; color: #dc2626; font-size: 14px;"></div>
+            </div>
+        </div>
+
+        <!-- 아이디/비밀번호 찾기 모달 -->
+        <div id="forgotPasswordModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1001; justify-content: center; align-items: center; overflow-y: auto; padding: 20px;">
+            <div style="background: white; border-radius: 16px; padding: 32px; width: 90%; max-width: 500px; box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                    <h2 style="font-size: 24px; font-weight: bold; color: #1f2937;">
+                        <i class="fas fa-key mr-2 text-purple-600"></i>아이디/비밀번호 찾기
+                    </h2>
+                    <button id="closeForgotPasswordModal" style="background: none; border: none; font-size: 24px; cursor: pointer; color: #6b7280;">&times;</button>
+                </div>
+
+                <!-- 탭 메뉴 -->
+                <div style="display: flex; border-bottom: 2px solid #e5e7eb; margin-bottom: 24px;">
+                    <button id="findEmailTab" class="forgot-tab active" style="flex: 1; padding: 12px; border: none; background: none; font-size: 16px; font-weight: 600; color: #7c3aed; border-bottom: 3px solid #7c3aed; cursor: pointer;">
+                        이메일 찾기
+                    </button>
+                    <button id="resetPasswordTab" class="forgot-tab" style="flex: 1; padding: 12px; border: none; background: none; font-size: 16px; font-weight: 600; color: #6b7280; border-bottom: 3px solid transparent; cursor: pointer;">
+                        비밀번호 재설정
+                    </button>
+                </div>
+
+                <!-- 이메일 찾기 폼 -->
+                <div id="findEmailForm" class="forgot-content">
+                    <p style="margin-bottom: 16px; color: #6b7280; font-size: 14px;">
+                        가입 시 입력한 이름을 입력하시면 등록된 이메일 주소를 확인하실 수 있습니다.
+                    </p>
+                    <form id="findEmailSubmit">
+                        <div style="margin-bottom: 16px;">
+                            <label style="display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;">
+                                <i class="fas fa-user mr-1"></i>이름
+                            </label>
+                            <input type="text" id="findEmailName" required 
+                                   style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px;"
+                                   placeholder="가입 시 입력한 이름">
+                        </div>
+                        <button type="submit" style="width: 100%; padding: 12px; background: #7c3aed; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer;">
+                            이메일 찾기
+                        </button>
+                    </form>
+                    <div id="findEmailResult" style="display: none; margin-top: 16px; padding: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; color: #16a34a; font-size: 14px;"></div>
+                    <div id="findEmailError" style="display: none; margin-top: 16px; padding: 12px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; color: #dc2626; font-size: 14px;"></div>
+                </div>
+
+                <!-- 비밀번호 재설정 폼 -->
+                <div id="resetPasswordForm" class="forgot-content" style="display: none;">
+                    <!-- Step 1: 이메일 입력 -->
+                    <div id="resetStep1">
+                        <p style="margin-bottom: 16px; color: #6b7280; font-size: 14px;">
+                            가입하신 이메일 주소를 입력해주세요. 인증 코드를 발송해드립니다.
+                        </p>
+                        <form id="requestResetCodeSubmit">
+                            <div style="margin-bottom: 16px;">
+                                <label style="display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;">
+                                    <i class="fas fa-envelope mr-1"></i>이메일
+                                </label>
+                                <input type="email" id="resetEmail" required 
+                                       style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px;"
+                                       placeholder="example@email.com">
+                            </div>
+                            <button type="submit" style="width: 100%; padding: 12px; background: #7c3aed; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer;">
+                                인증 코드 발송
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Step 2: 인증 코드 입력 및 새 비밀번호 설정 -->
+                    <div id="resetStep2" style="display: none;">
+                        <p style="margin-bottom: 16px; color: #6b7280; font-size: 14px;">
+                            발송된 6자리 인증 코드와 새로운 비밀번호를 입력해주세요.
+                        </p>
+                        <form id="resetPasswordSubmit">
+                            <div style="margin-bottom: 16px;">
+                                <label style="display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;">
+                                    <i class="fas fa-shield-alt mr-1"></i>인증 코드 (6자리)
+                                </label>
+                                <input type="text" id="resetCode" required maxlength="6" pattern="[0-9]{6}"
+                                       style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 18px; text-align: center; letter-spacing: 8px;"
+                                       placeholder="000000">
+                                <p id="resetCodeDisplay" style="margin-top: 8px; padding: 8px; background: #fef3c7; border: 1px solid #fcd34d; border-radius: 4px; color: #92400e; font-size: 13px; text-align: center;">
+                                    <!-- 개발용: 인증 코드가 여기에 표시됩니다 -->
+                                </p>
+                            </div>
+                            <div style="margin-bottom: 16px;">
+                                <label style="display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;">
+                                    <i class="fas fa-lock mr-1"></i>새 비밀번호
+                                </label>
+                                <input type="password" id="newPassword" required minlength="6"
+                                       style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px;"
+                                       placeholder="최소 6자 이상">
+                            </div>
+                            <div style="margin-bottom: 24px;">
+                                <label style="display: block; font-size: 14px; font-weight: 600; color: #374151; margin-bottom: 8px;">
+                                    <i class="fas fa-lock mr-1"></i>비밀번호 확인
+                                </label>
+                                <input type="password" id="confirmPassword" required minlength="6"
+                                       style="width: 100%; padding: 12px; border: 2px solid #e5e7eb; border-radius: 8px; font-size: 14px;"
+                                       placeholder="비밀번호 재입력">
+                            </div>
+                            <button type="submit" style="width: 100%; padding: 12px; background: #7c3aed; color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer;">
+                                비밀번호 재설정
+                            </button>
+                            <button type="button" id="backToStep1" style="width: 100%; padding: 12px; margin-top: 8px; background: #f3f4f6; color: #374151; border: none; border-radius: 8px; font-size: 14px; cursor: pointer;">
+                                이메일 다시 입력
+                            </button>
+                        </form>
+                    </div>
+
+                    <div id="resetPasswordSuccess" style="display: none; margin-top: 16px; padding: 12px; background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; color: #16a34a; font-size: 14px;"></div>
+                    <div id="resetPasswordError" style="display: none; margin-top: 16px; padding: 12px; background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; color: #dc2626; font-size: 14px;"></div>
+                </div>
             </div>
         </div>
 
@@ -1396,6 +1513,174 @@ app.get('/', (c) => {
                     errorDiv.textContent = error.response?.data?.error || '회원가입에 실패했습니다.';
                     errorDiv.style.display = 'block';
                     successDiv.style.display = 'none';
+                }
+            });
+
+            // 비밀번호 찾기 모달 열기/닫기
+            document.getElementById('showForgotPasswordModal').addEventListener('click', () => {
+                document.getElementById('loginModal').style.display = 'none';
+                document.getElementById('forgotPasswordModal').style.display = 'flex';
+            });
+
+            document.getElementById('closeForgotPasswordModal').addEventListener('click', () => {
+                document.getElementById('forgotPasswordModal').style.display = 'none';
+                // 모든 폼 초기화
+                document.getElementById('findEmailSubmit').reset();
+                document.getElementById('requestResetCodeSubmit').reset();
+                document.getElementById('resetPasswordSubmit').reset();
+                document.getElementById('findEmailResult').style.display = 'none';
+                document.getElementById('findEmailError').style.display = 'none';
+                document.getElementById('resetPasswordSuccess').style.display = 'none';
+                document.getElementById('resetPasswordError').style.display = 'none';
+                document.getElementById('resetStep1').style.display = 'block';
+                document.getElementById('resetStep2').style.display = 'none';
+            });
+
+            // 비밀번호 찾기 탭 전환
+            document.getElementById('findEmailTab').addEventListener('click', function() {
+                // 탭 활성화
+                document.querySelectorAll('.forgot-tab').forEach(tab => {
+                    tab.style.color = '#6b7280';
+                    tab.style.borderBottom = '3px solid transparent';
+                });
+                this.style.color = '#7c3aed';
+                this.style.borderBottom = '3px solid #7c3aed';
+                
+                // 컨텐츠 전환
+                document.getElementById('findEmailForm').style.display = 'block';
+                document.getElementById('resetPasswordForm').style.display = 'none';
+            });
+
+            document.getElementById('resetPasswordTab').addEventListener('click', function() {
+                // 탭 활성화
+                document.querySelectorAll('.forgot-tab').forEach(tab => {
+                    tab.style.color = '#6b7280';
+                    tab.style.borderBottom = '3px solid transparent';
+                });
+                this.style.color = '#7c3aed';
+                this.style.borderBottom = '3px solid #7c3aed';
+                
+                // 컨텐츠 전환
+                document.getElementById('findEmailForm').style.display = 'none';
+                document.getElementById('resetPasswordForm').style.display = 'block';
+            });
+
+            // 이메일 찾기 (아직 구현되지 않음 - 추후 추가)
+            document.getElementById('findEmailSubmit').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const name = document.getElementById('findEmailName').value;
+                const resultDiv = document.getElementById('findEmailResult');
+                const errorDiv = document.getElementById('findEmailError');
+                
+                resultDiv.style.display = 'none';
+                errorDiv.style.display = 'none';
+                
+                try {
+                    // TODO: 서버에 이메일 찾기 API 구현 필요
+                    errorDiv.textContent = '이메일 찾기 기능은 현재 준비 중입니다.';
+                    errorDiv.style.display = 'block';
+                } catch (error) {
+                    errorDiv.textContent = '이메일 찾기에 실패했습니다.';
+                    errorDiv.style.display = 'block';
+                }
+            });
+
+            // 비밀번호 재설정 코드 요청
+            let resetEmailForPassword = '';
+            document.getElementById('requestResetCodeSubmit').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const email = document.getElementById('resetEmail').value;
+                const errorDiv = document.getElementById('resetPasswordError');
+                const successDiv = document.getElementById('resetPasswordSuccess');
+                
+                errorDiv.style.display = 'none';
+                successDiv.style.display = 'none';
+                
+                try {
+                    const response = await axios.post('/api/auth/request-reset', { email });
+                    console.log('Request reset response:', response.data);
+                    
+                    if (response.data.success) {
+                        resetEmailForPassword = email;
+                        
+                        // Step 2로 이동
+                        document.getElementById('resetStep1').style.display = 'none';
+                        document.getElementById('resetStep2').style.display = 'block';
+                        
+                        // 개발 환경에서 코드 표시
+                        if (response.data.resetToken) {
+                            const codeDisplay = document.getElementById('resetCodeDisplay');
+                            codeDisplay.textContent = '개발용 인증 코드: ' + response.data.resetToken;
+                            codeDisplay.style.display = 'block';
+                        }
+                        
+                        successDiv.textContent = response.data.message;
+                        successDiv.style.display = 'block';
+                    }
+                } catch (error) {
+                    console.error('Request reset error:', error);
+                    errorDiv.textContent = error.response?.data?.error || '인증 코드 발송에 실패했습니다.';
+                    errorDiv.style.display = 'block';
+                }
+            });
+
+            // Step 1로 돌아가기
+            document.getElementById('backToStep1').addEventListener('click', () => {
+                document.getElementById('resetStep1').style.display = 'block';
+                document.getElementById('resetStep2').style.display = 'none';
+                document.getElementById('resetPasswordSubmit').reset();
+                document.getElementById('resetCodeDisplay').textContent = '';
+                document.getElementById('resetPasswordSuccess').style.display = 'none';
+                document.getElementById('resetPasswordError').style.display = 'none';
+            });
+
+            // 비밀번호 재설정 실행
+            document.getElementById('resetPasswordSubmit').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const resetCode = document.getElementById('resetCode').value;
+                const newPassword = document.getElementById('newPassword').value;
+                const confirmPassword = document.getElementById('confirmPassword').value;
+                const errorDiv = document.getElementById('resetPasswordError');
+                const successDiv = document.getElementById('resetPasswordSuccess');
+                
+                errorDiv.style.display = 'none';
+                successDiv.style.display = 'none';
+                
+                // 비밀번호 확인
+                if (newPassword !== confirmPassword) {
+                    errorDiv.textContent = '비밀번호가 일치하지 않습니다.';
+                    errorDiv.style.display = 'block';
+                    return;
+                }
+                
+                try {
+                    const response = await axios.post('/api/auth/reset-password', {
+                        email: resetEmailForPassword,
+                        resetToken: resetCode,
+                        newPassword: newPassword
+                    });
+                    console.log('Reset password response:', response.data);
+                    
+                    if (response.data.success) {
+                        successDiv.textContent = response.data.message + ' 로그인 페이지로 이동합니다.';
+                        successDiv.style.display = 'block';
+                        
+                        // 폼 리셋
+                        document.getElementById('resetPasswordSubmit').reset();
+                        
+                        // 2초 후 로그인 모달로 전환
+                        setTimeout(() => {
+                            document.getElementById('forgotPasswordModal').style.display = 'none';
+                            document.getElementById('loginModal').style.display = 'flex';
+                            document.getElementById('resetStep1').style.display = 'block';
+                            document.getElementById('resetStep2').style.display = 'none';
+                            successDiv.style.display = 'none';
+                        }, 2000);
+                    }
+                } catch (error) {
+                    console.error('Reset password error:', error);
+                    errorDiv.textContent = error.response?.data?.error || '비밀번호 재설정에 실패했습니다.';
+                    errorDiv.style.display = 'block';
                 }
             });
 
