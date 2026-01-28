@@ -375,7 +375,10 @@ export function calculateTenGods(saju: SajuData): TenGods {
  * 기본 성격 분석 (일간 기준) - 30줄 이상 상세 분석
  */
 export function analyzePersonality(saju: SajuData): string {
-  const dayStem = saju.dayStem;
+  // 한자를 한글로 변환
+  const dayStemHanja = saju.dayStem;
+  const dayStem = STEM_HANJA_TO_HANGUL[dayStemHanja] || dayStemHanja;
+  
   const personalities: { [key: string]: string } = {
     '갑': `갑목(甲木) 일간은 큰 나무, 거목과 같은 기상을 가진 사람입니다.
 하늘을 향해 곧게 뻗어나가는 큰 나무처럼 정직하고 곧은 성품을 지니고 있으며, 거짓이나 꾸밈없이 솔직하게 살아갑니다.
