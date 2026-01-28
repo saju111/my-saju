@@ -2556,28 +2556,131 @@ app.get('/', (c) => {
                             <!-- 십성 표 -->
                             <div class="sub-section">
                                 <h3 class="sub-title"><i class="fas fa-table mr-2"></i>나의 십성</h3>
-                                <table class="saju-table">
-                                    <tr>
-                                        <th>구분</th>
-                                        <th>년주</th>
-                                        <th>월주</th>
-                                        <th class="day-pillar">일주</th>
-                                        <th>시주</th>
-                                    </tr>
-                                    <tr>
-                                        <th>천간 십성</th>
-                                        <td>\${tenGods.year.stem || '-'}</td>
-                                        <td>\${tenGods.month.stem}</td>
-                                        <td class="day-pillar">\${tenGods.day.stem}</td>
-                                        <td>\${tenGods.hour.stem || '-'}</td>
-                                    </tr>
-                                    <tr>
-                                        <th>지지 십성</th>
-                                        <td>\${tenGods.year.branch || '-'}</td>
-                                        <td>\${tenGods.month.branch}</td>
-                                        <td class="day-pillar">\${tenGods.day.branch}</td>
-                                        <td>\${tenGods.hour.branch || '-'}</td>
-                                    </tr>
+                                <table style="width: 100%; border-collapse: collapse; border: 1px solid #d1d5db; margin: 20px 0;">
+                                    <thead>
+                                        <tr style="background: #f9fafb;">
+                                            <th style="padding: 12px; border: 1px solid #d1d5db; font-size: 14px; font-weight: 600; text-align: center;">구분</th>
+                                            <th style="padding: 12px; border: 1px solid #d1d5db; font-size: 14px; font-weight: 600; text-align: center;">년주</th>
+                                            <th style="padding: 12px; border: 1px solid #d1d5db; font-size: 14px; font-weight: 600; text-align: center;">월주</th>
+                                            <th style="padding: 12px; border: 1px solid #d1d5db; background: #fef3c7; font-size: 14px; font-weight: 600; text-align: center;">일주</th>
+                                            <th style="padding: 12px; border: 1px solid #d1d5db; font-size: 14px; font-weight: 600; text-align: center;">시주</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <th style="padding: 12px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 14px; font-weight: 600; text-align: center;">천간 십성</th>
+                                            <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center; background: white;">
+                                                <div style="font-size: 16px; font-weight: 600;">\${tenGods.year.stem.replace(/\\(.*\\)/, '') || '-'}</div>
+                                            </td>
+                                            <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center; background: white;">
+                                                <div style="font-size: 16px; font-weight: 600;">\${tenGods.month.stem.replace(/\\(.*\\)/, '')}</div>
+                                            </td>
+                                            <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center; background: #fef3c7;">
+                                                <div style="font-size: 16px; font-weight: 600;">\${tenGods.day.stem.replace(/\\(.*\\)/, '')}</div>
+                                            </td>
+                                            <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center; background: white;">
+                                                <div style="font-size: 16px; font-weight: 600;">\${tenGods.hour.stem.replace(/\\(.*\\)/, '') || '-'}</div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th style="padding: 12px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 14px; font-weight: 600; text-align: center;">지지 십성</th>
+                                            <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center; background: white;">
+                                                <div style="font-size: 16px; font-weight: 600;">\${tenGods.year.branch.replace(/\\(.*\\)/, '') || '-'}</div>
+                                            </td>
+                                            <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center; background: white;">
+                                                <div style="font-size: 16px; font-weight: 600;">\${tenGods.month.branch.replace(/\\(.*\\)/, '')}</div>
+                                            </td>
+                                            <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center; background: #fef3c7;">
+                                                <div style="font-size: 16px; font-weight: 600;">\${tenGods.day.branch.replace(/\\(.*\\)/, '')}</div>
+                                            </td>
+                                            <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center; background: white;">
+                                                <div style="font-size: 16px; font-weight: 600;">\${tenGods.hour.branch.replace(/\\(.*\\)/, '') || '-'}</div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                
+                                <!-- 천간/지지 한자 표시 테이블 -->
+                                <table style="width: 100%; border-collapse: collapse; border: 1px solid #d1d5db; margin: 20px 0;">
+                                    <thead>
+                                        <tr style="background: #f9fafb;">
+                                            <th style="padding: 12px; border: 1px solid #d1d5db; font-size: 14px; font-weight: 600; text-align: center;"></th>
+                                            <th style="padding: 12px; border: 1px solid #d1d5db; font-size: 14px; font-weight: 600; text-align: center;">생시</th>
+                                            <th style="padding: 12px; border: 1px solid #d1d5db; background: #fef3c7; font-size: 14px; font-weight: 600; text-align: center;">생일</th>
+                                            <th style="padding: 12px; border: 1px solid #d1d5db; font-size: 14px; font-weight: 600; text-align: center;">생월</th>
+                                            <th style="padding: 12px; border: 1px solid #d1d5db; font-size: 14px; font-weight: 600; text-align: center;">생년</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <th style="padding: 12px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 14px; font-weight: 600; text-align: center;">천간</th>
+                                            <td style="padding: 16px; border: 1px solid #d1d5db; text-align: center; background: white;">
+                                                <div style="font-size: 32px; font-weight: bold; margin-bottom: 4px;">\${analysisData.saju.hourStem || '?'}</div>
+                                                <div style="font-size: 12px; color: #6b7280;">(\${analysisData.saju.hourStem ? analysisData.saju.hourStem : '?'})</div>
+                                            </td>
+                                            <td style="padding: 16px; border: 1px solid #d1d5db; text-align: center; background: #fef3c7;">
+                                                <div style="font-size: 32px; font-weight: bold; margin-bottom: 4px; color: #0ea5e9;">\${analysisData.saju.dayStem}</div>
+                                                <div style="font-size: 12px; color: #6b7280;">(\${analysisData.saju.dayStem})</div>
+                                            </td>
+                                            <td style="padding: 16px; border: 1px solid #d1d5db; text-align: center; background: white;">
+                                                <div style="font-size: 32px; font-weight: bold; margin-bottom: 4px;">\${analysisData.saju.monthStem}</div>
+                                                <div style="font-size: 12px; color: #6b7280;">(\${analysisData.saju.monthStem})</div>
+                                            </td>
+                                            <td style="padding: 16px; border: 1px solid #d1d5db; text-align: center; background: white;">
+                                                <div style="font-size: 32px; font-weight: bold; margin-bottom: 4px;">\${analysisData.saju.yearStem}</div>
+                                                <div style="font-size: 12px; color: #6b7280;">(\${analysisData.saju.yearStem})</div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th style="padding: 12px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 14px; font-weight: 600; text-align: center;">십성</th>
+                                            <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center; background: white;">
+                                                <div style="font-size: 14px;">\${tenGods.hour.stem.replace(/\\(.*\\)/, '') || '-'}</div>
+                                            </td>
+                                            <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center; background: #fef3c7;">
+                                                <div style="font-size: 14px;">\${tenGods.day.stem.replace(/\\(.*\\)/, '')}</div>
+                                            </td>
+                                            <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center; background: white;">
+                                                <div style="font-size: 14px;">\${tenGods.month.stem.replace(/\\(.*\\)/, '')}</div>
+                                            </td>
+                                            <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center; background: white;">
+                                                <div style="font-size: 14px;">\${tenGods.year.stem.replace(/\\(.*\\)/, '') || '-'}</div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th style="padding: 12px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 14px; font-weight: 600; text-align: center;">지지</th>
+                                            <td style="padding: 16px; border: 1px solid #d1d5db; text-align: center; background: white;">
+                                                <div style="font-size: 32px; font-weight: bold; margin-bottom: 4px;">\${analysisData.saju.hourBranch || '?'}</div>
+                                                <div style="font-size: 12px; color: #6b7280;">(\${analysisData.saju.hourBranch ? analysisData.saju.hourBranch : '?'})</div>
+                                            </td>
+                                            <td style="padding: 16px; border: 1px solid #d1d5db; text-align: center; background: #fef3c7;">
+                                                <div style="font-size: 32px; font-weight: bold; margin-bottom: 4px; color: #0ea5e9;">\${analysisData.saju.dayBranch}</div>
+                                                <div style="font-size: 12px; color: #6b7280;">(\${analysisData.saju.dayBranch})</div>
+                                            </td>
+                                            <td style="padding: 16px; border: 1px solid #d1d5db; text-align: center; background: white;">
+                                                <div style="font-size: 32px; font-weight: bold; margin-bottom: 4px;">\${analysisData.saju.monthBranch}</div>
+                                                <div style="font-size: 12px; color: #6b7280;">(\${analysisData.saju.monthBranch})</div>
+                                            </td>
+                                            <td style="padding: 16px; border: 1px solid #d1d5db; text-align: center; background: white;">
+                                                <div style="font-size: 32px; font-weight: bold; margin-bottom: 4px;">\${analysisData.saju.yearBranch}</div>
+                                                <div style="font-size: 12px; color: #6b7280;">(\${analysisData.saju.yearBranch})</div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <th style="padding: 12px; border: 1px solid #d1d5db; background: #f9fafb; font-size: 14px; font-weight: 600; text-align: center;">십성</th>
+                                            <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center; background: white;">
+                                                <div style="font-size: 14px;">\${tenGods.hour.branch.replace(/\\(.*\\)/, '') || '-'}</div>
+                                            </td>
+                                            <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center; background: #fef3c7;">
+                                                <div style="font-size: 14px;">\${tenGods.day.branch.replace(/\\(.*\\)/, '')}</div>
+                                            </td>
+                                            <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center; background: white;">
+                                                <div style="font-size: 14px;">\${tenGods.month.branch.replace(/\\(.*\\)/, '')}</div>
+                                            </td>
+                                            <td style="padding: 12px; border: 1px solid #d1d5db; text-align: center; background: white;">
+                                                <div style="font-size: 14px;">\${tenGods.year.branch.replace(/\\(.*\\)/, '') || '-'}</div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
                                 </table>
                             </div>
                             
