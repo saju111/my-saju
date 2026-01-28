@@ -2337,8 +2337,25 @@ app.get('/', (c) => {
                 const bodyStrength = analysisData.bodyStrength;
                 const elementsDetailed = analysisData.elementsDetailed;
                 
+                console.log('[renderTab2] dayMaster:', dayMaster ? '있음' : '없음');
+                console.log('[renderTab2] analysisData:', analysisData ? '있음' : '없음');
+                
                 if (!dayMaster) {
-                    return \`<div id="tab2" class="tab-content"><p>일주 분석 데이터를 준비 중입니다.</p></div>\`;
+                    console.warn('[renderTab2] dayMaster가 없습니다!');
+                    return \`<div id="tab2" class="tab-content">
+                        <div class="section">
+                            <h2 class="section-title" style="color: #ef4444;">
+                                <i class="fas fa-exclamation-triangle mr-2"></i>
+                                일주 분석 데이터를 준비 중입니다
+                            </h2>
+                            <div class="info-box" style="border-left: 4px solid #ef4444;">
+                                <p>일주 분석 데이터를 불러오는 중입니다. 잠시 후 다시 시도해주세요.</p>
+                                <p style="margin-top: 12px; color: #6b7280;">
+                                    만약 문제가 계속되면, 페이지를 새로고침하거나 사주를 다시 계산해주세요.
+                                </p>
+                            </div>
+                        </div>
+                    </div>\`;
                 }
                 
                 return \`
