@@ -2447,11 +2447,12 @@ app.get('/', (c) => {
                                 <h3 class="sub-title">8. 신강/신약 분석</h3>
                                 <div class="info-box \${bodyStrength.type === '신강' ? 'success' : bodyStrength.type === '신약' ? 'warning' : ''}\">
                                     <h4 style="font-size: 18px; font-weight: bold; margin-bottom: 12px;">
-                                        \${bodyStrength.type} (강도: \${bodyStrength.level.toFixed(0)}%)
+                                        \${bodyStrength.type}\${bodyStrength.level != null ? \` (강도: \${bodyStrength.level.toFixed(0)}%)\` : ''}
                                     </h4>
-                                    <p>\${bodyStrength.description}</p>
+                                    <p>\${bodyStrength.description || '신강/신약 분석 중입니다.'}</p>
                                 </div>
                                 
+                                \${bodyStrength.advantages && bodyStrength.advantages.length > 0 ? \`
                                 <div class="grid-2" style="margin-top: 16px;">
                                     <div>
                                         <h4 style="font-weight: 600; margin-bottom: 8px; color: #10b981;">장점</h4>
@@ -2462,17 +2463,20 @@ app.get('/', (c) => {
                                     <div>
                                         <h4 style="font-weight: 600; margin-bottom: 8px; color: #ef4444;">단점</h4>
                                         <ul class="info-list">
-                                            \${bodyStrength.disadvantages.map(d => \`<li>\${d}</li>\`).join('')}
+                                            \${bodyStrength.disadvantages && bodyStrength.disadvantages.length > 0 ? bodyStrength.disadvantages.map(d => \`<li>\${d}</li>\`).join('') : '<li>단점 분석 중입니다.</li>'}
                                         </ul>
                                     </div>
                                 </div>
+                                \` : ''}
                                 
+                                \${bodyStrength.recommendations && bodyStrength.recommendations.length > 0 ? \`
                                 <div style="margin-top: 16px;">
                                     <h4 style="font-weight: 600; margin-bottom: 8px;">추천 사항</h4>
                                     <ul class="info-list">
                                         \${bodyStrength.recommendations.map(r => \`<li>\${r}</li>\`).join('')}
                                     </ul>
                                 </div>
+                                \` : ''}
                             </div>
                             \` : ''}
                         </div>
