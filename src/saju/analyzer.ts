@@ -827,14 +827,14 @@ export function calculateDaeun(
         
         // 절기와 생일 사이의 일수 계산
         const timeDiff = Math.abs(birthTime - jieQiTime);
-        // 온전한 날짜만 카운트 (전통 명리학 방식)
-        // 예: 3월 6일 13시 → 3월 14일 0시 = 7.xx일 → 7일
-        //     3월 6일 13시 → 3월 14일 14시 = 8.xx일 → 8일
+        // 전통 명리학 방식: 반나절(12시간) 이상 지나면 하루로 계산
+        // 예: 7.5일 (7일 12시간) → 8일로 계산
+        //     7.4일 (7일 9.6시간) → 7일로 계산
         const exactDays = timeDiff / (1000 * 60 * 60 * 24);
-        const daysDiff = Math.floor(exactDays);
+        const daysDiff = Math.round(exactDays);
         
         // 디버깅용 로그
-        console.log(`[Daeun] 절기-생일 차이: ${exactDays.toFixed(3)}일 → ${daysDiff}일, 출생시: ${hour}시`);
+        console.log(`[Daeun] 절기-생일 차이: ${exactDays.toFixed(3)}일 → ${daysDiff}일 (반나절 기준), 출생시: ${hour}시`);
         
         // 한국 전통 명리학 방식: 일수 ÷ 3
         // 3일 = 1년
