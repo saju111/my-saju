@@ -1489,6 +1489,27 @@ app.get('/', (c) => {
             let currentUser = null;
             let authToken = null;
 
+            // Axios 인터셉터 설정 - JWT 에러 자동 처리
+            axios.interceptors.response.use(
+                response => response,
+                error => {
+                    // JWT 인증 실패 시 자동 로그아웃
+                    if (error.response && (error.response.status === 401 || error.response.status === 403)) {
+                        console.log('JWT verification failed - auto logout');
+                        // 로컬 스토리지 클리어
+                        localStorage.removeItem('authToken');
+                        localStorage.removeItem('currentUser');
+                        authToken = null;
+                        currentUser = null;
+                        updateAuthUI();
+                        
+                        // 사용자에게 알림
+                        alert('로그인 세션이 만료되었거나 유효하지 않습니다. 다시 로그인해 주세요.');
+                    }
+                    return Promise.reject(error);
+                }
+            );
+
             // 로컬 스토리지에서 토큰 및 사용자 정보 불러오기
             function loadAuthState() {
                 authToken = localStorage.getItem('authToken');
