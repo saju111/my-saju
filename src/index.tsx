@@ -1423,7 +1423,7 @@ app.get('/', (c) => {
                             <p id="sajuSubtitleText" class="text-sm opacity-90"></p>
                         </div>
                         <div style="flex: 1; text-align: right;">
-                            <button id="saveSajuBtn" style="display: none; background: white; color: #7c3aed; padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
+                            <button id="saveSajuBtn" onclick="window.saveSajuData()" style="display: none; background: white; color: #7c3aed; padding: 10px 20px; border-radius: 8px; border: none; cursor: pointer; font-weight: 600; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: transform 0.2s;" onmouseover="this.style.transform='scale(1.05)'" onmouseout="this.style.transform='scale(1)'">
                                 <i class="fas fa-save mr-2"></i>
                                 저장하기
                             </button>
@@ -1974,47 +1974,8 @@ app.get('/', (c) => {
                 }
             });
 
-            // 사주 저장
-            document.getElementById('saveSajuBtn').addEventListener('click', async () => {
-                if (!authToken || !currentUser) {
-                    alert('로그인이 필요합니다.');
-                    document.getElementById('loginModal').style.display = 'flex';
-                    return;
-                }
-
-                if (!analysisData) {
-                    alert('저장할 사주 데이터가 없습니다.');
-                    return;
-                }
-
-                const personalInfo = analysisData.personalInfo;
-                
-                try {
-                    const saveData = {
-                        name: personalInfo.name,
-                        gender: personalInfo.gender,
-                        birth_year: personalInfo.inputDate.year,
-                        birth_month: personalInfo.inputDate.month,
-                        birth_day: personalInfo.inputDate.day,
-                        birth_hour: personalInfo.inputDate.hour !== -1 ? personalInfo.inputDate.hour : null,
-                        time_type: personalInfo.inputDate.hour !== -1 ? null : -1,
-                        calendar_type: personalInfo.inputCalendarType,
-                        is_leap_month: personalInfo.inputDate.isLeapMonth || false,
-                        saju_data: analysisData
-                    };
-
-                    const response = await axios.post('/api/saju/save', saveData, {
-                        headers: { 'Authorization': 'Bearer ' + authToken }
-                    });
-
-                    if (response.data.success) {
-                        alert('사주가 성공적으로 저장되었습니다!');
-                    }
-                } catch (error) {
-                    console.error('Error saving saju:', error);
-                    alert('사주 저장에 실패했습니다.');
-                }
-            });
+            // 사주 저장 - 전역 함수로 대체 (window.saveSajuData)
+            // document.getElementById('saveSajuBtn').addEventListener('click', ...) - 제거됨
 
             // "다시 사주보기" 버튼 클릭
             document.getElementById('showInputBtn').addEventListener('click', () => {
@@ -3747,6 +3708,48 @@ app.get('/', (c) => {
                         </div>
                     </div>
                 \`;
+            }
+            
+            // 사주 저장 기능 - 전역 함수로 정의
+            window.saveSajuData = async function() {
+                if (!authToken || !currentUser) {
+                    alert('로그인이 필요합니다.');
+                    document.getElementById('loginModal').style.display = 'flex';
+                    return;
+                }
+
+                if (!analysisData) {
+                    alert('저장할 사주 데이터가 없습니다.');
+                    return;
+                }
+
+                const personalInfo = analysisData.personalInfo;
+                
+                try {
+                    const saveData = {
+                        name: personalInfo.name,
+                        gender: personalInfo.gender,
+                        birth_year: personalInfo.inputDate.year,
+                        birth_month: personalInfo.inputDate.month,
+                        birth_day: personalInfo.inputDate.day,
+                        birth_hour: personalInfo.inputDate.hour !== -1 ? personalInfo.inputDate.hour : null,
+                        time_type: personalInfo.inputDate.hour !== -1 ? null : -1,
+                        calendar_type: personalInfo.inputCalendarType,
+                        is_leap_month: personalInfo.inputDate.isLeapMonth || false,
+                        saju_data: analysisData
+                    };
+
+                    const response = await axios.post('/api/saju/save', saveData, {
+                        headers: { 'Authorization': 'Bearer ' + authToken }
+                    });
+
+                    if (response.data.success) {
+                        alert('사주가 성공적으로 저장되었습니다!');
+                    }
+                } catch (error) {
+                    console.error('Error saving saju:', error);
+                    alert('사주 저장에 실패했습니다: ' + (error.response?.data?.error || error.message));
+                }
             }
             
             // AI 채팅 기능 - 전역 함수로 정의
