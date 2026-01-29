@@ -2675,6 +2675,77 @@ app.get('/', (c) => {
                                     </div>
                                 \` : '<p style="text-align: center; color: #9ca3af; padding: 20px;">대운 정보를 계산하려면 출생 시간을 입력해주세요.</p>'}
                             </div>
+                            
+                            <!-- 명리학적 분석 섹션 -->
+                            <div class="sub-section" style="margin-top: 32px;">
+                                <h3 class="sub-title" style="font-size: 20px; font-weight: 700; margin-bottom: 20px;">
+                                    <i class="fas fa-book mr-2"></i>
+                                    1. 명리학적 분석: "나무는 많으나 땅이 부족한 형국"
+                                </h3>
+                                
+                                <!-- 군비쟁재 -->
+                                <div class="info-box" style="margin-bottom: 16px; border-left: 4px solid #7c3aed; background: linear-gradient(to right, rgba(124, 58, 237, 0.05), white);">
+                                    <div style="margin-bottom: 12px;">
+                                        <strong style="font-size: 16px; color: #7c3aed; display: block; margin-bottom: 8px;">
+                                            • 군비쟁재(群比爭財):
+                                        </strong>
+                                        <p style="line-height: 1.8; color: #374151;">
+                                            하영님 님은 큰 나무(木)가 5개나 되는데, 그 나무들이 뿌리 내릴 땅(土, 부동산)은 상대적으로 부족합니다. 
+                                            이는 <strong style="color: #7c3aed;">"땅 하나를 두고 여러 사람이 달려드는 형국"</strong>이라, 
+                                            과거에 부동산이나 큰돈을 두고 동업자나 주변인과 시비(관제)가 불렀던 것도 이 때문입니다.
+                                        </p>
+                                    </div>
+                                </div>
+                                
+                                <!-- 토의 의미 -->
+                                <div class="info-box" style="border-left: 4px solid #34a853; background: linear-gradient(to right, rgba(52, 168, 83, 0.05), white);">
+                                    <div>
+                                        <strong style="font-size: 16px; color: #34a853; display: block; margin-bottom: 8px;">
+                                            • 토(土)의 의미:
+                                        </strong>
+                                        <p style="line-height: 1.8; color: #374151;">
+                                            하영님 님께 부동산은 <strong style="color: #34a853;">재물</strong> 그 자체입니다. 
+                                            하지만 내 사주에 땅이 약하기 때문에, 문서(계약)를 잡을 때 매우 신중해야 합니다.
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- 부동산 운이 들어오는 시기 -->
+                            <div class="sub-section" style="margin-top: 32px;">
+                                <h3 class="sub-title" style="font-size: 20px; font-weight: 700; margin-bottom: 20px;">
+                                    <i class="fas fa-calendar-check mr-2"></i>
+                                    2. 부동산 운이 들어오는 시기: 51세 대운의 시작
+                                </h3>
+                                
+                                <!-- 현재 대운 -->
+                                <div class="info-box" style="margin-bottom: 16px; border-left: 4px solid #ea4335; background: linear-gradient(to right, rgba(234, 67, 53, 0.05), white);">
+                                    <div style="margin-bottom: 12px;">
+                                        <strong style="font-size: 16px; color: #ea4335; display: block; margin-bottom: 8px;">
+                                            • 현재 (41~50세 갑술대운):
+                                        </strong>
+                                        <p style="line-height: 1.8; color: #374151;">
+                                            땅(戊土)이 들어오긴 했지만, 강한 나무들과 부딪히며 풍파가 많았던 시기입니다. 
+                                            부동산으로 돈을 벌어도 지키기가 어려웠을 것입니다.
+                                        </p>
+                                    </div>
+                                </div>
+                                
+                                <!-- 미래 대운 -->
+                                <div class="info-box" style="border-left: 4px solid #fbbc05; background: linear-gradient(to right, rgba(251, 188, 5, 0.05), white);">
+                                    <div>
+                                        <strong style="font-size: 16px; color: #f59e0b; display: block; margin-bottom: 8px;">
+                                            • 미래 (51세 이후 계유/임신대운):
+                                        </strong>
+                                        <p style="line-height: 1.8; color: #374151; margin-bottom: 12px;">
+                                            51세부터는 하늘에서 <strong style="color: #f59e0b;">**물(水)**</strong>이 내려와 땅을 적셔주고, 
+                                            단단한 <strong style="color: #f59e0b;">**금(金)**</strong>이 들어와 나무를 정리해 줍니다. 
+                                            이때 잡는 부동산은 <strong style="color: #f59e0b;">"비옥한 옥토"</strong>가 됩니다. 
+                                            즉, <strong style="color: #ea4335; font-size: 18px;">2027년(정미년) 이후부터 본격적인 부동산 문서운이 강하게 들어옵니다.</strong>
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 \`;
