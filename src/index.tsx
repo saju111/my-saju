@@ -3192,53 +3192,93 @@ app.get('/', (c) => {
                             
                             <!-- 재물운 총운 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">1. 재물운 총운</h3>
-                                <div class="info-box success">
-                                    <p style="font-size: 16px;">\${wealth.overall}</p>
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-chart-line mr-2" style="color: #fbbc05;"></i>
+                                    1. 재물운 총운
+                                </h3>
+                                <div class="info-box" style="border-left: 4px solid #fbbc05; background: linear-gradient(to right, rgba(251, 188, 5, 0.05), white); padding: 20px;">
+                                    <p style="font-size: 16px; line-height: 1.8; color: #374151; white-space: pre-wrap;">\${wealth.overall}</p>
                                 </div>
                             </div>
                             
                             <!-- 시기별 재물운 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">2. 시기별 재물운</h3>
-                                <div class="grid-2">
-                                    <div class="info-box">
-                                        <h4 style="font-weight: 600; margin-bottom: 8px; color: #7c3aed;">초년기 (1-30세)</h4>
-                                        <p>\${wealth.earlyLife}</p>
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-calendar-alt mr-2" style="color: #7c3aed;"></i>
+                                    2. 시기별 재물운
+                                </h3>
+                                <div style="display: grid; gap: 16px;">
+                                    <div class="info-box" style="border-left: 4px solid #1a73e8; background: linear-gradient(to right, rgba(26, 115, 232, 0.05), white); padding: 20px;">
+                                        <h4 style="font-weight: 700; margin-bottom: 12px; color: #1a73e8; font-size: 16px;">
+                                            <i class="fas fa-child mr-2"></i>초년기 (1-30세)
+                                        </h4>
+                                        <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${wealth.earlyLife}</p>
                                     </div>
-                                    <div class="info-box">
-                                        <h4 style="font-weight: 600; margin-bottom: 8px; color: #7c3aed;">중년기 (31-60세)</h4>
-                                        <p>\${wealth.midLife}</p>
+                                    <div class="info-box" style="border-left: 4px solid #34a853; background: linear-gradient(to right, rgba(52, 168, 83, 0.05), white); padding: 20px;">
+                                        <h4 style="font-weight: 700; margin-bottom: 12px; color: #34a853; font-size: 16px;">
+                                            <i class="fas fa-user mr-2"></i>중년기 (31-60세)
+                                        </h4>
+                                        <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${wealth.midLife}</p>
                                     </div>
-                                    <div class="info-box">
-                                        <h4 style="font-weight: 600; margin-bottom: 8px; color: #7c3aed;">말년기 (61세~)</h4>
-                                        <p>\${wealth.lateLife}</p>
+                                    <div class="info-box" style="border-left: 4px solid #f59e0b; background: linear-gradient(to right, rgba(245, 158, 11, 0.05), white); padding: 20px;">
+                                        <h4 style="font-weight: 700; margin-bottom: 12px; color: #f59e0b; font-size: 16px;">
+                                            <i class="fas fa-user-tie mr-2"></i>말년기 (61세~)
+                                        </h4>
+                                        <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${wealth.lateLife}</p>
                                     </div>
                                 </div>
                             </div>
                             
                             <!-- 재물을 모으는 강점 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">3. 재물을 모으는 강점</h3>
-                                <ul class="info-list">
-                                    \${wealth.strengths.map(s => \`<li>\${s}</li>\`).join('')}
-                                </ul>
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-thumbs-up mr-2" style="color: #34a853;"></i>
+                                    3. 재물을 모으는 강점
+                                </h3>
+                                <div class="info-box" style="border-left: 4px solid #34a853; background: linear-gradient(to right, rgba(52, 168, 83, 0.05), white); padding: 20px;">
+                                    <ul style="list-style: none; padding: 0; margin: 0;">
+                                        \${wealth.strengths.map(s => \`
+                                            <li style="padding: 8px 0; padding-left: 24px; position: relative; line-height: 1.8; color: #374151;">
+                                                <i class="fas fa-check-circle" style="position: absolute; left: 0; top: 12px; color: #34a853;"></i>
+                                                \${s}
+                                            </li>
+                                        \`).join('')}
+                                    </ul>
+                                </div>
                             </div>
                             
                             <!-- 주의할 점 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">4. 주의할 점</h3>
-                                <ul class="info-list">
-                                    \${wealth.weaknesses.map(w => \`<li>\${w}</li>\`).join('')}
-                                </ul>
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-exclamation-triangle mr-2" style="color: #ea4335;"></i>
+                                    4. 주의할 점
+                                </h3>
+                                <div class="info-box" style="border-left: 4px solid #ea4335; background: linear-gradient(to right, rgba(234, 67, 53, 0.05), white); padding: 20px;">
+                                    <ul style="list-style: none; padding: 0; margin: 0;">
+                                        \${wealth.weaknesses.map(w => \`
+                                            <li style="padding: 8px 0; padding-left: 24px; position: relative; line-height: 1.8; color: #374151;">
+                                                <i class="fas fa-times-circle" style="position: absolute; left: 0; top: 12px; color: #ea4335;"></i>
+                                                \${w}
+                                            </li>
+                                        \`).join('')}
+                                    </ul>
+                                </div>
                             </div>
                             
                             <!-- 재테크 조언 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">5. 재테크 조언</h3>
-                                <div class="info-box warning">
-                                    <ul class="info-list">
-                                        \${wealth.recommendations.map(r => \`<li>\${r}</li>\`).join('')}
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-lightbulb mr-2" style="color: #fbbc05;"></i>
+                                    5. 재테크 조언
+                                </h3>
+                                <div class="info-box" style="border-left: 4px solid #fbbc05; background: linear-gradient(to right, rgba(251, 188, 5, 0.05), white); padding: 20px;">
+                                    <ul style="list-style: none; padding: 0; margin: 0;">
+                                        \${wealth.recommendations.map(r => \`
+                                            <li style="padding: 8px 0; padding-left: 24px; position: relative; line-height: 1.8; color: #374151;">
+                                                <i class="fas fa-arrow-right" style="position: absolute; left: 0; top: 12px; color: #fbbc05;"></i>
+                                                \${r}
+                                            </li>
+                                        \`).join('')}
                                     </ul>
                                 </div>
                             </div>
