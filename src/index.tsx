@@ -3141,9 +3141,12 @@ app.get('/', (c) => {
                             
                             <!-- 성격 분석 -->
                             <div class="sub-section">
-                                <h3 class="sub-title"><i class="fas fa-user-circle mr-2"></i>일간 기반 성격 분석</h3>
-                                <div class="info-box">
-                                    <p style="line-height: 1.8;">\${personality}</p>
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-user-circle mr-2" style="color: #7c3aed;"></i>
+                                    일간 기반 성격 분석
+                                </h3>
+                                <div class="info-box" style="border-left: 4px solid #7c3aed; background: linear-gradient(to right, rgba(124, 58, 237, 0.05), white); padding: 20px;">
+                                    <p style="line-height: 1.8; font-size: 16px; color: #374151;">\${personality}</p>
                                 </div>
                             </div>
                             
@@ -3670,44 +3673,60 @@ app.get('/', (c) => {
                             
                             <!-- 건강운 총운 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">1. 건강운 총운</h3>
-                                <div class="info-box">
-                                    <p>\${health.overall}</p>
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-heartbeat mr-2" style="color: #ea4335;"></i>
+                                    1. 건강운 총운
+                                </h3>
+                                <div class="info-box" style="border-left: 4px solid #ea4335; background: linear-gradient(to right, rgba(234, 67, 53, 0.05), white); padding: 20px;">
+                                    <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${health.overall}</p>
                                 </div>
                             </div>
                             
                             <!-- 타고난 체질 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">2. 나의 타고난 체질과 건강 상태</h3>
-                                <div class="info-box">
-                                    <p>\${health.constitution}</p>
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-dna mr-2" style="color: #7c3aed;"></i>
+                                    2. 나의 타고난 체질과 건강 상태
+                                </h3>
+                                <div class="info-box" style="border-left: 4px solid #7c3aed; background: linear-gradient(to right, rgba(124, 58, 237, 0.05), white); padding: 20px;">
+                                    <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${health.constitution}</p>
                                 </div>
                             </div>
                             
                             <!-- 취약 부위 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">3. 부상 위험이 있는 신체 부위</h3>
-                                <div class="info-box danger">
-                                    <div>
-                                        \${health.vulnerableAreas.map(area => \`<span class="tag">\${area}</span>\`).join('')}
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-exclamation-triangle mr-2" style="color: #dc2626;"></i>
+                                    3. 부상 위험이 있는 신체 부위
+                                </h3>
+                                <div class="info-box" style="border-left: 4px solid #dc2626; background: linear-gradient(to right, rgba(220, 38, 38, 0.05), white); padding: 20px;">
+                                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                                        \${health.vulnerableAreas.map(area => \`<span style="background: #dc2626; color: white; padding: 6px 12px; border-radius: 16px; font-size: 14px; font-weight: 600;">\${area}</span>\`).join('')}
                                     </div>
                                 </div>
                             </div>
                             
                             <!-- 운동 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">4. 나와 잘 맞는/조심해야 할 운동</h3>
-                                <div class="grid-2">
-                                    <div class="info-box success">
-                                        <h4 style="font-weight: 600; margin-bottom: 8px; color: #10b981;">✅ 추천 운동</h4>
-                                        <div>
-                                            \${health.suitableExercise.map(ex => \`<span class="tag primary">\${ex}</span>\`).join('')}
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-running mr-2" style="color: #10b981;"></i>
+                                    4. 나와 잘 맞는/조심해야 할 운동
+                                </h3>
+                                <div style="display: grid; gap: 16px;">
+                                    <div class="info-box" style="border-left: 4px solid #10b981; background: linear-gradient(to right, rgba(16, 185, 129, 0.05), white); padding: 20px;">
+                                        <h4 style="font-weight: 700; margin-bottom: 12px; color: #10b981; font-size: 16px;">
+                                            ✅ 추천 운동
+                                        </h4>
+                                        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                                            \${health.suitableExercise.map(ex => \`<span style="background: #10b981; color: white; padding: 6px 12px; border-radius: 16px; font-size: 14px; font-weight: 600;">\${ex}</span>\`).join('')}
                                         </div>
                                     </div>
-                                    <div class="info-box warning">
-                                        <h4 style="font-weight: 600; margin-bottom: 8px; color: #f59e0b;">⚠️ 조심할 운동</h4>
-                                        <div>
-                                            \${health.avoidExercise.map(ex => \`<span class="tag">\${ex}</span>\`).join('')}
+                                    <div class="info-box" style="border-left: 4px solid #f59e0b; background: linear-gradient(to right, rgba(245, 158, 11, 0.05), white); padding: 20px;">
+                                        <h4 style="font-weight: 700; margin-bottom: 12px; color: #f59e0b; font-size: 16px;">
+                                            ⚠️ 조심할 운동
+                                        </h4>
+                                        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                                            \${health.avoidExercise.map(ex => \`<span style="background: #f59e0b; color: white; padding: 6px 12px; border-radius: 16px; font-size: 14px; font-weight: 600;">\${ex}</span>\`).join('')}
                                         </div>
                                     </div>
                                 </div>
@@ -3715,47 +3734,70 @@ app.get('/', (c) => {
                             
                             <!-- 식습관 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">5. 내 건강에 좋은 식습관은?</h3>
-                                <ul class="info-list">
-                                    \${health.dietRecommendations.map(d => \`<li>\${d}</li>\`).join('')}
-                                </ul>
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-utensils mr-2" style="color: #34a853;"></i>
+                                    5. 내 건강에 좋은 식습관은?
+                                </h3>
+                                <div class="info-box" style="border-left: 4px solid #34a853; background: linear-gradient(to right, rgba(52, 168, 83, 0.05), white); padding: 20px;">
+                                    <ul style="list-style: none; padding: 0; margin: 0;">
+                                        \${health.dietRecommendations.map(d => \`
+                                            <li style="padding: 8px 0; padding-left: 24px; position: relative; line-height: 1.8; color: #374151;">
+                                                <i class="fas fa-check-circle" style="position: absolute; left: 0; top: 12px; color: #34a853;"></i>
+                                                \${d}
+                                            </li>
+                                        \`).join('')}
+                                    </ul>
+                                </div>
                             </div>
                             
                             <!-- 영양제 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">6. 추천 영양제</h3>
-                                <div>
-                                    \${health.supplements.map(sup => \`<span class="tag primary">\${sup}</span>\`).join('')}
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-pills mr-2" style="color: #06b6d4;"></i>
+                                    6. 추천 영양제
+                                </h3>
+                                <div class="info-box" style="border-left: 4px solid #06b6d4; background: linear-gradient(to right, rgba(6, 182, 212, 0.05), white); padding: 20px;">
+                                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                                        \${health.supplements.map(sup => \`<span style="background: #06b6d4; color: white; padding: 6px 12px; border-radius: 16px; font-size: 14px; font-weight: 600;">\${sup}</span>\`).join('')}
+                                    </div>
                                 </div>
                             </div>
                             
                             <!-- 생활 패턴 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">7. 내가 잘 맞는 생활 패턴은?</h3>
-                                <div class="info-box">
-                                    <p>\${health.lifestyle}</p>
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-moon mr-2" style="color: #7c3aed;"></i>
+                                    7. 내가 잘 맞는 생활 패턴은?
+                                </h3>
+                                <div class="info-box" style="border-left: 4px solid #7c3aed; background: linear-gradient(to right, rgba(124, 58, 237, 0.05), white); padding: 20px;">
+                                    <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${health.lifestyle}</p>
                                 </div>
                             </div>
                             
                             <!-- 시기별 주의사항 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">8. 시기별 주의사항</h3>
-                                <div class="info-box warning" style="margin-bottom: 12px;">
-                                    <h4 style="font-weight: 600; margin-bottom: 8px;">⚠️ 조심해야 할 건강 이슈</h4>
-                                    <p>\${health.healthIssues}</p>
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-calendar-alt mr-2" style="color: #fbbc05;"></i>
+                                    8. 시기별 주의사항
+                                </h3>
+                                <div class="info-box" style="border-left: 4px solid #ea4335; background: linear-gradient(to right, rgba(234, 67, 53, 0.05), white); padding: 20px; margin-bottom: 16px;">
+                                    <h4 style="font-weight: 700; margin-bottom: 12px; color: #ea4335; font-size: 16px;">
+                                        ⚠️ 조심해야 할 건강 이슈
+                                    </h4>
+                                    <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${health.healthIssues}</p>
                                 </div>
-                                <div class="grid-2">
-                                    <div>
-                                        <h4 style="font-weight: 600; margin-bottom: 8px;">초년기</h4>
-                                        <p style="font-size: 14px;">\${health.earlyLife}</p>
+                                <div style="display: grid; gap: 16px;">
+                                    <div class="info-box" style="border-left: 4px solid #1a73e8; background: linear-gradient(to right, rgba(26, 115, 232, 0.05), white); padding: 20px;">
+                                        <h4 style="font-weight: 700; margin-bottom: 8px; color: #1a73e8; font-size: 16px;">초년기</h4>
+                                        <p style="font-size: 14px; line-height: 1.8; color: #374151;">\${health.earlyLife}</p>
                                     </div>
-                                    <div>
-                                        <h4 style="font-weight: 600; margin-bottom: 8px;">중년기</h4>
-                                        <p style="font-size: 14px;">\${health.midLife}</p>
+                                    <div class="info-box" style="border-left: 4px solid #34a853; background: linear-gradient(to right, rgba(52, 168, 83, 0.05), white); padding: 20px;">
+                                        <h4 style="font-weight: 700; margin-bottom: 8px; color: #34a853; font-size: 16px;">중년기</h4>
+                                        <p style="font-size: 14px; line-height: 1.8; color: #374151;">\${health.midLife}</p>
                                     </div>
-                                    <div>
-                                        <h4 style="font-weight: 600; margin-bottom: 8px;">말년기</h4>
-                                        <p style="font-size: 14px;">\${health.lateLife}</p>
+                                    <div class="info-box" style="border-left: 4px solid #f59e0b; background: linear-gradient(to right, rgba(245, 158, 11, 0.05), white); padding: 20px;">
+                                        <h4 style="font-weight: 700; margin-bottom: 8px; color: #f59e0b; font-size: 16px;">말년기</h4>
+                                        <p style="font-size: 14px; line-height: 1.8; color: #374151;">\${health.lateLife}</p>
                                     </div>
                                 </div>
                             </div>
