@@ -28,8 +28,16 @@ app.post('/chat', async (c) => {
       }, 500);
     }
 
+    // 현재 날짜 정보
+    const now = new Date();
+    const currentYear = now.getFullYear();
+    const currentMonth = now.getMonth() + 1;
+    const currentDay = now.getDate();
+    const currentDateStr = `${currentYear}년 ${currentMonth}월 ${currentDay}일`;
+    
     // 사주 컨텍스트 구성
     let context = '당신은 전문 사주 명리학 상담사입니다. 사용자의 사주를 바탕으로 친절하고 상세하게 답변해주세요.\n\n';
+    context += `**현재 날짜: ${currentDateStr} (양력)**\n\n`;
     
     if (sajuData) {
       context += `사용자의 사주팔자 정보:\n`;
