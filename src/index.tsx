@@ -218,64 +218,114 @@ app.get('/', (c) => {
         <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
         <style>
           body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            font-family: 'Malgun Gothic', sans-serif;
+            background: linear-gradient(135deg, #1a73e8 0%, #4285f4 50%, #34a853 100%);
+            font-family: 'Google Sans', 'Malgun Gothic', sans-serif;
             min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+          }
+          
+          /* Gemini 스타일 배경 애니메이션 */
+          body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+              radial-gradient(circle at 20% 50%, rgba(66, 133, 244, 0.3) 0%, transparent 50%),
+              radial-gradient(circle at 80% 50%, rgba(52, 168, 83, 0.3) 0%, transparent 50%),
+              radial-gradient(circle at 50% 80%, rgba(251, 188, 5, 0.2) 0%, transparent 50%);
+            animation: geminiPulse 8s ease-in-out infinite;
+            z-index: 0;
+            pointer-events: none;
+          }
+          
+          @keyframes geminiPulse {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.8; }
           }
           
           .container-wrapper {
             max-width: 1200px;
             margin: 0 auto;
             padding: 20px;
+            position: relative;
+            z-index: 1;
           }
           
           .card {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-            padding: 24px;
-            margin-bottom: 20px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1), 0 2px 8px rgba(0, 0, 0, 0.05);
+            padding: 32px;
+            margin-bottom: 24px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
           }
           
-          /* 탭 네비게이션 */
+          .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 48px rgba(0, 0, 0, 0.15), 0 4px 12px rgba(0, 0, 0, 0.08);
+          }
+          
+          /* 탭 네비게이션 - Gemini 스타일 */
           .tab-container {
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
             overflow: hidden;
-            margin-bottom: 20px;
+            margin-bottom: 24px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
           }
           
           .tab-nav {
             display: flex;
             flex-wrap: wrap;
-            border-bottom: 2px solid #e5e7eb;
-            background: #f9fafb;
+            border-bottom: 2px solid rgba(66, 133, 244, 0.1);
+            background: linear-gradient(to right, rgba(26, 115, 232, 0.03), rgba(52, 168, 83, 0.03));
+            padding: 8px;
+            gap: 4px;
           }
           
           .tab-btn {
             flex: 1;
             min-width: 120px;
-            padding: 16px 12px;
+            padding: 14px 16px;
             background: transparent;
             border: none;
             cursor: pointer;
             font-size: 14px;
             font-weight: 600;
-            color: #6b7280;
-            transition: all 0.3s;
-            border-bottom: 3px solid transparent;
+            color: #5f6368;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 12px;
+            position: relative;
           }
           
           .tab-btn:hover {
-            background: #f3f4f6;
-            color: #374151;
+            background: rgba(26, 115, 232, 0.08);
+            color: #1a73e8;
           }
           
           .tab-btn.active {
-            color: #7c3aed;
-            border-bottom-color: #7c3aed;
+            color: #1a73e8;
             background: white;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+          }
+          
+          .tab-btn.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 20%;
+            right: 20%;
+            height: 3px;
+            background: linear-gradient(90deg, #4285f4, #34a853);
+            border-radius: 3px 3px 0 0;
           }
           
           .tab-content {
@@ -392,36 +442,41 @@ app.get('/', (c) => {
             gap: 20px;
           }
           
-          /* 로딩 */
+          /* 로딩 - Gemini 스타일 */
           .loading {
             text-align: center;
-            padding: 40px;
+            padding: 60px;
           }
           
           .spinner {
-            border: 4px solid #f3f4f6;
-            border-top: 4px solid #7c3aed;
+            border: 4px solid rgba(66, 133, 244, 0.1);
+            border-top: 4px solid #4285f4;
+            border-right: 4px solid #34a853;
+            border-bottom: 4px solid #fbbc05;
+            border-left: 4px solid #ea4335;
             border-radius: 50%;
-            width: 40px;
-            height: 40px;
-            animation: spin 1s linear infinite;
-            margin: 0 auto;
+            width: 50px;
+            height: 50px;
+            animation: geminiSpin 1.2s cubic-bezier(0.5, 0, 0.5, 1) infinite;
+            margin: 0 auto 20px;
           }
           
-          @keyframes spin {
+          @keyframes geminiSpin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
           }
           
-          /* 사주 테이블 */
+          /* 사주 테이블 - Gemini 스타일 */
           .saju-table {
             width: 100%;
             border-collapse: separate;
             border-spacing: 0;
             margin: 20px 0;
-            border: 2px solid #6d28d9;
-            border-radius: 8px;
+            border: 2px solid #4285f4;
+            border-radius: 16px;
             overflow: hidden;
+            box-shadow: 0 4px 12px rgba(66, 133, 244, 0.1);
+          }
           }
           
           .saju-table th,
@@ -482,16 +537,19 @@ app.get('/', (c) => {
           }
           
           .main-title {
-            font-size: 24px;
-            font-weight: 800;
-            color: #1f2937;
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #1a73e8 0%, #4285f4 50%, #34a853 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
             margin: 0;
             letter-spacing: -0.5px;
           }
           
           .main-subtitle {
-            color: #6b7280;
-            font-size: 13px;
+            color: #5f6368;
+            font-size: 14px;
             margin: 0;
             font-weight: 500;
           }
@@ -516,16 +574,22 @@ app.get('/', (c) => {
           }
           
           .btn-primary {
-            background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+            background: linear-gradient(135deg, #1a73e8 0%, #4285f4 100%);
             color: white;
-            padding: 10px 20px;
-            border-radius: 8px;
+            padding: 12px 24px;
+            border-radius: 24px;
             border: none;
             cursor: pointer;
             font-weight: 600;
-            transition: all 0.2s;
-            box-shadow: 0 2px 4px rgba(124, 58, 237, 0.3);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(26, 115, 232, 0.3);
             font-size: 14px;
+          }
+          
+          .btn-primary:hover {
+            background: linear-gradient(135deg, #1557b0 0%, #1a73e8 100%);
+            box-shadow: 0 6px 20px rgba(26, 115, 232, 0.4);
+            transform: translateY(-2px);
           }
           
           .btn-secondary {
@@ -583,30 +647,53 @@ app.get('/', (c) => {
           
           /* 히어로 섹션 스타일 */
           .hero-section {
-            background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+            background: linear-gradient(135deg, #1a73e8 0%, #4285f4 50%, #34a853 100%);
             color: white;
             text-align: center;
-            padding: 48px 24px;
-            margin-bottom: 24px;
+            padding: 64px 24px;
+            margin-bottom: 32px;
+            position: relative;
+            overflow: hidden;
+          }
+          
+          .hero-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+              radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: gridMove 20s linear infinite;
+          }
+          
+          @keyframes gridMove {
+            0% { transform: translate(0, 0); }
+            100% { transform: translate(50px, 50px); }
           }
           
           .hero-content {
             max-width: 800px;
             margin: 0 auto;
+            position: relative;
+            z-index: 1;
           }
           
           .hero-title {
-            font-size: 32px;
-            font-weight: 800;
+            font-size: 42px;
+            font-weight: 700;
             margin-bottom: 16px;
             letter-spacing: -1px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
           }
           
           .hero-subtitle {
             font-size: 18px;
             opacity: 0.95;
-            margin-bottom: 24px;
-            line-height: 1.6;
+            margin-bottom: 32px;
+            line-height: 1.8;
           }
           
           .hero-stats {
@@ -1313,9 +1400,9 @@ app.get('/', (c) => {
                     
                     <!-- 제출 버튼 -->
                     <button type="submit" 
-                            style="width: 100%; background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%); color: white; font-size: 18px; font-weight: 700; padding: 16px; border-radius: 12px; border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4); transition: all 0.3s; position: relative; overflow: hidden;"
-                            onmouseover="this.style.transform='scale(1.02)'; this.style.boxShadow='0 6px 16px rgba(124, 58, 237, 0.5)'" 
-                            onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 4px 12px rgba(124, 58, 237, 0.4)'">
+                            style="width: 100%; background: linear-gradient(135deg, #1a73e8 0%, #4285f4 100%); color: white; font-size: 18px; font-weight: 700; padding: 18px; border-radius: 28px; border: none; cursor: pointer; box-shadow: 0 6px 20px rgba(26, 115, 232, 0.4); transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden;"
+                            onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 8px 28px rgba(26, 115, 232, 0.5)'; this.style.background='linear-gradient(135deg, #1557b0 0%, #1a73e8 100%)'" 
+                            onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 6px 20px rgba(26, 115, 232, 0.4)'; this.style.background='linear-gradient(135deg, #1a73e8 0%, #4285f4 100%)'">
                         <i class="fas fa-sparkles mr-2"></i>
                         AI 종합 사주 풀이 보기
                         <i class="fas fa-arrow-right ml-2"></i>
