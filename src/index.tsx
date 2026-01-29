@@ -2807,57 +2807,92 @@ app.get('/', (c) => {
                             
                             <!-- 나는 어떤 사람일까 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">1. 나는 어떤 사람일까?</h3>
-                                <div class="info-box">
-                                    <p>\${dayMaster.character.overview}</p>
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-user-circle mr-2" style="color: #1a73e8;"></i>
+                                    1. 나는 어떤 사람일까?
+                                </h3>
+                                <div class="info-box" style="border-left: 4px solid #1a73e8; background: linear-gradient(to right, rgba(26, 115, 232, 0.05), white); padding: 20px;">
+                                    <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${dayMaster.character.overview}</p>
                                 </div>
                             </div>
                             
                             <!-- 장점 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">2. 장점</h3>
-                                <ul class="info-list">
-                                    \${dayMaster.character.strengths.map(s => \`<li>\${s}</li>\`).join('')}
-                                </ul>
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-thumbs-up mr-2" style="color: #34a853;"></i>
+                                    2. 장점
+                                </h3>
+                                <div class="info-box" style="border-left: 4px solid #34a853; background: linear-gradient(to right, rgba(52, 168, 83, 0.05), white); padding: 20px;">
+                                    <ul style="list-style: none; padding: 0; margin: 0;">
+                                        \${dayMaster.character.strengths.map(s => \`
+                                            <li style="padding: 8px 0; padding-left: 24px; position: relative; line-height: 1.8; color: #374151;">
+                                                <i class="fas fa-check-circle" style="position: absolute; left: 0; top: 12px; color: #34a853;"></i>
+                                                \${s}
+                                            </li>
+                                        \`).join('')}
+                                    </ul>
+                                </div>
                             </div>
                             
                             <!-- 단점 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">3. 단점</h3>
-                                <ul class="info-list">
-                                    \${dayMaster.character.weaknesses.map(w => \`<li>\${w}</li>\`).join('')}
-                                </ul>
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-exclamation-triangle mr-2" style="color: #ea4335;"></i>
+                                    3. 단점
+                                </h3>
+                                <div class="info-box" style="border-left: 4px solid #ea4335; background: linear-gradient(to right, rgba(234, 67, 53, 0.05), white); padding: 20px;">
+                                    <ul style="list-style: none; padding: 0; margin: 0;">
+                                        \${dayMaster.character.weaknesses.map(w => \`
+                                            <li style="padding: 8px 0; padding-left: 24px; position: relative; line-height: 1.8; color: #374151;">
+                                                <i class="fas fa-times-circle" style="position: absolute; left: 0; top: 12px; color: #ea4335;"></i>
+                                                \${w}
+                                            </li>
+                                        \`).join('')}
+                                    </ul>
+                                </div>
                             </div>
                             
                             <!-- 생활 양식 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">4. 생활 양식</h3>
-                                <div class="info-box">
-                                    <p>\${dayMaster.lifestyle.livingStyle}</p>
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-home mr-2" style="color: #fbbc05;"></i>
+                                    4. 생활 양식
+                                </h3>
+                                <div class="info-box" style="border-left: 4px solid #fbbc05; background: linear-gradient(to right, rgba(251, 188, 5, 0.05), white); padding: 20px;">
+                                    <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${dayMaster.lifestyle.livingStyle}</p>
                                 </div>
                             </div>
                             
                             <!-- 행동 성향 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">5. 행동 성향</h3>
-                                <div class="info-box">
-                                    <p>\${dayMaster.lifestyle.behaviorPattern}</p>
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-walking mr-2" style="color: #7c3aed;"></i>
+                                    5. 행동 성향
+                                </h3>
+                                <div class="info-box" style="border-left: 4px solid #7c3aed; background: linear-gradient(to right, rgba(124, 58, 237, 0.05), white); padding: 20px;">
+                                    <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${dayMaster.lifestyle.behaviorPattern}</p>
                                 </div>
                             </div>
                             
                             <!-- 타고난 기질과 성품 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">6. 타고난 기질과 성품</h3>
-                                <div class="info-box">
-                                    <p>\${dayMaster.lifestyle.innateTemperament}</p>
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-dna mr-2" style="color: #06b6d4;"></i>
+                                    6. 타고난 기질과 성품
+                                </h3>
+                                <div class="info-box" style="border-left: 4px solid #06b6d4; background: linear-gradient(to right, rgba(6, 182, 212, 0.05), white); padding: 20px;">
+                                    <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${dayMaster.lifestyle.innateTemperament}</p>
                                 </div>
                             </div>
                             
                             <!-- 대인 성향 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">7. 나의 대인 성향</h3>
-                                <div class="info-box">
-                                    <p>\${dayMaster.lifestyle.relationshipStyle}</p>
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-users mr-2" style="color: #f59e0b;"></i>
+                                    7. 나의 대인 성향
+                                </h3>
+                                <div class="info-box" style="border-left: 4px solid #f59e0b; background: linear-gradient(to right, rgba(245, 158, 11, 0.05), white); padding: 20px;">
+                                    <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${dayMaster.lifestyle.relationshipStyle}</p>
                                 </div>
                             </div>
                             
