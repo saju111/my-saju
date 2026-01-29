@@ -3723,6 +3723,7 @@ app.get('/', (c) => {
                                         onblur="this.style.borderColor='rgba(66, 133, 244, 0.3)'; this.style.boxShadow='none'"
                                     />
                                     <button 
+                                        type="button"
                                         id="aiChatSend"
                                         style="
                                             padding: 14px 28px;
