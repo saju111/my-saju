@@ -3,6 +3,7 @@ import api from './routes/api';
 import auth from './routes/auth';
 import sajuStorage from './routes/saju-storage';
 import admin from './routes/admin';
+import aiChat from './routes/ai-chat';
 
 const app = new Hono();
 
@@ -11,6 +12,7 @@ app.route('/api', api);
 app.route('/api/auth', auth);
 app.route('/api/saju', sajuStorage);
 app.route('/api/admin', admin);
+app.route('/api/ai', aiChat);
 
 // 회원가입 테스트 페이지
 app.get('/test_register', (c) => {
@@ -1456,6 +1458,9 @@ app.get('/', (c) => {
                         <button class="tab-btn" data-tab="tab8">
                             <i class="fas fa-calendar-check"></i><br>대운
                         </button>
+                        <button class="tab-btn" data-tab="tab9">
+                            <i class="fas fa-robot"></i><br>AI 사주
+                        </button>
                     </div>
                     
                     <!-- 탭 컨텐츠 -->
@@ -1928,6 +1933,17 @@ app.get('/', (c) => {
                     
                     analysisData = response.data.data;
                     console.log('[사주 계산] analysisData 설정 완료', analysisData ? '데이터 있음' : '데이터 없음');
+                    
+                    // AI 채팅을 위한 사주 데이터 저장
+                    window.currentSajuData = {
+                        name: formData.name,
+                        gender: formData.gender,
+                        year: formData.year,
+                        month: formData.month,
+                        day: formData.day,
+                        hour: formData.timeType,
+                        saju: analysisData.saju
+                    };
                     
                     if (!analysisData) {
                         throw new Error('응답에 데이터가 없습니다');
@@ -3647,7 +3663,174 @@ app.get('/', (c) => {
                             </div>
                         </div>
                     </div>
+                    
+                    <!-- Tab 9: AI 사주 상담 -->
+                    <div id="tab9" class="tab-content">
+                        <div class="section">
+                            <h2 class="section-title">
+                                <i class="fas fa-robot mr-2"></i>
+                                AI 사주 상담 (Gemini)
+                            </h2>
+                            
+                            <div class="info-box" style="background: linear-gradient(135deg, rgba(26, 115, 232, 0.05), rgba(52, 168, 83, 0.05)); border: 2px solid #4285f4;">
+                                <p style="display: flex; align-items: center; gap: 8px; margin-bottom: 12px;">
+                                    <i class="fas fa-info-circle" style="color: #4285f4;"></i>
+                                    <strong style="color: #1a73e8;">AI 사주 상담 서비스</strong>
+                                </p>
+                                <p style="color: #5f6368; line-height: 1.6;">
+                                    Google Gemini AI가 당신의 사주를 분석하여 궁금한 점을 상세하게 답변해드립니다.<br>
+                                    애정운, 재물운, 직업운 등 무엇이든 자유롭게 질문해보세요!
+                                </p>
+                            </div>
+                            
+                            <!-- 채팅 인터페이스 -->
+                            <div id="aiChatContainer" style="margin-top: 24px;">
+                                <!-- 채팅 메시지 영역 -->
+                                <div id="chatMessages" style="
+                                    height: 400px;
+                                    overflow-y: auto;
+                                    background: white;
+                                    border: 2px solid rgba(66, 133, 244, 0.2);
+                                    border-radius: 16px;
+                                    padding: 20px;
+                                    margin-bottom: 16px;
+                                    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.05);
+                                ">
+                                    <div class="chat-message" style="text-align: center; color: #5f6368; padding: 40px 20px;">
+                                        <i class="fas fa-comments" style="font-size: 48px; color: #4285f4; margin-bottom: 16px;"></i>
+                                        <p>AI에게 사주에 대해 궁금한 점을 물어보세요!</p>
+                                        <p style="font-size: 14px; margin-top: 8px; color: #9aa0a6;">예: "내 연애운은 어떤가요?", "올해 재물운이 궁금합니다"</p>
+                                    </div>
+                                </div>
+                                
+                                <!-- 입력 영역 -->
+                                <div style="display: flex; gap: 12px;">
+                                    <input 
+                                        type="text" 
+                                        id="aiChatInput" 
+                                        placeholder="질문을 입력하세요..."
+                                        style="
+                                            flex: 1;
+                                            padding: 14px 20px;
+                                            border: 2px solid rgba(66, 133, 244, 0.3);
+                                            border-radius: 24px;
+                                            font-size: 15px;
+                                            transition: all 0.3s;
+                                            outline: none;
+                                        "
+                                        onkeypress="if(event.key === 'Enter') document.getElementById('aiChatSend').click()"
+                                        onfocus="this.style.borderColor='#4285f4'; this.style.boxShadow='0 0 0 3px rgba(66, 133, 244, 0.1)'"
+                                        onblur="this.style.borderColor='rgba(66, 133, 244, 0.3)'; this.style.boxShadow='none'"
+                                    />
+                                    <button 
+                                        id="aiChatSend"
+                                        style="
+                                            padding: 14px 28px;
+                                            background: linear-gradient(135deg, #1a73e8, #4285f4);
+                                            color: white;
+                                            border: none;
+                                            border-radius: 24px;
+                                            font-weight: 600;
+                                            cursor: pointer;
+                                            transition: all 0.3s;
+                                            box-shadow: 0 4px 12px rgba(26, 115, 232, 0.3);
+                                        "
+                                        onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 20px rgba(26, 115, 232, 0.4)'"
+                                        onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(26, 115, 232, 0.3)'"
+                                    >
+                                        <i class="fas fa-paper-plane mr-2"></i>전송
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                 \`;
+            }
+            
+            // AI 채팅 기능
+            
+            // AI 채팅 메시지 전송
+            document.getElementById('aiChatSend')?.addEventListener('click', async function() {
+                const input = document.getElementById('aiChatInput');
+                const message = input.value.trim();
+                
+                if (!message) {
+                    alert('메시지를 입력해주세요.');
+                    return;
+                }
+                
+                // 사용자 메시지 표시
+                addChatMessage(message, 'user');
+                input.value = '';
+                
+                // 로딩 표시
+                const loadingId = addChatMessage('<i class="fas fa-spinner fa-spin"></i> 답변 생성 중...', 'ai', true);
+                
+                try {
+                    const response = await axios.post('/api/ai/chat', {
+                        message: message,
+                        sajuData: window.currentSajuData
+                    });
+                    
+                    // 로딩 메시지 제거
+                    document.getElementById(loadingId)?.remove();
+                    
+                    if (response.data.success) {
+                        addChatMessage(response.data.response, 'ai');
+                    } else if (response.data.fallback) {
+                        addChatMessage(response.data.fallback, 'ai');
+                    } else {
+                        addChatMessage('죄송합니다. 응답을 생성할 수 없습니다.', 'ai');
+                    }
+                } catch (error) {
+                    // 로딩 메시지 제거
+                    document.getElementById(loadingId)?.remove();
+                    
+                    console.error('AI chat error:', error);
+                    const errorMsg = error.response?.data?.fallback || 
+                                    error.response?.data?.error || 
+                                    'AI 서비스에 연결할 수 없습니다. 잠시 후 다시 시도해주세요.';
+                    addChatMessage(errorMsg, 'ai');
+                }
+            });
+            
+            // 채팅 메시지 추가 함수
+            function addChatMessage(text, sender, isLoading = false) {
+                const messagesDiv = document.getElementById('chatMessages');
+                const messageId = 'msg-' + Date.now();
+                
+                // 환영 메시지 제거
+                const welcomeMsg = messagesDiv.querySelector('.chat-message');
+                if (welcomeMsg && welcomeMsg.style.textAlign === 'center') {
+                    welcomeMsg.remove();
+                }
+                
+                const messageDiv = document.createElement('div');
+                messageDiv.id = messageId;
+                messageDiv.style.cssText = \`
+                    margin-bottom: 16px;
+                    padding: 14px 18px;
+                    border-radius: 18px;
+                    max-width: 80%;
+                    word-wrap: break-word;
+                    line-height: 1.6;
+                    animation: fadeIn 0.3s;
+                    \${sender === 'user' 
+                        ? 'background: linear-gradient(135deg, #1a73e8, #4285f4); color: white; margin-left: auto; text-align: right;' 
+                        : 'background: rgba(66, 133, 244, 0.08); color: #202124; margin-right: auto;'
+                    }
+                \`;
+                
+                if (sender === 'ai') {
+                    messageDiv.innerHTML = \`<i class="fas fa-robot" style="margin-right: 8px; color: #4285f4;"></i>\${text}\`;
+                } else {
+                    messageDiv.innerHTML = text;
+                }
+                
+                messagesDiv.appendChild(messageDiv);
+                messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                
+                return messageId;
             }
             
             }); // DOMContentLoaded 끝
