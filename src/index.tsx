@@ -3485,36 +3485,71 @@ app.get('/', (c) => {
                             
                             <!-- 나의 재능 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">1. 나의 재능은 무엇일까?</h3>
-                                <ul class="info-list">
-                                    \${career.talents.map(t => \`<li>\${t}</li>\`).join('')}
-                                </ul>
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-star mr-2" style="color: #fbbc05;"></i>
+                                    1. 나의 재능은 무엇일까?
+                                </h3>
+                                <div class="info-box" style="border-left: 4px solid #fbbc05; background: linear-gradient(to right, rgba(251, 188, 5, 0.05), white); padding: 20px;">
+                                    <ul style="list-style: none; padding: 0; margin: 0;">
+                                        \${career.talents.map(t => \`
+                                            <li style="padding: 8px 0; padding-left: 24px; position: relative; line-height: 1.8; color: #374151;">
+                                                <i class="fas fa-check-circle" style="position: absolute; left: 0; top: 12px; color: #fbbc05;"></i>
+                                                \${t}
+                                            </li>
+                                        \`).join('')}
+                                    </ul>
+                                </div>
                             </div>
                             
                             <!-- 재능 극대화 방법 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">2. 재능을 극대화하기 위한 방법은?</h3>
-                                <div class="info-box success">
-                                    <ul class="info-list">
-                                        \${career.maximize.map(m => \`<li>\${m}</li>\`).join('')}
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-rocket mr-2" style="color: #1a73e8;"></i>
+                                    2. 재능을 극대화하기 위한 방법은?
+                                </h3>
+                                <div class="info-box" style="border-left: 4px solid #1a73e8; background: linear-gradient(to right, rgba(26, 115, 232, 0.05), white); padding: 20px;">
+                                    <ul style="list-style: none; padding: 0; margin: 0;">
+                                        \${career.maximize.map(m => \`
+                                            <li style="padding: 8px 0; padding-left: 24px; position: relative; line-height: 1.8; color: #374151;">
+                                                <i class="fas fa-arrow-right" style="position: absolute; left: 0; top: 12px; color: #1a73e8;"></i>
+                                                \${m}
+                                            </li>
+                                        \`).join('')}
                                     </ul>
                                 </div>
                             </div>
                             
                             <!-- 강점과 약점 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">3. 일할 때 나의 강점과 약점</h3>
-                                <div class="grid-2">
-                                    <div class="info-box success">
-                                        <h4 style="font-weight: 600; margin-bottom: 8px; color: #10b981;">💪 강점</h4>
-                                        <ul class="info-list">
-                                            \${career.strengths.map(s => \`<li>\${s}</li>\`).join('')}
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-balance-scale mr-2" style="color: #7c3aed;"></i>
+                                    3. 일할 때 나의 강점과 약점
+                                </h3>
+                                <div style="display: grid; gap: 16px;">
+                                    <div class="info-box" style="border-left: 4px solid #10b981; background: linear-gradient(to right, rgba(16, 185, 129, 0.05), white); padding: 20px;">
+                                        <h4 style="font-weight: 700; margin-bottom: 12px; color: #10b981; font-size: 16px;">
+                                            💪 강점
+                                        </h4>
+                                        <ul style="list-style: none; padding: 0; margin: 0;">
+                                            \${career.strengths.map(s => \`
+                                                <li style="padding: 8px 0; padding-left: 24px; position: relative; line-height: 1.8; color: #374151;">
+                                                    <i class="fas fa-check-circle" style="position: absolute; left: 0; top: 12px; color: #10b981;"></i>
+                                                    \${s}
+                                                </li>
+                                            \`).join('')}
                                         </ul>
                                     </div>
-                                    <div class="info-box warning">
-                                        <h4 style="font-weight: 600; margin-bottom: 8px; color: #f59e0b;">⚠️ 약점</h4>
-                                        <ul class="info-list">
-                                            \${career.weaknesses.map(w => \`<li>\${w}</li>\`).join('')}
+                                    <div class="info-box" style="border-left: 4px solid #f59e0b; background: linear-gradient(to right, rgba(245, 158, 11, 0.05), white); padding: 20px;">
+                                        <h4 style="font-weight: 700; margin-bottom: 12px; color: #f59e0b; font-size: 16px;">
+                                            ⚠️ 약점
+                                        </h4>
+                                        <ul style="list-style: none; padding: 0; margin: 0;">
+                                            \${career.weaknesses.map(w => \`
+                                                <li style="padding: 8px 0; padding-left: 24px; position: relative; line-height: 1.8; color: #374151;">
+                                                    <i class="fas fa-exclamation-circle" style="position: absolute; left: 0; top: 12px; color: #f59e0b;"></i>
+                                                    \${w}
+                                                </li>
+                                            \`).join('')}
                                         </ul>
                                     </div>
                                 </div>
@@ -3522,58 +3557,94 @@ app.get('/', (c) => {
                             
                             <!-- 성공할 수 있는 직업 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">4. 내가 성공할 수 있는 직업은?</h3>
-                                <div>
-                                    \${career.suitableJobs.map(job => \`<span class="tag primary">\${job}</span>\`).join('')}
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-briefcase mr-2" style="color: #34a853;"></i>
+                                    4. 내가 성공할 수 있는 직업은?
+                                </h3>
+                                <div class="info-box" style="border-left: 4px solid #34a853; background: linear-gradient(to right, rgba(52, 168, 83, 0.05), white); padding: 20px;">
+                                    <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                                        \${career.suitableJobs.map(job => \`<span style="background: #34a853; color: white; padding: 6px 12px; border-radius: 16px; font-size: 14px; font-weight: 600;">\${job}</span>\`).join('')}
+                                    </div>
                                 </div>
                             </div>
                             
                             <!-- 잘 맞는 직장 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">5. 나와 잘 맞는 직장은?</h3>
-                                <div class="info-box">
-                                    <p>\${career.suitableCompany}</p>
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-building mr-2" style="color: #7c3aed;"></i>
+                                    5. 나와 잘 맞는 직장은?
+                                </h3>
+                                <div class="info-box" style="border-left: 4px solid #7c3aed; background: linear-gradient(to right, rgba(124, 58, 237, 0.05), white); padding: 20px;">
+                                    <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${career.suitableCompany}</p>
                                 </div>
                             </div>
                             
                             <!-- 장기적 역량 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">6. 장기적으로 어떤 역량을 키우면 좋을까?</h3>
-                                <ul class="info-list">
-                                    \${career.longTermSkills.map(s => \`<li>\${s}</li>\`).join('')}
-                                </ul>
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-chart-area mr-2" style="color: #06b6d4;"></i>
+                                    6. 장기적으로 어떤 역량을 키우면 좋을까?
+                                </h3>
+                                <div class="info-box" style="border-left: 4px solid #06b6d4; background: linear-gradient(to right, rgba(6, 182, 212, 0.05), white); padding: 20px;">
+                                    <ul style="list-style: none; padding: 0; margin: 0;">
+                                        \${career.longTermSkills.map(s => \`
+                                            <li style="padding: 8px 0; padding-left: 24px; position: relative; line-height: 1.8; color: #374151;">
+                                                <i class="fas fa-arrow-right" style="position: absolute; left: 0; top: 12px; color: #06b6d4;"></i>
+                                                \${s}
+                                            </li>
+                                        \`).join('')}
+                                    </ul>
+                                </div>
                             </div>
                             
                             <!-- 안 맞는 일 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">7. 나랑 안 맞는 일은?</h3>
-                                <div class="info-box danger">
-                                    <ul class="info-list">
-                                        \${career.unsuitableJobs.map(j => \`<li>\${j}</li>\`).join('')}
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-ban mr-2" style="color: #ea4335;"></i>
+                                    7. 나랑 안 맞는 일은?
+                                </h3>
+                                <div class="info-box" style="border-left: 4px solid #ea4335; background: linear-gradient(to right, rgba(234, 67, 53, 0.05), white); padding: 20px;">
+                                    <ul style="list-style: none; padding: 0; margin: 0;">
+                                        \${career.unsuitableJobs.map(j => \`
+                                            <li style="padding: 8px 0; padding-left: 24px; position: relative; line-height: 1.8; color: #374151;">
+                                                <i class="fas fa-times-circle" style="position: absolute; left: 0; top: 12px; color: #ea4335;"></i>
+                                                \${j}
+                                            </li>
+                                        \`).join('')}
                                     </ul>
                                 </div>
                             </div>
                             
                             <!-- 도움/피해야 할 사람 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">8. 커리어를 도와줄/피해야 할 사람</h3>
-                                <div class="grid-2">
-                                    <div class="info-box success">
-                                        <h4 style="font-weight: 600; margin-bottom: 8px;">👥 도움이 되는 사람</h4>
-                                        <p>\${career.helpfulPeople}</p>
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-users mr-2" style="color: #f59e0b;"></i>
+                                    8. 커리어를 도와줄/피해야 할 사람
+                                </h3>
+                                <div style="display: grid; gap: 16px;">
+                                    <div class="info-box" style="border-left: 4px solid #10b981; background: linear-gradient(to right, rgba(16, 185, 129, 0.05), white); padding: 20px;">
+                                        <h4 style="font-weight: 700; margin-bottom: 12px; color: #10b981; font-size: 16px;">
+                                            👥 도움이 되는 사람
+                                        </h4>
+                                        <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${career.helpfulPeople}</p>
                                     </div>
-                                    <div class="info-box danger">
-                                        <h4 style="font-weight: 600; margin-bottom: 8px;">🚫 피해야 할 사람</h4>
-                                        <p>\${career.avoidPeople}</p>
+                                    <div class="info-box" style="border-left: 4px solid #ea4335; background: linear-gradient(to right, rgba(234, 67, 53, 0.05), white); padding: 20px;">
+                                        <h4 style="font-weight: 700; margin-bottom: 12px; color: #ea4335; font-size: 16px;">
+                                            🚫 피해야 할 사람
+                                        </h4>
+                                        <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${career.avoidPeople}</p>
                                     </div>
                                 </div>
                             </div>
                             
                             <!-- 사업 가능성 -->
                             <div class="sub-section">
-                                <h3 class="sub-title">9. 내 사업을 해도 될까?</h3>
-                                <div class="info-box">
-                                    <p>\${career.businessPotential}</p>
+                                <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-store mr-2" style="color: #fbbc05;"></i>
+                                    9. 내 사업을 해도 될까?
+                                </h3>
+                                <div class="info-box" style="border-left: 4px solid #fbbc05; background: linear-gradient(to right, rgba(251, 188, 5, 0.05), white); padding: 20px;">
+                                    <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${career.businessPotential}</p>
                                 </div>
                             </div>
                         </div>
