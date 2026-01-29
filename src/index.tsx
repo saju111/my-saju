@@ -4120,30 +4120,142 @@ app.get('/', (c) => {
                 
                 const messageDiv = document.createElement('div');
                 messageDiv.id = messageId;
-                messageDiv.style.cssText = \`
-                    margin-bottom: 16px;
-                    padding: 14px 18px;
-                    border-radius: 18px;
-                    max-width: 80%;
-                    word-wrap: break-word;
-                    line-height: 1.6;
-                    animation: fadeIn 0.3s;
-                    \${sender === 'user' 
-                        ? 'background: linear-gradient(135deg, #1a73e8, #4285f4); color: white; margin-left: auto; text-align: right;' 
-                        : 'background: rgba(66, 133, 244, 0.08); color: #202124; margin-right: auto;'
-                    }
-                \`;
                 
-                if (sender === 'ai') {
-                    messageDiv.innerHTML = \`<i class="fas fa-robot" style="margin-right: 8px; color: #4285f4;"></i>\${text}\`;
-                } else {
+                if (sender === 'user') {
+                    // 사용자 메시지 스타일
+                    messageDiv.style.cssText = \`
+                        margin-bottom: 16px;
+                        padding: 14px 18px;
+                        border-radius: 18px;
+                        max-width: 80%;
+                        word-wrap: break-word;
+                        line-height: 1.6;
+                        animation: fadeIn 0.3s;
+                        background: linear-gradient(135deg, #1a73e8, #4285f4);
+                        color: white;
+                        margin-left: auto;
+                        text-align: right;
+                    \`;
                     messageDiv.innerHTML = text;
+                } else {
+                    // AI 메시지 - 구조화된 스타일
+                    messageDiv.style.cssText = \`
+                        margin-bottom: 20px;
+                        padding: 0;
+                        max-width: 95%;
+                        word-wrap: break-word;
+                        animation: fadeIn 0.3s;
+                        margin-right: auto;
+                    \`;
+                    
+                    // AI 응답 파싱 및 포맷팅
+                    const formattedContent = window.formatAiResponse(text);
+                    messageDiv.innerHTML = formattedContent;
                 }
                 
                 messagesDiv.appendChild(messageDiv);
                 messagesDiv.scrollTop = messagesDiv.scrollHeight;
                 
                 return messageId;
+            }
+            
+            // AI 응답 포맷팅 함수
+            window.formatAiResponse = function(text) {
+                // 로딩 중이면 그대로 반환
+                if (text.includes('fa-spinner')) {
+                    return \`<div style="padding: 14px 18px; background: rgba(66, 133, 244, 0.08); border-radius: 18px;">
+                        <i class="fas fa-robot" style="margin-right: 8px; color: #4285f4;"></i>\${text}
+                    </div>\`;
+                }
+                
+                let formatted = '';
+                
+                // 인사말 헤더
+                formatted += \`
+                    <div style="background: linear-gradient(135deg, #1a73e8, #4285f4); color: white; padding: 16px 20px; border-radius: 12px 12px 0 0; margin-bottom: 2px;">
+                        <div style="display: flex; align-items: center; gap: 10px;">
+                            <i class="fas fa-robot" style="font-size: 24px;"></i>
+                            <div>
+                                <div style="font-weight: 600; font-size: 16px;">AI 사주 상담</div>
+                                <div style="font-size: 12px; opacity: 0.9;">Powered by Gemini 2.0</div>
+                            </div>
+                        </div>
+                    </div>
+                \`;
+                
+                // 텍스트를 섹션으로 분리
+                const sections = text.split(/\\*\\*\\d+\\./).filter(s => s.trim());
+                
+                // 인사말 (첫 번째 섹션)
+                if (sections.length > 0) {
+                    const greeting = sections[0].trim().split('\\n')[0];
+                    formatted += \`
+                        <div style="background: white; padding: 20px; border-left: 4px solid #4285f4;">
+                            <p style="line-height: 1.8; color: #202124; margin: 0;">\${greeting}</p>
+                        </div>
+                    \`;
+                }
+                
+                // 섹션별 처리
+                const sectionColors = [
+                    { color: '#34a853', icon: 'fa-calendar-day' },      // 일간 분석
+                    { color: '#fbbc05', icon: 'fa-chart-line' },        // 사주팔자 분석
+                    { color: '#1a73e8', icon: 'fa-clock' },             // 운세
+                    { color: '#ea4335', icon: 'fa-lightbulb' },         // 조언
+                    { color: '#7c3aed', icon: 'fa-star' }               // 기타
+                ];
+                
+                // 번호가 있는 섹션들 처리
+                let sectionIndex = 0;
+                const numberedSections = text.match(/\\*\\*\\d+\\.\\s*([^:*]+):\\*\\*([^*]+(?:\\*[^*]+\\*[^*]*)*)/g);
+                
+                if (numberedSections) {
+                    numberedSections.forEach((section, idx) => {
+                        const match = section.match(/\\*\\*\\d+\\.\\s*([^:*]+):\\*\\*(.+)/s);
+                        if (match) {
+                            const title = match[1].trim();
+                            let content = match[2].trim();
+                            
+                            const colorConfig = sectionColors[idx % sectionColors.length];
+                            
+                            // 내용에서 하위 항목 처리
+                            content = content.replace(/\\*\\s*\\*\\*([^*]+)\\*\\*/g, '<strong style="color: ' + colorConfig.color + ';">• $1</strong>');
+                            content = content.replace(/\\n/g, '<br>');
+                            
+                            formatted += \`
+                                <div style="background: white; padding: 20px; border-left: 4px solid \${colorConfig.color}; margin-top: 2px;">
+                                    <h3 style="font-size: 18px; font-weight: 700; margin-bottom: 12px; color: \${colorConfig.color}; display: flex; align-items: center; gap: 8px;">
+                                        <i class="fas \${colorConfig.icon}"></i>
+                                        \${idx + 1}. \${title}
+                                    </h3>
+                                    <div style="line-height: 1.8; color: #374151;">
+                                        \${content}
+                                    </div>
+                                </div>
+                            \`;
+                        }
+                    });
+                } else {
+                    // 번호가 없는 경우 전체를 하나의 섹션으로
+                    formatted += \`
+                        <div style="background: white; padding: 20px; border-left: 4px solid #4285f4; margin-top: 2px;">
+                            <div style="line-height: 1.8; color: #374151;">
+                                \${text.replace(/\\n/g, '<br>')}
+                            </div>
+                        </div>
+                    \`;
+                }
+                
+                // 마무리 푸터
+                formatted += \`
+                    <div style="background: rgba(66, 133, 244, 0.05); padding: 12px 20px; border-radius: 0 0 12px 12px; margin-top: 2px;">
+                        <p style="font-size: 12px; color: #5f6368; margin: 0; text-align: center;">
+                            💡 추가 질문이 있으시면 언제든지 물어보세요!
+                        </p>
+                    </div>
+                \`;
+                
+                return formatted;
             }
             
             }); // DOMContentLoaded 끝
