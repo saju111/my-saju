@@ -3304,113 +3304,162 @@ app.get('/', (c) => {
                             </h2>
                             
                             <!-- 애정운 섹션 -->
-                            <h3 style="font-size: 18px; font-weight: bold; color: #dc2626; margin: 24px 0 16px 0;">
+                            <h3 style="font-size: 20px; font-weight: 700; color: #ea4335; margin: 24px 0 20px 0; padding-bottom: 12px; border-bottom: 2px solid #ea4335;">
                                 💕 애정운
                             </h3>
                             
                             <!-- 이성이 느끼는 나의 매력 -->
                             <div class="sub-section">
-                                <h4 class="sub-title">1. 이성이 느끼는 나의 매력</h4>
-                                <div class="info-box">
-                                    <p>\${love.charm}</p>
+                                <h4 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-star mr-2" style="color: #ec4899;"></i>
+                                    1. 이성이 느끼는 나의 매력
+                                </h4>
+                                <div class="info-box" style="border-left: 4px solid #ec4899; background: linear-gradient(to right, rgba(236, 72, 153, 0.05), white); padding: 20px;">
+                                    <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${love.charm}</p>
                                 </div>
                             </div>
                             
                             <!-- 나의 연애 성향 -->
                             <div class="sub-section">
-                                <h4 class="sub-title">2. 나의 연애 성향</h4>
-                                <div class="info-box">
-                                    <p>\${love.loveStyle}</p>
+                                <h4 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-heart mr-2" style="color: #ea4335;"></i>
+                                    2. 나의 연애 성향
+                                </h4>
+                                <div class="info-box" style="border-left: 4px solid #ea4335; background: linear-gradient(to right, rgba(234, 67, 53, 0.05), white); padding: 20px;">
+                                    <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${love.loveStyle}</p>
                                 </div>
                             </div>
                             
                             <!-- 피해야 할 사람 -->
                             <div class="sub-section">
-                                <h4 class="sub-title">3. 이런 사람은 피하세요</h4>
-                                <div class="info-box danger">
-                                    <ul class="info-list">
-                                        \${love.avoid.map(a => \`<li>\${a}</li>\`).join('')}
+                                <h4 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-ban mr-2" style="color: #dc2626;"></i>
+                                    3. 이런 사람은 피하세요
+                                </h4>
+                                <div class="info-box" style="border-left: 4px solid #dc2626; background: linear-gradient(to right, rgba(220, 38, 38, 0.05), white); padding: 20px;">
+                                    <ul style="list-style: none; padding: 0; margin: 0;">
+                                        \${love.avoid.map(a => \`
+                                            <li style="padding: 8px 0; padding-left: 24px; position: relative; line-height: 1.8; color: #374151;">
+                                                <i class="fas fa-times-circle" style="position: absolute; left: 0; top: 12px; color: #dc2626;"></i>
+                                                \${a}
+                                            </li>
+                                        \`).join('')}
                                     </ul>
                                 </div>
                             </div>
                             
                             <!-- 운명의 짝 -->
                             <div class="sub-section">
-                                <h4 class="sub-title">4. 내 운명의 짝은?</h4>
-                                <div class="info-box success">
-                                    <p>\${love.soulmate}</p>
+                                <h4 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-heart-circle mr-2" style="color: #ec4899;"></i>
+                                    4. 내 운명의 짝은?
+                                </h4>
+                                <div class="info-box" style="border-left: 4px solid #ec4899; background: linear-gradient(to right, rgba(236, 72, 153, 0.05), white); padding: 20px;">
+                                    <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${love.soulmate}</p>
                                 </div>
                             </div>
                             
                             <!-- 애정운 흐름 -->
                             <div class="sub-section">
-                                <h4 class="sub-title">5. 내 애정운은 어떻게 흘러갈까?</h4>
-                                <div class="info-box">
-                                    <p>\${love.loveTrend}</p>
+                                <h4 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-chart-line mr-2" style="color: #7c3aed;"></i>
+                                    5. 내 애정운은 어떻게 흘러갈까?
+                                </h4>
+                                <div class="info-box" style="border-left: 4px solid #7c3aed; background: linear-gradient(to right, rgba(124, 58, 237, 0.05), white); padding: 20px;">
+                                    <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${love.loveTrend}</p>
                                 </div>
                             </div>
                             
                             <!-- 행운의 아이템 & 장소 -->
                             <div class="sub-section">
-                                <h4 class="sub-title">6. 애정운 UP</h4>
-                                <div class="grid-2">
-                                    <div>
-                                        <p style="font-weight: 600; margin-bottom: 8px;">🎁 행운의 아이템</p>
-                                        <div>
-                                            \${love.luckyItems.map(item => \`<span class="tag primary">\${item}</span>\`).join('')}
+                                <h4 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-clover mr-2" style="color: #10b981;"></i>
+                                    6. 애정운 UP
+                                </h4>
+                                <div style="display: grid; gap: 16px;">
+                                    <div class="info-box" style="border-left: 4px solid #10b981; background: linear-gradient(to right, rgba(16, 185, 129, 0.05), white); padding: 20px;">
+                                        <p style="font-weight: 700; margin-bottom: 12px; color: #10b981; font-size: 16px;">
+                                            🎁 행운의 아이템
+                                        </p>
+                                        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                                            \${love.luckyItems.map(item => \`<span style="background: #10b981; color: white; padding: 6px 12px; border-radius: 16px; font-size: 14px; font-weight: 600;">\${item}</span>\`).join('')}
                                         </div>
                                     </div>
-                                    <div>
-                                        <p style="font-weight: 600; margin-bottom: 8px;">📍 행운의 장소</p>
-                                        <div>
-                                            \${love.luckyPlaces.map(place => \`<span class="tag primary">\${place}</span>\`).join('')}
+                                    <div class="info-box" style="border-left: 4px solid #f59e0b; background: linear-gradient(to right, rgba(245, 158, 11, 0.05), white); padding: 20px;">
+                                        <p style="font-weight: 700; margin-bottom: 12px; color: #f59e0b; font-size: 16px;">
+                                            📍 행운의 장소
+                                        </p>
+                                        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+                                            \${love.luckyPlaces.map(place => \`<span style="background: #f59e0b; color: white; padding: 6px 12px; border-radius: 16px; font-size: 14px; font-weight: 600;">\${place}</span>\`).join('')}
                                         </div>
                                     </div>
                                 </div>
                             </div>
                             
                             <!-- 결혼운 섹션 -->
-                            <h3 style="font-size: 18px; font-weight: bold; color: #dc2626; margin: 32px 0 16px 0;">
+                            <h3 style="font-size: 20px; font-weight: 700; color: #ec4899; margin: 32px 0 20px 0; padding-bottom: 12px; border-bottom: 2px solid #ec4899;">
                                 💍 결혼운
                             </h3>
                             
                             <!-- 결혼 비혼 -->
                             <div class="sub-section">
-                                <h4 class="sub-title">1. 결혼 비혼?</h4>
-                                <div class="info-box">
-                                    <p>\${love.marriageOrNot}</p>
+                                <h4 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-ring mr-2" style="color: #ec4899;"></i>
+                                    1. 결혼 비혼?
+                                </h4>
+                                <div class="info-box" style="border-left: 4px solid #ec4899; background: linear-gradient(to right, rgba(236, 72, 153, 0.05), white); padding: 20px;">
+                                    <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${love.marriageOrNot}</p>
                                 </div>
                             </div>
                             
                             <!-- 결혼의 의미 -->
                             <div class="sub-section">
-                                <h4 class="sub-title">2. 내게 결혼은 어떤 의미일까?</h4>
-                                <div class="info-box">
-                                    <p>\${love.marriageMeaning}</p>
+                                <h4 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-book-heart mr-2" style="color: #7c3aed;"></i>
+                                    2. 내게 결혼은 어떤 의미일까?
+                                </h4>
+                                <div class="info-box" style="border-left: 4px solid #7c3aed; background: linear-gradient(to right, rgba(124, 58, 237, 0.05), white); padding: 20px;">
+                                    <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${love.marriageMeaning}</p>
                                 </div>
                             </div>
                             
                             <!-- 이상적인 파트너 -->
                             <div class="sub-section">
-                                <h4 class="sub-title">3. 어떤 사람과 결혼해야 행복할까?</h4>
-                                <div class="info-box success">
-                                    <p>\${love.idealPartner}</p>
+                                <h4 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-user-check mr-2" style="color: #10b981;"></i>
+                                    3. 어떤 사람과 결혼해야 행복할까?
+                                </h4>
+                                <div class="info-box" style="border-left: 4px solid #10b981; background: linear-gradient(to right, rgba(16, 185, 129, 0.05), white); padding: 20px;">
+                                    <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${love.idealPartner}</p>
                                 </div>
                             </div>
                             
                             <!-- 행복한 결혼을 위한 노력 -->
                             <div class="sub-section">
-                                <h4 class="sub-title">4. 행복한 결혼 생활을 위해 필요한 노력</h4>
-                                <ul class="info-list">
-                                    \${love.marriageEffort.map(e => \`<li>\${e}</li>\`).join('')}
-                                </ul>
+                                <h4 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-hands-helping mr-2" style="color: #f59e0b;"></i>
+                                    4. 행복한 결혼 생활을 위해 필요한 노력
+                                </h4>
+                                <div class="info-box" style="border-left: 4px solid #f59e0b; background: linear-gradient(to right, rgba(245, 158, 11, 0.05), white); padding: 20px;">
+                                    <ul style="list-style: none; padding: 0; margin: 0;">
+                                        \${love.marriageEffort.map(e => \`
+                                            <li style="padding: 8px 0; padding-left: 24px; position: relative; line-height: 1.8; color: #374151;">
+                                                <i class="fas fa-arrow-right" style="position: absolute; left: 0; top: 12px; color: #f59e0b;"></i>
+                                                \${e}
+                                            </li>
+                                        \`).join('')}
+                                    </ul>
+                                </div>
                             </div>
                             
                             <!-- 자녀운 -->
                             <div class="sub-section">
-                                <h4 class="sub-title">5. 나의 자녀운은?</h4>
-                                <div class="info-box">
-                                    <p>\${love.childrenFortune}</p>
+                                <h4 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
+                                    <i class="fas fa-baby mr-2" style="color: #06b6d4;"></i>
+                                    5. 나의 자녀운은?
+                                </h4>
+                                <div class="info-box" style="border-left: 4px solid #06b6d4; background: linear-gradient(to right, rgba(6, 182, 212, 0.05), white); padding: 20px;">
+                                    <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${love.childrenFortune}</p>
                                 </div>
                             </div>
                         </div>
