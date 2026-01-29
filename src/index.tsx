@@ -3718,13 +3718,14 @@ app.get('/', (c) => {
                                             transition: all 0.3s;
                                             outline: none;
                                         "
-                                        onkeypress="if(event.key === 'Enter') document.getElementById('aiChatSend').click()"
+                                        onkeypress="if(event.key === 'Enter') window.sendAiMessage()"
                                         onfocus="this.style.borderColor='#4285f4'; this.style.boxShadow='0 0 0 3px rgba(66, 133, 244, 0.1)'"
                                         onblur="this.style.borderColor='rgba(66, 133, 244, 0.3)'; this.style.boxShadow='none'"
                                     />
                                     <button 
                                         type="button"
                                         id="aiChatSend"
+                                        onclick="window.sendAiMessage()"
                                         style="
                                             padding: 14px 28px;
                                             background: linear-gradient(135deg, #1a73e8, #4285f4);
@@ -3748,10 +3749,10 @@ app.get('/', (c) => {
                 \`;
             }
             
-            // AI 채팅 기능
+            // AI 채팅 기능 - 전역 함수로 정의
             
-            // AI 채팅 메시지 전송
-            document.getElementById('aiChatSend')?.addEventListener('click', async function() {
+            // AI 채팅 메시지 전송 함수
+            window.sendAiMessage = async function() {
                 const input = document.getElementById('aiChatInput');
                 const message = input.value.trim();
                 
@@ -3761,11 +3762,11 @@ app.get('/', (c) => {
                 }
                 
                 // 사용자 메시지 표시
-                addChatMessage(message, 'user');
+                window.addChatMessage(message, 'user');
                 input.value = '';
                 
                 // 로딩 표시
-                const loadingId = addChatMessage('<i class="fas fa-spinner fa-spin"></i> 답변 생성 중...', 'ai', true);
+                const loadingId = window.addChatMessage('<i class="fas fa-spinner fa-spin"></i> 답변 생성 중...', 'ai', true);
                 
                 try {
                     const response = await axios.post('/api/ai/chat', {
@@ -3777,11 +3778,11 @@ app.get('/', (c) => {
                     document.getElementById(loadingId)?.remove();
                     
                     if (response.data.success) {
-                        addChatMessage(response.data.response, 'ai');
+                        window.addChatMessage(response.data.response, 'ai');
                     } else if (response.data.fallback) {
-                        addChatMessage(response.data.fallback, 'ai');
+                        window.addChatMessage(response.data.fallback, 'ai');
                     } else {
-                        addChatMessage('죄송합니다. 응답을 생성할 수 없습니다.', 'ai');
+                        window.addChatMessage('죄송합니다. 응답을 생성할 수 없습니다.', 'ai');
                     }
                 } catch (error) {
                     // 로딩 메시지 제거
@@ -3791,12 +3792,12 @@ app.get('/', (c) => {
                     const errorMsg = error.response?.data?.fallback || 
                                     error.response?.data?.error || 
                                     'AI 서비스에 연결할 수 없습니다. 잠시 후 다시 시도해주세요.';
-                    addChatMessage(errorMsg, 'ai');
+                    window.addChatMessage(errorMsg, 'ai');
                 }
-            });
+            }
             
             // 채팅 메시지 추가 함수
-            function addChatMessage(text, sender, isLoading = false) {
+            window.addChatMessage = function(text, sender, isLoading = false) {
                 const messagesDiv = document.getElementById('chatMessages');
                 const messageId = 'msg-' + Date.now();
                 
