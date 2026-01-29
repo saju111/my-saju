@@ -3513,15 +3513,8 @@ app.get('/', (c) => {
                                     <i class="fas fa-star mr-2" style="color: #fbbc05;"></i>
                                     1. 나의 재능은 무엇일까?
                                 </h3>
-                                <div class="info-box" style="border-left: 4px solid #fbbc05; background: linear-gradient(to right, rgba(251, 188, 5, 0.05), white); padding: 20px;">
-                                    <ul style="list-style: none; padding: 0; margin: 0;">
-                                        \${career.talents.map(t => \`
-                                            <li style="padding: 8px 0; padding-left: 24px; position: relative; line-height: 1.8; color: #374151;">
-                                                <i class="fas fa-check-circle" style="position: absolute; left: 0; top: 12px; color: #fbbc05;"></i>
-                                                \${t}
-                                            </li>
-                                        \`).join('')}
-                                    </ul>
+                                <div class="info-box" style="border-left: 4px solid #34a853; background: linear-gradient(to right, rgba(52, 168, 83, 0.05), white); padding: 20px;">
+                                    <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${career.talents}</p>
                                 </div>
                             </div>
                             
@@ -3532,14 +3525,7 @@ app.get('/', (c) => {
                                     2. 재능을 극대화하기 위한 방법은?
                                 </h3>
                                 <div class="info-box" style="border-left: 4px solid #1a73e8; background: linear-gradient(to right, rgba(26, 115, 232, 0.05), white); padding: 20px;">
-                                    <ul style="list-style: none; padding: 0; margin: 0;">
-                                        \${career.maximize.map(m => \`
-                                            <li style="padding: 8px 0; padding-left: 24px; position: relative; line-height: 1.8; color: #374151;">
-                                                <i class="fas fa-arrow-right" style="position: absolute; left: 0; top: 12px; color: #1a73e8;"></i>
-                                                \${m}
-                                            </li>
-                                        \`).join('')}
-                                    </ul>
+                                    <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${career.maximize}</p>
                                 </div>
                             </div>
                             
@@ -3554,27 +3540,13 @@ app.get('/', (c) => {
                                         <h4 style="font-weight: 700; margin-bottom: 12px; color: #10b981; font-size: 16px;">
                                             💪 강점
                                         </h4>
-                                        <ul style="list-style: none; padding: 0; margin: 0;">
-                                            \${career.strengths.map(s => \`
-                                                <li style="padding: 8px 0; padding-left: 24px; position: relative; line-height: 1.8; color: #374151;">
-                                                    <i class="fas fa-check-circle" style="position: absolute; left: 0; top: 12px; color: #10b981;"></i>
-                                                    \${s}
-                                                </li>
-                                            \`).join('')}
-                                        </ul>
+                                        <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${career.strengths}</p>
                                     </div>
                                     <div class="info-box" style="border-left: 4px solid #f59e0b; background: linear-gradient(to right, rgba(245, 158, 11, 0.05), white); padding: 20px;">
                                         <h4 style="font-weight: 700; margin-bottom: 12px; color: #f59e0b; font-size: 16px;">
                                             ⚠️ 약점
                                         </h4>
-                                        <ul style="list-style: none; padding: 0; margin: 0;">
-                                            \${career.weaknesses.map(w => \`
-                                                <li style="padding: 8px 0; padding-left: 24px; position: relative; line-height: 1.8; color: #374151;">
-                                                    <i class="fas fa-exclamation-circle" style="position: absolute; left: 0; top: 12px; color: #f59e0b;"></i>
-                                                    \${w}
-                                                </li>
-                                            \`).join('')}
-                                        </ul>
+                                        <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${career.weaknesses}</p>
                                     </div>
                                 </div>
                             </div>
@@ -3606,18 +3578,11 @@ app.get('/', (c) => {
                             <!-- 장기적 역량 -->
                             <div class="sub-section">
                                 <h3 class="sub-title" style="font-size: 18px; font-weight: 700; margin-bottom: 16px;">
-                                    <i class="fas fa-chart-area mr-2" style="color: #06b6d4;"></i>
+                                    <i class="fas fa-chart-line mr-2" style="color: #7c3aed;"></i>
                                     6. 장기적으로 어떤 역량을 키우면 좋을까?
                                 </h3>
-                                <div class="info-box" style="border-left: 4px solid #06b6d4; background: linear-gradient(to right, rgba(6, 182, 212, 0.05), white); padding: 20px;">
-                                    <ul style="list-style: none; padding: 0; margin: 0;">
-                                        \${career.longTermSkills.map(s => \`
-                                            <li style="padding: 8px 0; padding-left: 24px; position: relative; line-height: 1.8; color: #374151;">
-                                                <i class="fas fa-arrow-right" style="position: absolute; left: 0; top: 12px; color: #06b6d4;"></i>
-                                                \${s}
-                                            </li>
-                                        \`).join('')}
-                                    </ul>
+                                <div class="info-box" style="border-left: 4px solid #7c3aed; background: linear-gradient(to right, rgba(124, 58, 237, 0.05), white); padding: 20px;">
+                                    <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${career.longTermSkills}</p>
                                 </div>
                             </div>
                             
@@ -3628,14 +3593,7 @@ app.get('/', (c) => {
                                     7. 나랑 안 맞는 일은?
                                 </h3>
                                 <div class="info-box" style="border-left: 4px solid #ea4335; background: linear-gradient(to right, rgba(234, 67, 53, 0.05), white); padding: 20px;">
-                                    <ul style="list-style: none; padding: 0; margin: 0;">
-                                        \${career.unsuitableJobs.map(j => \`
-                                            <li style="padding: 8px 0; padding-left: 24px; position: relative; line-height: 1.8; color: #374151;">
-                                                <i class="fas fa-times-circle" style="position: absolute; left: 0; top: 12px; color: #ea4335;"></i>
-                                                \${j}
-                                            </li>
-                                        \`).join('')}
-                                    </ul>
+                                    <p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">\${career.unsuitableJobs}</p>
                                 </div>
                             </div>
                             
