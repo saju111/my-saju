@@ -2767,6 +2767,117 @@ app.get('/', (c) => {
                                     </div>
                                 </div>
                             </div>
+                            
+                            <!-- 12신살 상세 분석 섹션 -->
+                            <div class="sub-section" style="margin-top: 32px;">
+                                <h3 class="sub-title" style="font-size: 20px; font-weight: 700; margin-bottom: 20px;">
+                                    <i class="fas fa-star-of-david mr-2"></i>
+                                    3. 12신살 상세 분석
+                                </h3>
+                                
+                                ${(() => {
+                                    const spirits = analysisData.twelveSpirits;
+                                    if (!spirits) return '<p>12신살 정보가 없습니다.</p>';
+                                    
+                                    // 중복 제거하고 "-"가 아닌 신살들만 수집
+                                    const uniqueSpirits = [...new Set([
+                                        spirits.year,
+                                        spirits.month,
+                                        spirits.day,
+                                        spirits.hour
+                                    ])].filter(s => s && s !== '-');
+                                    
+                                    // 상세 정보 매핑
+                                    const spiritDetails = {
+                                        '일록': { 
+                                            color: '#34a853', 
+                                            icon: 'fa-coins',
+                                            title: '일록(日祿) - 노력의 대가',
+                                            desc: '성실하고 근면하여 자신의 노력으로 정당한 대가를 얻습니다. 경제적으로 안정되고 실속 있는 삶을 살아가며, 전문직이나 안정적인 직장에서 성공할 가능성이 높습니다. 규칙적이고 꾸준한 노력을 통해 재물을 축적하며, 저축과 재테크를 잘합니다. 책임감이 강하고 신뢰할 수 있는 사람으로 인정받습니다.'
+                                        },
+                                        '역마살': { 
+                                            color: '#1a73e8', 
+                                            icon: 'fa-plane',
+                                            title: '역마살(驛馬殺) - 이동과 변화',
+                                            desc: '활동적이고 역동적이며 끊임없이 움직이고 변화를 추구합니다. 여행, 해외, 이주, 전근 등이 많으며, 새로운 환경에 빠르게 적응합니다. 무역, 관광, 해외 영업 등 이동이 많은 직업에 적합하고, 다양한 경험으로 넓은 시야를 갖습니다. 한곳에 정착하기보다 여러 곳을 옮기며 기회를 잡는 타입입니다.'
+                                        },
+                                        '도화살': { 
+                                            color: '#ec4899', 
+                                            icon: 'fa-heart',
+                                            title: '도화살(桃花殺) - 매력과 인기',
+                                            desc: '매력적이고 카리스마가 있어 이성에게 인기가 많습니다. 예술적 감각이 뛰어나고 감성이 풍부하며, 사교적이고 대인 관계가 원활합니다. 연예인, 예술가, 미용사, 서비스업 등 매력을 발휘하는 직업에 적합합니다. 다만 이성 관계가 복잡해질 수 있으니 신중한 선택이 필요합니다.'
+                                        },
+                                        '화개살': { 
+                                            color: '#7c3aed', 
+                                            icon: 'fa-om',
+                                            title: '화개살(華蓋殺) - 예술과 철학',
+                                            desc: '독창적이고 남다른 사고방식을 가진 예술가나 철학자 기질입니다. 영적 감수성이 뛰어나고 신비로운 것에 관심이 많으며, 깊이 있는 사색을 즐깁니다. 학문, 종교, 예술, 명상 등에 재능이 있고, 독자적인 세계관을 가지고 있습니다. 혼자만의 시간을 소중히 여기며, 정신적 가치를 추구합니다.'
+                                        },
+                                        '천살': { 
+                                            color: '#ea4335', 
+                                            icon: 'fa-bolt',
+                                            title: '천살(天殺) - 강력한 카리스마',
+                                            desc: '강력한 카리스마와 리더십으로 사람들을 이끕니다. 결단력이 있고 용감하며, 승부욕이 강해 경쟁에서 이기는 능력이 뛰어납니다. 군인, 경찰, 경영자, 정치가 등 리더십이 필요한 분야에 적합합니다. 다만 공격적이거나 독단적일 수 있으니, 감정 조절과 타인에 대한 배려가 필요합니다.'
+                                        },
+                                        '양인': { 
+                                            color: '#dc2626', 
+                                            icon: 'fa-fire',
+                                            title: '양인(羊刃) - 강인함과 정의',
+                                            desc: '강인하고 용맹하며 정의감이 강합니다. 불의를 참지 못하고 약자를 돕는 영웅적 면모가 있습니다. 신체적으로 강건하고 추진력이 뛰어나며, 군인, 운동선수, 외과의사 등에 적합합니다. 다만 폭력적이거나 충동적일 수 있고, 사고나 수술의 위험이 있어 안전에 주의해야 합니다.'
+                                        },
+                                        '귀문관': { 
+                                            color: '#6366f1', 
+                                            icon: 'fa-ghost',
+                                            title: '귀문관(鬼門關) - 영적 감수성',
+                                            desc: '영적 감수성이 뛰어나고 직감이 강합니다. 꿈이나 예감이 잘 맞고, 보이지 않는 세계에 대한 이해력이 있습니다. 심리상담, 점술, 종교, 명상 등에 재능이 있으며, 사람의 마음을 잘 읽습니다. 다만 신경이 예민하고 불안감을 느끼기 쉬우므로, 심리적 안정과 긍정적인 마인드가 필요합니다.'
+                                        },
+                                        '장성살': { 
+                                            color: '#f59e0b', 
+                                            icon: 'fa-chess-king',
+                                            title: '장성살(將星殺) - 장군의 별',
+                                            desc: '타고난 리더로서 조직을 이끄는 능력이 뛰어납니다. 전략적 사고와 계획 능력이 탁월하고, 책임감이 강하며 결단력이 있습니다. 경영자, 군인, 정치가, 팀장 등 리더십이 필요한 직업에 적합하고, 높은 직위에 오를 가능성이 높습니다. 다만 권위적이거나 고집스러울 수 있으니 유연성을 키우세요.'
+                                        },
+                                        '육해살': { 
+                                            color: '#9333ea', 
+                                            icon: 'fa-exclamation-triangle',
+                                            title: '육해살(六害殺) - 시련과 성장',
+                                            desc: '인생에서 크고 작은 장애물을 만나지만, 이를 통해 강해지고 성숙해집니다. 신중하고 조심스러우며, 어려움을 극복하는 과정에서 지혜와 인내심을 배웁니다. 대인 관계에서 오해나 갈등이 있을 수 있으나, 위기 대처 능력이 뛰어나고 끈기로 목표를 달성합니다. 법률가, 상담사, 사회복지사 등 갈등 해결이나 어려운 사람을 돕는 직업에 적합합니다. 긍정적인 마인드를 유지하고, 신중하되 지나치게 의심하지 않는 것이 중요합니다.'
+                                        }
+                                    };
+                                    
+                                    if (uniqueSpirits.length === 0) {
+                                        return '<p style="text-align: center; color: #9ca3af; padding: 20px;">특별한 12신살이 없습니다.</p>';
+                                    }
+                                    
+                                    // 색상별 rgba 값 매핑
+                                    const colorMap = {
+                                        '#34a853': '52, 168, 83',
+                                        '#1a73e8': '26, 115, 232',
+                                        '#ec4899': '236, 72, 153',
+                                        '#7c3aed': '124, 58, 237',
+                                        '#ea4335': '234, 67, 53',
+                                        '#dc2626': '220, 38, 38',
+                                        '#6366f1': '99, 102, 241',
+                                        '#9333ea': '147, 51, 234',
+                                        '#f59e0b': '245, 158, 11'
+                                    };
+                                    
+                                    return uniqueSpirits.map(spirit => {
+                                        const detail = spiritDetails[spirit];
+                                        if (!detail) return '';
+                                        
+                                        const rgba = colorMap[detail.color] || '245, 158, 11';
+                                        
+                                        return '<div class="info-box" style="margin-bottom: 20px; border-left: 4px solid ' + detail.color + '; background: linear-gradient(to right, rgba(' + rgba + ', 0.05), white); padding: 20px;">' +
+                                            '<h4 style="font-size: 18px; font-weight: 700; margin-bottom: 12px; color: ' + detail.color + ';">' +
+                                            '<i class="fas ' + detail.icon + ' mr-2"></i>' +
+                                            detail.title +
+                                            '</h4>' +
+                                            '<p style="line-height: 1.8; color: #374151; white-space: pre-wrap;">' + detail.desc + '</p>' +
+                                            '</div>';
+                                    }).join('');
+                                })()}
+                            </div>
                         </div>
                     </div>
                 \`;
