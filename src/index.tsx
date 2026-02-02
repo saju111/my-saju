@@ -39,9 +39,9 @@ app.get('/test_register', (c) => {
         <div class="container">
             <h1>🔮 회원가입 테스트</h1>
             <form id="testForm">
-                <input type="text" id="name" placeholder="이름" value="테스트사용자" required>
-                <input type="email" id="email" placeholder="이메일" value="test@example.com" required>
-                <input type="password" id="password" placeholder="비밀번호" value="test1234" required>
+                <input type="text" id="name" placeholder="이름" required>
+                <input type="email" id="email" placeholder="이메일" required>
+                <input type="password" id="password" placeholder="비밀번호" required>
                 <button type="submit">회원가입</button>
             </form>
             <div id="result"></div>
